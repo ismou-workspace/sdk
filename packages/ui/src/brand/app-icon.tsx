@@ -91,7 +91,7 @@ export function ContactsAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="contacts" {...props} />;
 }
 
-/** The Artemis assistant's logo: its violet grain mascot, looking out with green eyes. */
+/** The Artemis assistant's logo: its violet grain mascot, looking out with white eyes. */
 export function ArtemisAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="artemis" {...props} />;
 }

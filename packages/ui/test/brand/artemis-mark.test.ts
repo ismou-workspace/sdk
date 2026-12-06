@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { APP_BRANDS, PALETTE_TEXTURE_HEX } from '../../src/brand/app-brands.ts';
+import { APP_BRANDS } from '../../src/brand/app-brands.ts';
 import definition from '../../src/mascot/mascot.definition.json';
 
 /** The mascot's 100-unit box, set on the glyphs' 24px grid around its centre. */
@@ -48,10 +48,8 @@ describe('the Artemis mark', () => {
     );
   });
 
-  it('paints the eyes green over the violet body', () => {
+  it('paints the eyes white over the violet body, as the calendar its days', () => {
     expect(APP_BRANDS.artemis.primary).toBe('violet');
-    expect(APP_BRANDS.artemis.inlay).toBe(
-      `<path fill="${PALETTE_TEXTURE_HEX.green.light}" d="${eyesOnGrid()}"/>`,
-    );
+    expect(APP_BRANDS.artemis.inlay).toBe(`<path fill="#fff" d="${eyesOnGrid()}"/>`);
   });
 });
