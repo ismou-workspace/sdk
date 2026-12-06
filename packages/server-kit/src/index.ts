@@ -24,6 +24,14 @@ export { createLogger, createSilentLogger, type Logger, type LoggerOptions } fro
 export { createRequestLogging } from './request-logging.middleware.ts';
 export { createRoutedFetch, type InternalRoute, type RoutedFetchOptions } from './routed-fetch.ts';
 export {
+  createSecretBox,
+  loadSecretKey,
+  SECRET_KEY_BYTES,
+  type SecretBox,
+  type SecretKeyOptions,
+  secretKeyVariable,
+} from './secret-box.ts';
+export {
   mountSinglePageApp,
   type SinglePageAppOptions,
   withBaseElement,

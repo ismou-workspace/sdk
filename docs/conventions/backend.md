@@ -5,7 +5,7 @@ api/
   drizzle.config.ts          drizzle-kit configuration (schema = src/database/schema.ts)
   drizzle/                   generated migrations: never edited by hand
   src/
-    main.ts                  config → database → app → server. No logic.
+    main.ts                  config → database (and its secret box, see Credentials) → app → server. No logic.
     <app>.config.ts          load<App>Config(environment = process.env): typed config
     <app>.app.ts             create<App>App({ database, config, logger? }): composition root
     <app>.manifest.ts        (apps only) the AppManifest

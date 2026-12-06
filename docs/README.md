@@ -33,6 +33,7 @@ When something isn't covered, follow the closest existing example and extend the
 - [Tests](conventions/tests.md)
 - [Formatting and types](conventions/formatting-and-types.md)
 - [Platform protocol](conventions/platform-protocol.md): how apps and the core trust each other.
+- [Credentials](conventions/credentials.md): outside services' keys, secrets and tokens, sealed in the app's database.
 
 ## Design system
 
