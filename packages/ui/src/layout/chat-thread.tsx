@@ -23,6 +23,11 @@ export interface ChatThreadProps {
    * where the eye finds it centered. Leave it out once there are messages.
    */
   intro?: React.ReactNode;
+  /**
+   * With the `intro`: what goes on under the composer (a project's conversations and files), the
+   * panel scrolling when it is long.
+   */
+  introFooter?: React.ReactNode;
   className?: string;
 }
 
@@ -32,7 +37,14 @@ export interface ChatThreadProps {
  * scrolled up to read; a button then brings them back to the latest message. Before the first
  * message, its `intro` and the composer stand together a little above the middle of the panel.
  */
-export function ChatThread({ children, composer, followKey, intro, className }: ChatThreadProps) {
+export function ChatThread({
+  children,
+  composer,
+  followKey,
+  intro,
+  introFooter,
+  className,
+}: ChatThreadProps) {
   if (intro !== undefined) {
     return (
       <div
@@ -46,6 +58,7 @@ export function ChatThread({ children, composer, followKey, intro, className }: 
           <div className="flex flex-col gap-6">
             <div className="flex flex-col items-center gap-3 text-center">{intro}</div>
             {composer}
+            {introFooter}
           </div>
           <div className="grow-2" />
         </div>
@@ -65,7 +78,7 @@ function ChatConversation({
   composer,
   followKey,
   className,
-}: Omit<ChatThreadProps, 'intro'>) {
+}: Omit<ChatThreadProps, 'intro' | 'introFooter'>) {
   const t = useSharedMessages().ui.chatThread;
   const scrollRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);

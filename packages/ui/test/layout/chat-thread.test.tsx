@@ -22,6 +22,22 @@ describe('ChatThread', () => {
     expect(intro.compareDocumentPosition(composer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it('puts its intro footer under the composer', () => {
+    render(
+      <ChatThread
+        intro={<p>How can I help?</p>}
+        introFooter={<p>Recent conversations</p>}
+        composer={<textarea aria-label="Message" />}
+      />,
+    );
+
+    const composer = screen.getByRole('textbox', { name: 'Message' });
+    const footer = screen.getByText('Recent conversations');
+    expect(
+      composer.compareDocumentPosition(footer) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('shows the messages, then the composer, once the conversation started', () => {
     const { container } = render(
       <ChatThread composer={<textarea aria-label="Message" />}>
