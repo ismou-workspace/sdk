@@ -32,7 +32,7 @@ A repository is an address the core reads files from (`repositoryFilesUrl`): a G
 
 Repositories are listed with what they offer, read again every few minutes; one that can't be read says why. Removing a repository keeps its apps running.
 
-**Built-in repositories.** Every core lists Ismou's own apps (Calendar, Contacts, Drive, Google, Office): the core's list of them is a file of its own, read at start. A built-in repository (`builtIn`) can't be removed. Where an administrator added one already, by an address the core reads the same files from, that one becomes built-in, and the apps installed from it stay as they are.
+**Built-in repositories.** Every core lists Ismou's own apps (Artemis, Calendar, Contacts, Drive, Google, Office): the core's list of them is a file of its own, read at start. A built-in repository (`builtIn`) can't be removed. Where an administrator added one already, by an address the core reads the same files from, that one becomes built-in, and the apps installed from it stay as they are.
 
 **Trust.** Every repository is trusted: the core runs what it publishes, under its own origin, where an app's pages could act as anyone signed in to Ismou. Administrators add only repositories they trust as much as Ismou itself; the dialog says so. An app from elsewhere goes the external way, on its own origin.
 
