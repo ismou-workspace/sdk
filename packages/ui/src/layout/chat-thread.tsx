@@ -3,6 +3,7 @@ import { ArrowDownIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 import { Button } from '../components/button.tsx';
 import { cn } from '../lib/cn.ts';
+import { Stack } from './stack.tsx';
 
 /** How close to the end still counts as being at the end (a line of text, roughly). */
 const BOTTOM_TOLERANCE_PX = 48;
@@ -28,6 +29,11 @@ export interface ChatThreadProps {
    * panel scrolling when it is long.
    */
   introFooter?: React.ReactNode;
+  /**
+   * Once there are messages: a quiet note under the composer, about the conversation (an
+   * `InlineNote`: that it grew long).
+   */
+  note?: React.ReactNode;
   className?: string;
 }
 
@@ -43,6 +49,7 @@ export function ChatThread({
   followKey,
   intro,
   introFooter,
+  note,
   className,
 }: ChatThreadProps) {
   if (intro !== undefined) {
@@ -66,7 +73,7 @@ export function ChatThread({
     );
   }
   return (
-    <ChatConversation composer={composer} followKey={followKey} className={className}>
+    <ChatConversation composer={composer} followKey={followKey} note={note} className={className}>
       {children}
     </ChatConversation>
   );
@@ -77,6 +84,7 @@ function ChatConversation({
   children,
   composer,
   followKey,
+  note,
   className,
 }: Omit<ChatThreadProps, 'intro' | 'introFooter'>) {
   const t = useSharedMessages().ui.chatThread;
@@ -139,7 +147,10 @@ function ChatConversation({
             <ArrowDownIcon />
           </Button>
         )}
-        {composer}
+        <Stack gap="xs">
+          {composer}
+          {note}
+        </Stack>
       </div>
     </div>
   );

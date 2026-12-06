@@ -40,6 +40,6 @@ describe('SignInLayout', () => {
     );
 
     expect(screen.queryByRole('heading')).toBeNull();
-    expect(container.querySelector('[data-slot="grain-surface"] p')).toBeNull();
+    expect(container.querySelector('[data-slot="brand-surface"] p')).toBeNull();
   });
 });

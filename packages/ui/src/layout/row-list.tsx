@@ -49,7 +49,7 @@ export function RowListItem({
       data-drop={dropState}
       className={cn(
         'group/row flex min-w-0 items-center transition-colors hover:bg-muted/60 data-[state=open]:bg-muted/60',
-        'rounded-lg data-selected:bg-accent data-selected:ring-1 data-selected:ring-border data-selected:ring-inset',
+        'rounded-lg data-selected:bg-primary-soft data-selected:ring-1 data-selected:ring-primary/20 data-selected:ring-inset',
         DROP_TARGET_CLASS_NAME,
         dimmed && 'opacity-50',
         className,
@@ -226,7 +226,7 @@ export function RowListSkeleton({
   const identity = (
     <div className="flex min-w-0 flex-1 items-center gap-3.5">
       <Skeleton
-        className={cn('size-10 shrink-0', media === 'circle' ? 'rounded-full' : 'rounded-xl')}
+        className={cn('size-10 shrink-0', media === 'circle' ? 'rounded-full' : 'rounded-mark')}
       />
       <div className="flex flex-1 flex-col gap-2">
         <Skeleton className="h-3.5 w-2/5" />

@@ -12,7 +12,7 @@ describe('Button', () => {
     expect(button.tagName).toBe('BUTTON');
     expect(button.dataset.slot).toBe('button');
     expect(button.dataset.variant).toBe('default');
-    expect(button.className).toContain('primary-texture');
+    expect(button.className).toContain('bg-primary');
     expect(button.className).toContain('h-9');
   });
 
@@ -27,7 +27,7 @@ describe('Button', () => {
     expect(button.dataset.variant).toBe('destructive');
     expect(button.className).toContain('bg-danger');
     expect(button.className).toContain('h-8');
-    expect(button.className).not.toContain('primary-texture');
+    expect(button.className).not.toContain('bg-primary');
   });
 
   it('lets a caller class override a variant class', () => {
@@ -36,6 +36,34 @@ describe('Button', () => {
     const className = screen.getByRole('button', { name: 'Tall' }).className;
     expect(className).toContain('h-12');
     expect(className).not.toContain('h-9');
+  });
+
+  it('shows a spinner before its label while loading, disabled meanwhile', () => {
+    render(<Button loading>Save</Button>);
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: /Save/ });
+
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.querySelector('[data-slot="spinner"]')).not.toBeNull();
+    expect(button.textContent).toBe('Save');
+  });
+
+  it('puts the spinner in place of an icon button icon while loading', () => {
+    const { rerender } = render(
+      <Button size="icon-sm" aria-label="Send">
+        <svg data-testid="arrow" />
+      </Button>,
+    );
+    expect(screen.getByTestId('arrow')).toBeTruthy();
+
+    rerender(
+      <Button size="icon-sm" aria-label="Send" loading>
+        <svg data-testid="arrow" />
+      </Button>,
+    );
+    const button = screen.getByRole('button', { name: 'Send' });
+    expect(button.querySelector('[data-slot="spinner"]')).not.toBeNull();
+    expect(screen.queryByTestId('arrow')).toBeNull();
   });
 
   it('renders its child element instead of a button with asChild', () => {

@@ -53,8 +53,8 @@ export function SegmentedControl<Value extends string>({
           aria-label={option.label}
           title={iconOnly ? option.label : undefined}
           className={cn(
-            'inline-flex h-7 items-center justify-center gap-1.5 rounded-sm px-2 font-medium text-muted-foreground text-sm outline-none transition-colors focus-ring',
-            'hover:text-foreground data-[state=on]:bg-card data-[state=on]:text-foreground data-[state=on]:shadow-xs',
+            'inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2.5 font-medium text-muted-foreground text-sm outline-none transition-colors focus-ring',
+            'hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-background',
             "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
           )}
         >

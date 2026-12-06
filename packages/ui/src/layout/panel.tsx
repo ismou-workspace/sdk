@@ -2,7 +2,7 @@ import type * as React from 'react';
 import { cn } from '../lib/cn.ts';
 
 /** The surface of a panel, shared by everything that sits on the canvas as one (the search bar). */
-export const PANEL_SURFACE_CLASS_NAME = 'rounded-2xl bg-panel';
+export const PANEL_SURFACE_CLASS_NAME = 'rounded-2xl bg-panel shadow-lg shadow-foreground/5';
 
 export interface PanelProps extends React.ComponentProps<'div'> {
   /** Its content scrolls inside it; otherwise the content handles its own scrolling. */

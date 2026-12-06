@@ -19,7 +19,7 @@ export function PageHeader({ title, documentTitle, description, actions }: PageH
   return (
     <div data-slot="page-header" className="flex flex-wrap items-start justify-between gap-4">
       <div className="flex min-w-0 flex-col gap-1">
-        <h1 className="truncate font-semibold text-2xl tracking-tight">{title}</h1>
+        <h1 className="truncate font-semibold text-3xl tracking-tight">{title}</h1>
         {description && (
           <p className="truncate text-muted-foreground text-sm tabular-nums" aria-live="polite">
             {description}

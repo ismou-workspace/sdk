@@ -1,7 +1,7 @@
 /** The palette of styles.css. An app's primary is one of them (`data-primary`). */
 export type PaletteColor = 'blue' | 'cyan' | 'green' | 'violet' | 'yellow' | 'orange' | 'red';
 
-/** The apps whose mark is a glyph of ours, painted in their primary's grain texture. */
+/** The apps whose mark is a glyph of ours: white, on a tile of their primary. */
 export type GlyphAppBrand =
   | 'core'
   | 'account'
@@ -29,15 +29,10 @@ interface AppBrandBase {
 
 export interface GlyphBrandDefinition extends AppBrandBase {
   /**
-   * The glyph as SVG markup on a 24px grid, drawn in white: it is used as a mask, so the painted
-   * grain shows only where the glyph is.
+   * The glyph as SVG markup on a 24px grid, drawn in white. Its cut-outs (even-odd: a calendar's
+   * days, the mascot's eyes) let the tile's colour show through.
    */
   glyph: string;
-  /**
-   * Shapes painted plain over the textured glyph, e.g. in its cut-outs (SVG markup on the same
-   * grid): parts of the mark that read as paper (white) or as a second palette colour.
-   */
-  inlay?: string;
 }
 
 export interface LogoBrandDefinition extends AppBrandBase {
@@ -113,8 +108,8 @@ const GOOGLE_LOGO =
 /**
  * The Artemis mark (the assistant): its mascot, the platform's (`Mascot`), as it rests. Its body
  * and its open eyes come from `mascot.definition.json`, set on this grid (a test keeps them in
- * step): the eyes are cut out of the body (even-odd), then painted white over it (its inlay),
- * as the calendar's days.
+ * step): the eyes are cut out of the body (even-odd), so they take the tile's colour, as the
+ * calendar's days.
  */
 const ARTEMIS_BODY =
   'M22.01 12L21.95 12.52L21.79 13.03L21.54 13.51L21.22 13.96L20.88 14.38L20.54 14.77L20.23 15.16L19.97 15.55L19.77 15.96L19.62 16.4L19.51 16.88L19.41 17.38L19.3 17.91L19.15 18.44L18.94 18.94L18.66 19.4L18.3 19.78L17.87 20.07L17.37 20.27L16.84 20.39L16.3 20.43L15.75 20.43L15.23 20.41L14.73 20.4L14.26 20.43L13.81 20.52L13.37 20.67L12.93 20.88L12.48 21.12L12 21.36L11.5 21.58L10.98 21.74L10.45 21.82L9.92 21.79L9.42 21.65L8.95 21.4L8.52 21.07L8.14 20.67L7.8 20.25L7.48 19.82L7.18 19.43L6.86 19.07L6.52 18.77L6.13 18.52L5.71 18.29L5.24 18.09L4.75 17.87L4.27 17.62L3.81 17.32L3.41 16.96L3.09 16.54L2.87 16.07L2.75 15.55L2.73 15.01L2.8 14.46L2.91 13.93L3.05 13.42L3.17 12.93L3.26 12.46L3.29 12L3.26 11.54L3.17 11.07L3.05 10.58L2.91 10.07L2.8 9.54L2.73 8.99L2.75 8.45L2.87 7.93L3.09 7.46L3.41 7.04L3.81 6.68L4.27 6.38L4.75 6.13L5.24 5.91L5.71 5.71L6.13 5.48L6.52 5.23L6.86 4.93L7.18 4.57L7.48 4.18L7.8 3.75L8.14 3.33L8.52 2.93L8.95 2.6L9.42 2.35L9.92 2.21L10.45 2.18L10.98 2.26L11.5 2.42L12 2.64L12.48 2.88L12.93 3.12L13.37 3.33L13.81 3.48L14.26 3.57L14.73 3.6L15.23 3.59L15.75 3.57L16.3 3.57L16.84 3.61L17.37 3.73L17.87 3.93L18.3 4.22L18.66 4.6L18.94 5.06L19.15 5.56L19.3 6.09L19.41 6.62L19.51 7.13L19.62 7.6L19.77 8.04L19.97 8.45L20.23 8.84L20.54 9.23L20.88 9.62L21.22 10.04L21.54 10.49L21.79 10.97L21.95 11.48Z';
@@ -133,19 +128,31 @@ const ADMIN_GLYPH =
   '<path fill="#fff" fill-rule="evenodd" d="M9.7 4.75Q10.35 4.48 10.4 3.78L10.5 2.5Q10.55 1.8 11.25 1.8L12.75 1.8Q13.45 1.8 13.5 2.5L13.6 3.78Q13.65 4.48 14.3 4.75A7.7 7.7 0 0 1 15.5 5.25Q16.15 5.51 16.68 5.06L17.65 4.22Q18.18 3.76 18.68 4.26L19.74 5.32Q20.24 5.82 19.78 6.35L18.94 7.32Q18.49 7.85 18.75 8.5A7.7 7.7 0 0 1 19.25 9.7Q19.52 10.35 20.22 10.4L21.5 10.5Q22.2 10.55 22.2 11.25L22.2 12.75Q22.2 13.45 21.5 13.5L20.22 13.6Q19.52 13.65 19.25 14.3A7.7 7.7 0 0 1 18.75 15.5Q18.49 16.15 18.94 16.68L19.78 17.65Q20.24 18.18 19.74 18.68L18.68 19.74Q18.18 20.24 17.65 19.78L16.68 18.94Q16.15 18.49 15.5 18.75A7.7 7.7 0 0 1 14.3 19.25Q13.65 19.52 13.6 20.22L13.5 21.5Q13.45 22.2 12.75 22.2L11.25 22.2Q10.55 22.2 10.5 21.5L10.4 20.22Q10.35 19.52 9.7 19.25A7.7 7.7 0 0 1 8.5 18.75Q7.85 18.49 7.32 18.94L6.35 19.78Q5.82 20.24 5.32 19.74L4.26 18.68Q3.76 18.18 4.22 17.65L5.06 16.68Q5.51 16.15 5.25 15.5A7.7 7.7 0 0 1 4.75 14.3Q4.48 13.65 3.78 13.6L2.5 13.5Q1.8 13.45 1.8 12.75L1.8 11.25Q1.8 10.55 2.5 10.5L3.78 10.4Q4.48 10.35 4.75 9.7A7.7 7.7 0 0 1 5.25 8.5Q5.51 7.85 5.06 7.32L4.22 6.35Q3.76 5.82 4.26 5.32L5.32 4.26Q5.82 3.76 6.35 4.22L7.32 5.06Q7.85 5.51 8.5 5.25A7.7 7.7 0 0 1 9.7 4.75ZM15.2 12A3.2 3.2 0 1 0 8.8 12A3.2 3.2 0 1 0 15.2 12Z"/>';
 
 /**
- * The two ends of each palette colour's texture gradient, in hex for SVG files (favicons).
- * They match the `--<colour>-light` and `--<colour>-dark` tokens of styles.css.
+ * Each palette colour, in hex for SVG files (favicons, file icons). They match the
+ * `--<colour>` tokens of styles.css.
  */
-export const PALETTE_TEXTURE_HEX: Readonly<Record<PaletteColor, { light: string; dark: string }>> =
-  {
-    blue: { light: '#3774d4', dark: '#2751b8' },
-    cyan: { light: '#2ba1a7', dark: '#007e8f' },
-    green: { light: '#459b61', dark: '#187549' },
-    violet: { light: '#7f67c5', dark: '#6542a3' },
-    yellow: { light: '#eec96c', dark: '#d5a13c' },
-    orange: { light: '#e4914e', dark: '#cb6620' },
-    red: { light: '#de3c37', dark: '#bb081a' },
-  };
+export const PALETTE_HEX: Readonly<Record<PaletteColor, string>> = {
+  blue: '#1a5cdf',
+  cyan: '#0f919c',
+  green: '#25873e',
+  violet: '#9431b9',
+  yellow: '#e8b53c',
+  orange: '#dc7c2e',
+  red: '#d02526',
+};
+
+/**
+ * The corner of a mark's tile on its 24px grid: the `rounded-mark` share of styles.css (28%),
+ * so an app's icon, a file's icon and a thumbnail share one shape.
+ */
+export const MARK_TILE_RADIUS = 6.75;
+
+/**
+ * How much of the tile a glyph's 24px grid spans: the rest is the tile's colour around it. The
+ * glyphs keep the share they had in the mobile apps' launcher icons, which reads well from a
+ * home screen down to a 16px favicon.
+ */
+export const GLYPH_SCALE = 0.8;
 
 export const APP_BRANDS: Readonly<
   Record<GlyphAppBrand, GlyphBrandDefinition> & Record<LogoAppBrand, LogoBrandDefinition>
@@ -154,12 +161,7 @@ export const APP_BRANDS: Readonly<
   account: { title: 'Account', primary: 'orange', glyph: ACCOUNT_GLYPH },
   contacts: { title: 'Contacts', primary: 'green', glyph: CONTACT_GLYPH },
   drive: { title: 'Drive', primary: 'blue', glyph: DRIVE_GLYPH },
-  calendar: {
-    title: 'Calendar',
-    primary: 'cyan',
-    glyph: CALENDAR_GLYPH,
-    inlay: `<path fill="#fff" d="${CALENDAR_DAYS}"/>`,
-  },
+  calendar: { title: 'Calendar', primary: 'cyan', glyph: CALENDAR_GLYPH },
   google: {
     title: 'Google',
     primary: 'violet',
@@ -170,12 +172,7 @@ export const APP_BRANDS: Readonly<
     primary: 'yellow',
     logo: { viewBox: '0 0 512 512', markup: ONLYOFFICE_LOGO },
   },
-  artemis: {
-    title: 'Artemis',
-    primary: 'violet',
-    glyph: ARTEMIS_GLYPH,
-    inlay: `<path fill="#fff" d="${ARTEMIS_EYES}"/>`,
-  },
+  artemis: { title: 'Artemis', primary: 'violet', glyph: ARTEMIS_GLYPH },
   admin: { title: 'Administration', primary: 'red', glyph: ADMIN_GLYPH },
 };
 
@@ -188,10 +185,9 @@ export function appGlyphSvg(brand: GlyphAppBrand): string {
 }
 
 /**
- * The app's favicon. A glyph brand: the glyph in the primary texture (its primary's light
- * gradient under a film grain); the grain is coarse and quiet (one octave, low opacity) so it
- * reads as texture at 32px and vanishes into a clean silhouette at 16px instead of turning into
- * noise. A logo brand: the product's logo, as it draws it.
+ * The app's favicon. A glyph brand: its white glyph on a rounded tile of its primary, flat: the
+ * colour says which app, the glyph what it is, and both still read at 16px. A logo brand: the
+ * product's logo, as it draws it.
  */
 export function appFaviconSvg(brand: AppBrand): string {
   const definition: AppBrandDefinition = APP_BRANDS[brand];
@@ -199,26 +195,14 @@ export function appFaviconSvg(brand: AppBrand): string {
     const { title, logo } = definition;
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${logo.viewBox}" width="64" height="64"><title>${title}</title>${logo.markup}</svg>`;
   }
-  const { title, primary, glyph, inlay } = definition;
-  const { light, dark } = PALETTE_TEXTURE_HEX[primary];
+  const { title, primary, glyph } = definition;
+  // Rounded: floating point would write 2.3999999999999995.
+  const inset = Math.round(((24 * (1 - GLYPH_SCALE)) / 2) * 1000) / 1000;
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="64" height="64">',
     `<title>${title}</title>`,
-    '<defs>',
-    `<mask id="glyph" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">${glyph}</mask>`,
-    '<linearGradient id="fill" x1="0.3" y1="0" x2="0.7" y2="1">',
-    `<stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/>`,
-    '</linearGradient>',
-    '<filter id="grain" x="0" y="0" width="100%" height="100%">',
-    '<feTurbulence type="fractalNoise" baseFrequency="1.6" numOctaves="2" seed="7" stitchTiles="stitch"/>',
-    '<feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.9 0"/>',
-    '</filter>',
-    '</defs>',
-    '<g mask="url(#glyph)">',
-    '<rect width="24" height="24" fill="url(#fill)"/>',
-    '<rect width="24" height="24" filter="url(#grain)" opacity="0.45" style="mix-blend-mode:overlay"/>',
-    '</g>',
-    inlay ?? '',
+    `<rect width="24" height="24" rx="${MARK_TILE_RADIUS}" fill="${PALETTE_HEX[primary]}"/>`,
+    `<g transform="translate(${inset} ${inset}) scale(${GLYPH_SCALE})">${glyph}</g>`,
     '</svg>',
   ].join('');
 }

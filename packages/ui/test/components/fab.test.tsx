@@ -5,14 +5,14 @@ import { Fab } from '../../src/components/fab.tsx';
 afterEach(cleanup);
 
 describe('Fab', () => {
-  it('is a labelled, textured button with a plus icon', () => {
+  it('is a labelled button of the primary with a plus icon', () => {
     const onClick = vi.fn();
     render(<Fab label="New contact" onClick={onClick} />);
 
     const fab = screen.getByRole('button', { name: 'New contact' });
     expect(fab.getAttribute('type')).toBe('button');
     expect(fab.getAttribute('title')).toBe('New contact');
-    expect(fab.className).toContain('primary-texture');
+    expect(fab.className).toContain('bg-primary');
     expect(fab.querySelector('svg')).not.toBeNull();
     fireEvent.click(fab);
     expect(onClick).toHaveBeenCalledTimes(1);

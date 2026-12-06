@@ -126,7 +126,7 @@ export function AppFrame({
       <DragDropProvider>
         <div
           data-slot="app-frame"
-          className="grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[3.5rem_minmax(0,1fr)] bg-background md:grid-cols-[15rem_minmax(0,1fr)]"
+          className="grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[3.5rem_minmax(0,1fr)] canvas-wash md:grid-cols-[15rem_minmax(0,1fr)]"
         >
           <div data-slot="app-frame-brand" className="hidden items-center px-4 md:flex">
             {docked && <Brand appIcon={appIcon} appName={appName} brandLink={brandLink} />}

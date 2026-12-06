@@ -1,8 +1,12 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ChatComposer } from '../../src/components/chat-composer.tsx';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 function renderComposer(props: Partial<React.ComponentProps<typeof ChatComposer>> = {}) {
   const onSubmit = vi.fn();
@@ -56,5 +60,110 @@ describe('ChatComposer', () => {
 
     fireEvent.paste(input, { clipboardData: { files: [file] } });
     expect(onPasteFiles).toHaveBeenCalledWith([file]);
+  });
+});
+
+/** A microphone that hears "voice", and a recorder of it, as browsers give them. */
+function stubMicrophone({ refused = false } = {}) {
+  const track = { stop: vi.fn() };
+  vi.stubGlobal('navigator', {
+    mediaDevices: {
+      getUserMedia: refused
+        ? () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'))
+        : () => Promise.resolve({ getTracks: () => [track] }),
+    },
+  });
+  vi.stubGlobal(
+    'MediaRecorder',
+    class {
+      mimeType = 'audio/webm';
+      state = 'inactive';
+      ondataavailable?: (event: { data: Blob }) => void;
+      onstop?: () => void;
+      start() {
+        this.state = 'recording';
+      }
+      stop() {
+        this.state = 'inactive';
+        this.ondataavailable?.({ data: new Blob(['voice'], { type: 'audio/webm' }) });
+        this.onstop?.();
+      }
+    },
+  );
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      disconnect() {}
+    },
+  );
+  return { track };
+}
+
+/** A composer as pages hold it: its text in their state, sent as it is. */
+function Dictating(props: {
+  transcribe: (audio: File) => Promise<string>;
+  onSubmit: (text: string) => void;
+  onError?: (error: unknown) => void;
+}) {
+  const [value, setValue] = useState('Hi there');
+  return (
+    <ChatComposer
+      value={value}
+      onValueChange={setValue}
+      onSubmit={() => props.onSubmit(value)}
+      dictation={{ transcribe: props.transcribe, onError: props.onError }}
+      placeholder="Message"
+    />
+  );
+}
+
+describe('ChatComposer dictation', () => {
+  it('writes what was said where the caret was, and sends it when asked', async () => {
+    const { track } = stubMicrophone();
+    const transcribe = vi.fn(async (_audio: File) => 'how are you?');
+    const onSubmit = vi.fn();
+    render(<Dictating transcribe={transcribe} onSubmit={onSubmit} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+    const send = await screen.findByRole('button', { name: 'Send what you said' });
+    await waitFor(() => expect(send).toHaveProperty('disabled', false));
+    expect(screen.getByRole('status', { name: 'Recording' })).toBeTruthy();
+    await act(async () => fireEvent.click(send));
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('Hi there how are you?'));
+    const audio = transcribe.mock.calls[0]?.[0];
+    expect(audio?.name).toBe('recording.webm');
+    expect(track.stop).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Dictate' })).toBeTruthy();
+  });
+
+  it('writes it without sending, or forgets it when cancelled', async () => {
+    stubMicrophone();
+    const onSubmit = vi.fn();
+    render(<Dictating transcribe={async () => 'again'} onSubmit={onSubmit} />);
+    const input = screen.getByPlaceholderText('Message') as HTMLTextAreaElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+    const stop = await screen.findByRole('button', { name: 'Stop dictation' });
+    await waitFor(() => expect(stop).toHaveProperty('disabled', false));
+    await act(async () => fireEvent.click(stop));
+    await waitFor(() => expect(input.value).toBe('Hi there again'));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Cancel dictation' }));
+    expect(input.value).toBe('Hi there again');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('says when the microphone is refused', async () => {
+    stubMicrophone({ refused: true });
+    const onError = vi.fn();
+    render(<Dictating transcribe={async () => ''} onSubmit={vi.fn()} onError={onError} />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+
+    await waitFor(() => expect(onError).toHaveBeenCalledOnce());
+    expect(screen.getByRole('button', { name: 'Dictate' })).toBeTruthy();
   });
 });

@@ -101,7 +101,7 @@ export function MiniMonth({
                 isSameDay(day, today) && 'font-semibold',
                 // Selected, it sits on the primary: its text takes the primary's foreground.
                 isSelected
-                  ? 'primary-texture-subtle hover:brightness-105'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary-dark'
                   : isSameDay(day, today) && 'text-primary',
               )}
             >

@@ -85,9 +85,22 @@ export const sharedEn = {
     chatComposer: {
       send: 'Send',
       stop: 'Stop',
+      dictate: 'Dictate',
+      cancelDictation: 'Cancel dictation',
+      stopDictation: 'Stop dictation',
+      sendDictation: 'Send what you said',
+      recording: 'Recording',
+      transcribing: 'Transcribing',
     },
     chatThread: {
       scrollToLatest: 'Scroll to the latest message',
+    },
+    inlineNote: {
+      dismiss: 'Dismiss',
+    },
+    pictureStrip: {
+      more: (count: number) => `${count} more`,
+      openPage: 'Open its page',
     },
     codeBlock: {
       copied: 'Copied',

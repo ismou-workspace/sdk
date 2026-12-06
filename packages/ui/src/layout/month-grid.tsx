@@ -67,7 +67,8 @@ export function MonthGrid({ weekdays, weeks }: MonthGridProps) {
                   className={cn(
                     'flex size-6 shrink-0 items-center justify-center self-start rounded-full text-xs tabular-nums outline-none transition-colors hover:bg-accent focus-ring',
                     day.outside && 'text-muted-foreground',
-                    day.today && 'primary-texture-subtle font-semibold hover:brightness-105',
+                    day.today &&
+                      'bg-primary font-semibold text-primary-foreground hover:bg-primary-dark',
                   )}
                 >
                   {day.label}

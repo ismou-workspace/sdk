@@ -6,13 +6,13 @@ const appLogoVariants = cva('flex shrink-0 select-none items-center justify-cent
   variants: {
     size: {
       /** Inside a sentence of small text. */
-      inline: 'size-3.5 rounded-sm text-xs',
+      inline: 'size-3.5 rounded-mark text-xs',
       /** Inline with text: a log row, a menu item. */
-      xs: 'size-5 rounded-md text-xs',
+      xs: 'size-5 rounded-mark text-xs',
       /** A row of a list. */
-      md: 'size-11 rounded-xl text-lg',
+      md: 'size-11 rounded-mark text-lg',
       /** A review header. */
-      lg: 'size-14 rounded-xl text-2xl',
+      lg: 'size-14 rounded-mark text-2xl',
     },
   },
   defaultVariants: { size: 'md' },

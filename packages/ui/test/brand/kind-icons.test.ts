@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { PALETTE_TEXTURE_HEX } from '../../src/brand/app-brands.ts';
+import { MARK_TILE_RADIUS, PALETTE_HEX } from '../../src/brand/app-brands.ts';
 import {
   FILE_ICON_DEFINITIONS,
   FILE_ICONS,
@@ -15,17 +15,15 @@ describe('file icons', () => {
     'draws the %s icon as a white glyph on a rounded tile of its colour',
     (icon) => {
       const svg = new DOMParser().parseFromString(fileIconSvg(icon), 'image/svg+xml');
-      const { title, colors } = FILE_ICON_DEFINITIONS[icon];
+      const { title, color } = FILE_ICON_DEFINITIONS[icon];
 
       expect(svg.querySelector('parsererror')).toBeNull();
       expect(svg.querySelector('title')?.textContent).toBe(title);
-      expect(svg.querySelector('clipPath rect')?.getAttribute('rx')).toBe('5.5');
-      const stops = [...svg.querySelectorAll('stop')].map((stop) =>
-        stop.getAttribute('stop-color'),
-      );
-      expect(stops).toEqual([colors.light, colors.dark]);
-      expect(svg.querySelector('feTurbulence')).not.toBeNull();
-      const glyph = [...svg.documentElement.children].slice(3);
+      const tile = svg.querySelector('rect');
+      expect(tile?.getAttribute('rx')).toBe(String(MARK_TILE_RADIUS));
+      expect(tile?.getAttribute('fill')).toBe(color);
+      expect(svg.querySelector('linearGradient, feTurbulence')).toBeNull();
+      const glyph = [...svg.documentElement.children].slice(2);
       expect(glyph.length).toBeGreaterThan(0);
       for (const shape of glyph) {
         expect([shape.getAttribute('fill'), shape.getAttribute('stroke')]).toContain('#fff');
@@ -43,14 +41,13 @@ describe('file icons', () => {
   });
 
   it('paints each kind the colour people know it by', () => {
-    expect(FILE_KIND_ICONS.document.colors).toBe(PALETTE_TEXTURE_HEX.blue);
-    expect(FILE_KIND_ICONS.spreadsheet.colors).toBe(PALETTE_TEXTURE_HEX.green);
-    expect(FILE_KIND_ICONS.presentation.colors).toBe(PALETTE_TEXTURE_HEX.orange);
-    expect(FILE_KIND_ICONS.form.colors).toBe(PALETTE_TEXTURE_HEX.violet);
-    expect(FILE_KIND_ICONS.pdf.colors).toBe(PALETTE_TEXTURE_HEX.red);
-    expect(FILE_KIND_ICONS.diagram.colors).toBe(PALETTE_TEXTURE_HEX.cyan);
-    const palette = Object.values(PALETTE_TEXTURE_HEX).map(({ light }) => light);
-    expect(palette).not.toContain(FILE_KIND_ICONS.markdown.colors.light);
+    expect(FILE_KIND_ICONS.document.color).toBe(PALETTE_HEX.blue);
+    expect(FILE_KIND_ICONS.spreadsheet.color).toBe(PALETTE_HEX.green);
+    expect(FILE_KIND_ICONS.presentation.color).toBe(PALETTE_HEX.orange);
+    expect(FILE_KIND_ICONS.form.color).toBe(PALETTE_HEX.violet);
+    expect(FILE_KIND_ICONS.pdf.color).toBe(PALETTE_HEX.red);
+    expect(FILE_KIND_ICONS.diagram.color).toBe(PALETTE_HEX.cyan);
+    expect(Object.values(PALETTE_HEX)).not.toContain(FILE_KIND_ICONS.markdown.color);
   });
 
   it('knows its kinds', () => {

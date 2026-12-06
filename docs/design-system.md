@@ -11,7 +11,7 @@ Every web client is built from `@ismou-workspace/ui` (`packages/ui`). This docum
 
 ## Frame
 
-`AppFrame` is every app's shell. The page **canvas** (`bg-background`) holds, with no borders and no surface of their own, the brand (top-left), the sidebar (`SidebarNav`) and the topbar (search, app switcher, account). Content sits in **panels** (`Panel`: `bg-panel`, `rounded-2xl`):
+`AppFrame` is every app's shell. The page **canvas** (`canvas-wash`: the tinted background, with two wide, faint washes of the primary far in its corners) holds, with no borders and no surface of their own, the brand (top-left), the sidebar (`SidebarNav`) and the topbar (search, app switcher, account). Content sits in **panels** (`Panel`: `bg-panel`, `rounded-2xl`):
 
 - `layout="panel"` (default): the page is in one full-width panel, padded by the frame gutter, scrolling inside it.
 - `layout="panels"`: the page lays out its own panels side by side (a list, then the open item's detail with `appear`, each taking half of the width; on small screens, the detail alone). Each panel owns its scrolling and its padding (text starts at `px-(--frame-gutter)`).
@@ -24,18 +24,23 @@ A page given whole to an interface an outside script draws (an editor of documen
 
 Colors are tokens in `styles.css` (`--background` canvas, `--panel` panels, `--card`/`--popover` floating surfaces, `--primary` per app brand…). Apps never use raw colors.
 
-**Radius**: one base, `--radius` (0.625rem); every step derives from it, so the whole scale moves as one.
+**Color and contrast**: the interface is calm and roomy, so the few strong things in it are seen. Each app has one vivid, flat primary, used sparingly: primary buttons, focus rings, what is current (the sidebar's item, today, a selected row), its app icon and the canvas's wash. Near-black ink on white panels does the rest; the one dark element is the chosen segment of a `SegmentedControl`. No texture and no gradient on a control, a card or a mark: the wash belongs to the canvas only.
 
-| Step          | Value       | For                                        |
-| ------------- | ----------- | ------------------------------------------ |
-| `rounded-sm`  | base − 4px  | checkbox, inline links, tiny controls      |
-| `rounded-md`  | base − 2px  | buttons, inputs, menu items, sidebar items |
-| `rounded-lg`  | base        | list rows, alerts, code blocks             |
-| `rounded-xl`  | base + 4px  | menus, popovers, dialogs, toasts, the FAB  |
-| `rounded-2xl` | base + 8px  | panels, the search bar, the chat composer  |
-| `rounded-3xl` | base + 12px | (unused)                                   |
+**Marks**: an app's icon is its white glyph on a flat tile of its primary; a file's icon, its white glyph on a tile of its kind's colour. Their favicons and SVGs are drawn from the same definitions (`brand/app-brands.ts`, `brand/kind-icons.ts`).
 
-Nested surfaces keep concentric corners: inner radius = outer radius − padding (a menu at `rounded-xl` with `p-1.5` holds `rounded-md` items).
+**Radius**: everything is round. The steps are Tailwind's own `rounded-*`, set in `styles.css`: change a step there, never a component's class.
+
+| Step           | Value | For                                                                               |
+| -------------- | ----- | --------------------------------------------------------------------------------- |
+| `rounded-sm`   | 6px   | the checkbox, small marks inside text                                             |
+| `rounded-md`   | 20px  | controls: buttons, inputs, menu items, sidebar items, chips, text areas           |
+| `rounded-lg`   | 22px  | list rows, alerts, code blocks, event blocks                                      |
+| `rounded-xl`   | 28px  | menus, popovers, dialogs, toasts, cards, the FAB, chat bubbles, the chat composer |
+| `rounded-2xl`  | 32px  | panels, the search bar                                                            |
+| `rounded-3xl`  | 40px  | (unused)                                                                          |
+| `rounded-mark` | 28%   | pictures standing for something: an app's logo, a file's thumbnail                |
+
+A corner never grows past half its side, so every one-line control is a pill and a taller one (a text area) keeps soft corners; `rounded-mark` is a share of its side, so a mark keeps one shape at every size. Nested surfaces keep concentric corners, or hold pills (a menu at `rounded-xl` holds `rounded-md` items): a surface's corner is about its control's radius plus the padding between them (the chat composer, `rounded-xl` with `p-2.5`, around its 32px round send button).
 
 **Spacing**: components never set margins around themselves. The layout holding them spaces them with `Stack` (vertical) or `Inline` (horizontal) and one gap scale; padding inside a component is its own.
 
@@ -49,15 +54,15 @@ Nested surfaces keep concentric corners: inner radius = outer radius − padding
 
 **Focus**: every control shows keyboard focus with the `focus-ring` utility.
 
-**Icons**: Phosphor only, `regular` at rest, `fill` when active (the sidebar's current item); the app switcher's dots are `bold`.
+**Icons**: Phosphor only, `regular` at rest, `fill` when active (the sidebar's current item: a white pill on the canvas, its icon in the primary); the app switcher's dots are `bold`.
 
 ## Text
 
-`PageHeader` (a page's title, description and actions; the same size beside a detail panel; its title also names the browser tab, `Projects | Drive · Ismou`, through the `AppFrame`), `TabNav` (under a `PageHeader`, the parts of one page, each at its own address: `TabNavItem` links, the one shown `active`; a settings page puts what administrators set in a part of its own), `EntityHeader` (an entity's picture with its name and what goes under it), `SectionLabel` (small uppercase heading of a group), `Text` (body paragraph; `muted`, `strong`, `icon`), `Caption` (small quiet line), `TextLink` (`external` for other sites), `Code` / `CodeBlock`. Interface text is English, sentence case, with no ellipsis in labels ("Rename", not "Rename…").
+`PageHeader` (a page's title, description and actions; the same size beside a detail panel; its title also names the browser tab, `Projects | Drive · Ismou`, through the `AppFrame`), `TabNav` (under a `PageHeader`, the parts of one page, each at its own address: `TabNavItem` links, the one shown `active`; a settings page puts what administrators set in a part of its own), `EntityHeader` (an entity's picture with its name and what goes under it), `SectionLabel` (small uppercase heading of a group), `Text` (body paragraph; `muted`, `strong`, `icon`), `Caption` (small quiet line), `InlineNote` (a quiet line with its icon, worth knowing but asking nothing, which people may dismiss; louder news is an `Alert`), `TextLink` (`external` for other sites), `Code` / `CodeBlock`. Interface text is English, sentence case, with no ellipsis in labels ("Rename", not "Rename…").
 
 ## Lists of entities
 
-Every list of entities in every app is a `RowList`: rounded rows, no lines, the same tint on hover, when selected and while the row's menu is open. A `RowListItem` holds its content, then its actions, side by side:
+Every list of entities in every app is a `RowList`: rounded rows, no lines, the same tint on hover and while the row's menu is open, the primary's tint when selected. A `RowListItem` holds its content, then its actions, side by side:
 
 - `RowColumns` (+ `RowCell`, `size="identity"` for the first column) for a row of information (accounts, apps);
 - `RowTarget` (`asChild` on a router `Link` or a button) for a row that opens something (contacts, log events), with `RowMeta` for a short trailing value;
@@ -76,14 +81,14 @@ Where something sits: `Breadcrumbs` of `BreadcrumbItem`s (links back, each may t
 - **Selects**: `SelectButton` (ghost; `label` + `active` for a filter) in a `DropdownMenuTrigger`, with `SelectOptions` (grouped, an `emptyOption` for "none"/"all", a `hint` saying what a choice is for); too many choices: `SearchableOptions` in a `Popover`.
 - **Buttons**: `Button` variants and sizes (`icon-sm`, `icon-xs` for compact icon buttons); `loading` shows a spinner and disables the button.
 - **Forms**: `FormField` (label, hint, error) around an `Input` (`size` `sm`/`lg`; `suffix` for text that always follows the value, a new file's extension), `CheckboxField`, `DateRangeField`, `FormGrid` for two-column forms, `SettingsSection` for a titled group of settings. Values edited in place use `InlineField` (`icon`, `readOnly`, `multiline` for a note).
-- **Overlays**: `Dialog` for a decision, `Sheet` (`SheetHeader`, `SheetBody`, `SheetFooter`) for a detail or a review over a page, `ViewerDialog` (`ViewerImage`, `ViewerVideo`, `ViewerAction`) for one picture or video over the whole page, `DescriptionList` for an entity's properties. Dialogs are controlled by their parent (`open`, `onOpenChange`).
+- **Overlays**: `Dialog` for a decision, `Sheet` (`SheetHeader`, `SheetBody`, `SheetFooter`) for a detail or a review over a page, `ViewerDialog` (`ViewerImage`, `ViewerVideo`, `ViewerAction`) for one picture or video over the whole page, `DescriptionList` for an entity's properties (an `emphasis` item: one of those that matter most, its value standing out). Dialogs are controlled by their parent (`open`, `onOpenChange`).
 - **Files from the computer**: `FileDropZone` takes files and folders dropped on its region (an overlay says where they go), `useFilePicker` opens the system picker (files or a folder); both give `PickedFile`s, with the folders each file sat in.
 
 ## Conversations
 
-An assistant's conversation fills its panel (`layout="panels"`, one `Panel`) with a `ChatThread`: the messages in a readable column, following the end while text arrives (unless people scrolled up: a button brings them back), the `ChatComposer` under them; before the first message, its `intro` (the assistant's `Mascot`, and what it offers to start with) and the composer stand together a third of the way down the panel, where the eye finds them centered, its `introFooter` under them (a project's conversations and files). The composer's text grows as it is typed; Enter sends, Shift+Enter starts a line; its attachments (`AttachmentChip`s) sit above the text, its tools (attach, the choices for the answer) beside the send button, which becomes a stop button while an answer is written. A `ChatMessage` is a person's (a `ChatBubble` on the end side) or the assistant's (the page itself, across the column, with its `avatar` in a gutter on the start side: the `Mascot` on the latest answer, thinking while it is written); under it, its `ChatMessageActions` (`ChatMessageAction` icon buttons, shown on hover except on the latest message) and its `BranchPicker` (the versions of an edited message or of an answer written again). What the assistant did on its way (its reasoning, the tools it ran) folds into a `ChatActivity` of `ChatActivityStep`s; a source it cites is a `SourceBadge` inline. `useCopy` copies a text and says so for a moment.
+An assistant's conversation fills its panel (`layout="panels"`, one `Panel`) with a `ChatThread`: the messages in a readable column, following the end while text arrives (unless people scrolled up: a button brings them back), the `ChatComposer` under them; before the first message, its `intro` (the assistant's `Mascot`, and what it offers to start with) and the composer stand together a third of the way down the panel, where the eye finds them centered, its `introFooter` under them (a project's conversations and files). The composer's text grows as it is typed; Enter sends, Shift+Enter starts a line; its attachments (`AttachmentChip`s) sit above the text, its tools (attach, the choices for the answer) beside the send button, which becomes a stop button while an answer is written. Under the composer, a conversation under way may carry a `note` (an `InlineNote`: that it grew long). Given a `dictation` (what turns a recording into text), a microphone button sits beside them: while people speak, the bar becomes a `RecordingWaveform` (the microphone's level and the time recorded, from `useAudioRecorder`) between a cancel button and two others, one putting what was said where the caret is, the other sending it at once. A `ChatMessage` is a person's (a `ChatBubble` on the end side) or the assistant's (the page itself, across the column, with its `avatar` in a gutter on the start side: the `Mascot` on the latest answer, thinking while it is written); under it, its `ChatMessageActions` (`ChatMessageAction` icon buttons, shown on hover except on the latest message) and its `BranchPicker` (the versions of an edited message or of an answer written again). What the assistant did on its way (its reasoning, the tools it ran) folds into a `ChatActivity` of `ChatActivityStep`s, its line counting the time it takes ("Working 12s", then "Worked for 1m 32s") and, while it goes on, what it is doing under it (`current`); a source it cites is a `SourceBadge` inline. `useCopy` copies a text and says so for a moment.
 
-What an assistant writes is Markdown, drawn by `Markdown` (`@ismou-workspace/ui/markdown`): GitHub's flavour, raw HTML shown as text, unsafe links dropped, code blocks as `HighlightedCode` (coloured by a highlighter loaded on first use). The app draws the fenced blocks of its own languages (`blocks`, told whether the closing fence has arrived yet) and some links (`renderLink`). Figures over time are a `TrendChart` (`@ismou-workspace/ui/charts`), Mermaid sources a `Diagram` (`@ismou-workspace/ui/diagram`): entry points of their own, so only the screens drawing them load their libraries.
+What an assistant writes is Markdown, drawn by `Markdown` (`@ismou-workspace/ui/markdown`): GitHub's flavour, raw HTML shown as text, unsafe links dropped, code blocks as `HighlightedCode` (coloured by a highlighter loaded on first use). The app draws the fenced blocks of its own languages (`blocks`, told whether the closing fence has arrived yet) and some links (`renderLink`). Figures over time are a `TrendChart` (`@ismou-workspace/ui/charts`), Mermaid sources a `Diagram` (`@ismou-workspace/ui/diagram`): entry points of their own, so only the screens drawing them load their libraries. Pictures of the web are a `PictureStrip`: one row across the column, its tiles of one shape (`PICTURE_SHAPES`: square, photo, wide), as many as fit (four squares), the last a "+N" when some are left out; a picture opens in a `ViewerDialog`, whose arrows go through them all (`PictureStripSkeleton` while they load).
 
 ## Feedback
 

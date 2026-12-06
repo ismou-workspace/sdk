@@ -5,10 +5,15 @@ import { cn } from '../lib/cn.ts';
 import { Spinner } from './spinner.tsx';
 
 export interface ChatActivityProps {
-  /** What was done, in a few words ("Searched the web", "Thought for 12 s"). */
+  /** What was done, in a few words ("Worked for 1m 32s", "Thought for 12s"); "Working 5s" meanwhile. */
   title: React.ReactNode;
   /** Still going on: the title shimmers and a spinner shows. */
   active?: boolean;
+  /**
+   * What it is doing now ("Searched “weather in Lyon”", "Thinking 3s"): a line under the title
+   * while it goes on, folded.
+   */
+  current?: React.ReactNode;
   /** The steps, as `ChatActivityStep`s, shown when it is opened. */
   children: React.ReactNode;
   open?: boolean;
@@ -19,11 +24,12 @@ export interface ChatActivityProps {
 
 /**
  * What an assistant did on its way to an answer (its reasoning, the tools it ran), folded into
- * one quiet line people may open.
+ * one quiet line people may open; while it goes on, what it is doing shows under the line.
  */
 export function ChatActivity({
   title,
   active = false,
+  current,
   children,
   open,
   defaultOpen,
@@ -39,14 +45,25 @@ export function ChatActivity({
       onOpenChange={onOpenChange}
       className={cn('group/activity flex flex-col gap-3', className)}
     >
-      <CollapsiblePrimitive.Trigger className="flex w-fit max-w-full items-center gap-1.5 rounded-sm text-muted-foreground text-sm outline-none hover:text-foreground focus-ring">
-        {active && <Spinner className="size-3.5" />}
-        <span className={cn('truncate', active && 'animate-pulse')}>{title}</span>
-        <CaretRightIcon
-          aria-hidden
-          className="size-3.5 shrink-0 transition-transform group-data-[state=open]/activity:rotate-90"
-        />
-      </CollapsiblePrimitive.Trigger>
+      <div className="flex min-w-0 flex-col gap-1">
+        <CollapsiblePrimitive.Trigger className="flex w-fit max-w-full items-center gap-1.5 rounded-sm text-muted-foreground text-sm outline-none hover:text-foreground focus-ring">
+          {active && <Spinner className="size-3.5" />}
+          <span className={cn('truncate tabular-nums', active && 'animate-pulse')}>{title}</span>
+          <CaretRightIcon
+            aria-hidden
+            className="size-3.5 shrink-0 transition-transform group-data-[state=open]/activity:rotate-90"
+          />
+        </CollapsiblePrimitive.Trigger>
+        {active && current && (
+          // Under the title, past the spinner; opened, the steps tell it.
+          <p
+            data-slot="chat-activity-current"
+            className="truncate pl-5 text-muted-foreground text-sm tabular-nums group-data-[state=open]/activity:hidden"
+          >
+            {current}
+          </p>
+        )}
+      </div>
       <CollapsiblePrimitive.Content className="flex flex-col gap-3 border-l pl-4">
         {children}
       </CollapsiblePrimitive.Content>

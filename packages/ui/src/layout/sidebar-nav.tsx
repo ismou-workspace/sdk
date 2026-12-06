@@ -171,28 +171,22 @@ export function SidebarNavItem({
         className={cn(
           'group/nav-item flex h-8 w-full min-w-0 items-center gap-2.5 whitespace-nowrap rounded-md pr-2.5 text-left text-sidebar-foreground text-sm outline-none transition-colors',
           LEVEL_PADDING[depth],
-          'hover:bg-muted hover:text-foreground',
+          'hover:bg-panel/60 hover:text-foreground',
           'focus-ring',
-          'data-[active]:bg-primary-soft data-[active]:font-semibold data-[active]:text-foreground data-[active]:hover:bg-primary-soft',
+          // The current item is a white pill lifted off the canvas, its icon in the primary.
+          'data-[active]:bg-panel data-[active]:font-semibold data-[active]:text-foreground data-[active]:shadow-xs data-[active]:shadow-foreground/5 data-[active]:hover:bg-panel',
           DROP_TARGET_CLASS_NAME,
           "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
           className,
         )}
         {...props}
       >
-        {/* The mark: plain primary, with a soft primary tint behind the item. */}
-        {active && (
-          <span
-            aria-hidden
-            className="absolute top-1/2 -left-3 h-6 w-0.75 -translate-y-1/2 rounded-r-full bg-primary"
-          />
-        )}
         {icon && (
           <span
             aria-hidden
             className={cn(
               'flex text-muted-foreground transition-colors group-hover/nav-item:text-foreground',
-              active && 'text-foreground',
+              active && 'text-primary group-hover/nav-item:text-primary',
               // The caret takes the icon's place while the row is hovered or focused with the keyboard.
               expandable &&
                 'group-has-focus-visible/nav-row:invisible group-hover/nav-row:invisible [@media(hover:none)]:invisible',

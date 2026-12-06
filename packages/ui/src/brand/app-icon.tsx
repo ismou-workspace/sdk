@@ -66,32 +66,32 @@ export function AppIcon({ brand, size, label, className, ...props }: AppIconProp
 
 export type BrandAppIconProps = Omit<AppIconProps, 'brand'>;
 
-/** The core's logo: a blue grain Λ. */
+/** The core's logo: a white Λ on blue. */
 export function CoreAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="core" {...props} />;
 }
 
-/** The Account interface's logo: an orange grain key. */
+/** The Account interface's logo: a white key on orange. */
 export function AccountAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="account" {...props} />;
 }
 
-/** The drive app's logo: a blue grain folder. */
+/** The drive app's logo: a white folder on blue. */
 export function DriveAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="drive" {...props} />;
 }
 
-/** The calendar app's logo: a cyan grain calendar page. */
+/** The calendar app's logo: a white calendar page on cyan. */
 export function CalendarAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="calendar" {...props} />;
 }
 
-/** The contacts app's logo: a green grain person. */
+/** The contacts app's logo: a white person on green. */
 export function ContactsAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="contacts" {...props} />;
 }
 
-/** The Artemis assistant's logo: its violet grain mascot, looking out with white eyes. */
+/** The Artemis assistant's logo: its white mascot on violet, looking out. */
 export function ArtemisAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="artemis" {...props} />;
 }
@@ -101,7 +101,7 @@ export function GoogleAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="google" {...props} />;
 }
 
-/** The administration logo: a red grain cog. */
+/** The administration logo: a white cog on red. */
 export function AdminAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="admin" {...props} />;
 }

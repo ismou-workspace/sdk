@@ -41,9 +41,9 @@ export function Fab({
       title={label}
       {...(asChild ? {} : { type: 'button' as const })}
       className={cn(
-        'primary-texture-subtle absolute right-(--frame-gutter) bottom-(--frame-gutter) z-30 inline-flex h-14 min-w-14 select-none items-center justify-center gap-2 rounded-xl px-4 font-medium text-sm outline-none',
-        'shadow-[0_6px_16px_-4px_rgb(15_23_42/0.28),0_2px_4px_rgb(15_23_42/0.12)] [text-shadow:0_1px_1px_rgb(0_0_0/0.12)]',
-        'transition-[transform,filter,box-shadow] duration-150 ease-out hover:brightness-105 active:scale-95 active:shadow-[0_3px_8px_-2px_rgb(15_23_42/0.3)]',
+        'absolute right-(--frame-gutter) bottom-(--frame-gutter) z-30 inline-flex h-14 min-w-14 select-none items-center justify-center gap-2 rounded-xl bg-primary px-4 font-medium text-primary-foreground text-sm outline-none',
+        'shadow-[0_6px_16px_-4px_rgb(15_23_42/0.28),0_2px_4px_rgb(15_23_42/0.12)]',
+        'transition-[transform,background-color,box-shadow] duration-150 ease-out hover:bg-primary-dark active:scale-95 active:shadow-[0_3px_8px_-2px_rgb(15_23_42/0.3)]',
         'focus-ring disabled:pointer-events-none disabled:opacity-50',
         'motion-reduce:transition-none motion-reduce:active:scale-100',
         "[&_svg:not([class*='size-'])]:size-6 [&_svg]:pointer-events-none [&_svg]:shrink-0",

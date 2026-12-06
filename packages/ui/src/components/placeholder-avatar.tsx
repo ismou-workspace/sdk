@@ -25,7 +25,7 @@ export function PlaceholderAvatar({
       style={{ width: size, height: size }}
       className={cn(
         'flex shrink-0 items-center justify-center border border-dashed text-muted-foreground [&_svg]:size-3',
-        shape === 'circle' ? 'rounded-full' : 'rounded-md',
+        shape === 'circle' ? 'rounded-full' : 'rounded-mark',
         className,
       )}
     >

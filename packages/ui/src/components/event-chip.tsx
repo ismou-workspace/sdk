@@ -25,7 +25,10 @@ export interface EventChipProps extends Omit<React.ComponentProps<'button'>, 'ti
   variant?: 'line' | 'block';
 }
 
-/** An event in a calendar view: a tinted chip of its calendar's colour, with a bar on its edge. */
+/**
+ * An event in a calendar view: a tinted chip of its calendar's colour, marked with that colour:
+ * a dot before a line, a rounded bar inside a block.
+ */
 export function EventChip({
   color,
   title,
@@ -40,13 +43,11 @@ export function EventChip({
       data-slot="event-chip"
       data-variant={variant}
       className={cn(
-        'relative flex min-w-0 overflow-hidden rounded-sm pl-2 text-left text-xs outline-none transition-[filter] hover:brightness-95 focus-ring',
-        // The bar of the calendar's colour, on the leading edge.
-        'before:absolute before:inset-y-0 before:left-0 before:w-0.75',
+        'relative flex min-w-0 overflow-hidden text-left text-xs outline-none transition-[filter] before:rounded-full hover:brightness-95 focus-ring',
         TONES[color],
         variant === 'line'
-          ? 'h-5 w-full shrink-0 items-center gap-1.5 pr-1.5'
-          : 'size-full flex-col gap-0.5 py-1 pr-1 shadow-xs ring-1 ring-panel',
+          ? 'h-5 w-full shrink-0 items-center gap-1.5 rounded-md px-2 before:size-1.5 before:shrink-0'
+          : 'size-full flex-col gap-0.5 rounded-lg py-1 pr-1 pl-4 shadow-xs ring-1 ring-panel before:absolute before:inset-y-2 before:left-1.5 before:w-1',
         className,
       )}
       {...props}

@@ -8,7 +8,8 @@ export {
   type GlyphBrandDefinition,
   type LogoAppBrand,
   type LogoBrandDefinition,
-  PALETTE_TEXTURE_HEX,
+  MARK_TILE_RADIUS,
+  PALETTE_HEX,
   type PaletteColor,
 } from './brand/app-brands.ts';
 export {
@@ -27,7 +28,7 @@ export {
   GoogleAppIcon,
 } from './brand/app-icon.tsx';
 export { AppLogo, type AppLogoProps } from './brand/app-logo.tsx';
-export { GrainSurface, type GrainSurfaceProps } from './brand/grain-surface.tsx';
+export { BrandSurface, type BrandSurfaceProps } from './brand/brand-surface.tsx';
 export { AccountMenu, type AccountMenuProps } from './components/account-menu.tsx';
 export {
   Alert,
@@ -81,7 +82,11 @@ export {
   ChatActivityStep,
   type ChatActivityStepProps,
 } from './components/chat-activity.tsx';
-export { ChatComposer, type ChatComposerProps } from './components/chat-composer.tsx';
+export {
+  ChatComposer,
+  type ChatComposerDictation,
+  type ChatComposerProps,
+} from './components/chat-composer.tsx';
 export {
   ChatBubble,
   ChatMessage,
@@ -180,6 +185,7 @@ export {
   type InlineIdentityProps,
 } from './components/identity.tsx';
 export { InlineField, type InlineFieldProps } from './components/inline-field.tsx';
+export { InlineNote, type InlineNoteProps } from './components/inline-note.tsx';
 export { Input, type InputProps, Textarea, type TextareaProps } from './components/input.tsx';
 export {
   BulletList,
@@ -189,6 +195,15 @@ export {
 } from './components/item-list.tsx';
 export { Label } from './components/label.tsx';
 export { MiniMonth, type MiniMonthProps } from './components/mini-month.tsx';
+export {
+  PICTURE_SHAPES,
+  type PictureShape,
+  PictureStrip,
+  type PictureStripProps,
+  PictureStripSkeleton,
+  type PictureStripSkeletonProps,
+  type StripPicture,
+} from './components/picture-strip.tsx';
 export {
   PlaceholderAvatar,
   type PlaceholderAvatarProps,
@@ -202,6 +217,10 @@ export {
   type ProgressListProps,
 } from './components/progress-list.tsx';
 export { ProgressRing, type ProgressRingProps } from './components/progress-ring.tsx';
+export {
+  RecordingWaveform,
+  type RecordingWaveformProps,
+} from './components/recording-waveform.tsx';
 export { SearchBox, type SearchBoxProps } from './components/search-box.tsx';
 export {
   type SearchableOption,
@@ -349,5 +368,10 @@ export {
 export { useFavicon } from './layout/use-favicon.ts';
 export { cn } from './lib/cn.ts';
 export { initialsOf } from './lib/initials.ts';
+export {
+  type AudioRecorder,
+  type AudioRecorderState,
+  useAudioRecorder,
+} from './lib/use-audio-recorder.ts';
 export { useCopy } from './lib/use-copy.ts';
 export { Mascot, type MascotProps } from './mascot/mascot.tsx';

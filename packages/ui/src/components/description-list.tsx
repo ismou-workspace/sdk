@@ -13,14 +13,25 @@ export interface DescriptionItemProps {
   children: React.ReactNode;
   /** A small control at the end of the line, shown while the line is hovered or focused. */
   action?: React.ReactNode;
+  /** One of the properties that matter most: its value stands out. */
+  emphasis?: boolean;
 }
 
 /** One property of a `DescriptionList`. */
-export function DescriptionItem({ label, children, action }: DescriptionItemProps) {
+export function DescriptionItem({
+  label,
+  children,
+  action,
+  emphasis = false,
+}: DescriptionItemProps) {
   return (
-    <div data-slot="description-item" className="group/item flex items-center gap-3 py-2.5">
+    <div
+      data-slot="description-item"
+      data-emphasis={emphasis || undefined}
+      className="group/item flex items-center gap-3 py-2.5"
+    >
       <dt className="w-28 shrink-0 text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 flex-1">{children}</dd>
+      <dd className={cn('min-w-0 flex-1', emphasis && 'font-semibold')}>{children}</dd>
       {action && (
         <div className="flex shrink-0 text-muted-foreground opacity-0 transition-opacity focus-within:opacity-100 group-hover/item:opacity-100">
           {action}

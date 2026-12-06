@@ -8,8 +8,9 @@
 /*
  * COLOR SYSTEM
  *
- * Palette: blue, cyan, green, violet, yellow, orange, red. One calm, human register (moderate chroma,
- * never neon). Each colour has the same shades:
+ * Palette: blue, cyan, green, violet, yellow, orange, red. One register, red's: each colour close to
+ * the most saturated an sRGB screen shows at its lightness (about 90%), never past red's chroma
+ * (0.21), so vivid but never neon. Each colour has the same shades:
  *   --<c>              the solid colour (fills, icons)
  *   --<c>-light/-dark  the two ends of its texture gradient: same hue, a small lightness step
  *   --<c>-soft         a pale tint, for backgrounds (alerts, badges)
@@ -22,41 +23,28 @@
  * and `-foreground` shades: `bg-danger-soft text-danger-foreground`.
  *
  * Primary: the app's own colour, picked from the palette with `data-primary` on the app root
- * (`<html data-primary="green">`); blue when absent. Core = blue, account = orange, contacts = green, drive = blue, calendar = cyan, admin = red.
- * Only three things use it: focus rings (the plain primary, `--ring`), primary buttons and the
- * app's icon/favicon (both with the primary texture). The attribute works on any element,
- * which is how an app icon keeps its colour on another app's page.
+ * (`<html data-primary="green">`); blue when absent. Core = blue, account = orange, contacts = green, drive = blue, calendar = cyan, artemis = violet, admin = red.
+ * It is flat and used sparingly, so it is seen: focus rings (`--ring`), primary buttons, what is
+ * current (today, the active item), the app's icon (its white glyph on the primary) and a soft
+ * wash of the canvas (`canvas-wash`). The attribute works on any element, which is how an app
+ * icon keeps its colour on another app's page.
  *
- * Primary texture (`primary-texture`): the film grain (the hero) over a light gradient of the
- * primary (`--primary-light` → `--primary-dark`). Used by primary buttons, app icons and
- * favicons. Human rather than technological: a texture, never a multi-hue gradient. Beyond
- * those, the grain stays rare: the sign-in painted half (`GrainSurface`) and nothing else (file
- * icons draw their own, quieter, in `brand/kind-icons.ts`).
- * The hex twins of the `-light/-dark` shades live in `brand/app-brands.ts` (favicons).
+ * Contrast does the rest: near-black ink on white panels, lots of room around things, so the
+ * few coloured or dark elements stand out. No texture, no gradient on a control or a mark.
+ * The hex twins of the solid colours live in `brand/app-brands.ts` (favicons, file icons).
  */
 
 :root {
   /*
-   * Radius rule: controls (buttons, inputs, menu items, skeletons) use `rounded-md`,
-   * surfaces (cards, dialogs, popovers, menus) use `rounded-xl`, badges and avatars are
-   * `rounded-full`. Two refinements: the 16px checkbox uses `rounded-sm` (md would turn it
-   * into a circle that reads as a radio), and inline alerts sit in between with `rounded-lg`.
-   * Brand glyphs (app icons, favicons) round every corner on their own 24px grid: feet and
-   * teeth like a control, apexes more generously.
-   * Every other step derives from `--radius`, so the whole scale moves as one.
+   * The interface is light and calm, and its few strong elements stand out: a tinted canvas
+   * (the page, behind the sidebar and the topbar, washed with the app's primary), white panels
+   * floating on it, near-black ink, cool neutral greys.
    */
-  --radius: 0.625rem;
-
-  /*
-   * The interface is light and calm: a barely tinted canvas (the page, behind the sidebar and
-   * the topbar, a touch of the app's primary in its grey), near-white panels on it, white
-   * surfaces, cool neutral greys.
-   */
-  /* Mostly grey, with a breath of the app's primary: each app's canvas feels like its own. */
-  --background: oklch(from var(--primary) 0.97 0.005 h);
-  --foreground: oklch(0.22 0.018 260);
+  /* Mostly grey, with the app's primary in it: each app's canvas feels like its own. */
+  --background: oklch(from var(--primary) 0.962 0.012 h);
+  --foreground: oklch(0.18 0.02 265);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.018 260);
+  --card-foreground: oklch(0.18 0.02 265);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.22 0.018 260);
   --secondary: oklch(0.96 0.004 255);
@@ -76,47 +64,47 @@
   --sidebar-accent-foreground: oklch(0.22 0.018 260);
 
   /* Palette. */
-  --blue: oklch(0.52 0.17 262);
-  --blue-light: oklch(0.57 0.16 259);
-  --blue-dark: oklch(0.47 0.17 264);
+  --blue: oklch(0.52 0.21 262);
+  --blue-light: oklch(0.57 0.194 259);
+  --blue-dark: oklch(0.47 0.21 264);
   --blue-soft: oklch(0.965 0.018 255);
-  --blue-foreground: oklch(0.44 0.15 262);
-  --blue-deep: oklch(0.31 0.1 263);
+  --blue-foreground: oklch(0.44 0.179 262);
+  --blue-deep: oklch(0.31 0.137 263);
 
   --cyan: oklch(0.6 0.1 205);
   --cyan-light: oklch(0.65 0.1 200);
   --cyan-dark: oklch(0.54 0.1 210);
-  --cyan-soft: oklch(0.965 0.02 200);
+  --cyan-soft: oklch(0.965 0.03 200);
   --cyan-foreground: oklch(0.45 0.08 210);
   --cyan-deep: oklch(0.32 0.06 210);
 
-  --green: oklch(0.55 0.12 155);
-  --green-light: oklch(0.62 0.12 152);
-  --green-dark: oklch(0.5 0.11 157);
-  --green-soft: oklch(0.965 0.025 155);
-  --green-foreground: oklch(0.43 0.09 157);
-  --green-deep: oklch(0.31 0.06 158);
+  --green: oklch(0.55 0.14 148);
+  --green-light: oklch(0.62 0.15 145);
+  --green-dark: oklch(0.5 0.121 150);
+  --green-soft: oklch(0.965 0.041 148);
+  --green-foreground: oklch(0.43 0.104 150);
+  --green-deep: oklch(0.31 0.073 151);
 
-  --violet: oklch(0.52 0.15 295);
-  --violet-light: oklch(0.58 0.14 293);
-  --violet-dark: oklch(0.47 0.15 297);
-  --violet-soft: oklch(0.965 0.02 295);
-  --violet-foreground: oklch(0.44 0.13 295);
-  --violet-deep: oklch(0.31 0.09 295);
+  --violet: oklch(0.52 0.21 315);
+  --violet-light: oklch(0.58 0.21 313);
+  --violet-dark: oklch(0.47 0.202 317);
+  --violet-soft: oklch(0.965 0.02 315);
+  --violet-foreground: oklch(0.44 0.191 315);
+  --violet-deep: oklch(0.31 0.134 315);
 
-  --yellow: oklch(0.8 0.13 85);
-  --yellow-light: oklch(0.85 0.12 88);
-  --yellow-dark: oklch(0.74 0.13 80);
+  --yellow: oklch(0.8 0.144 85);
+  --yellow-light: oklch(0.85 0.153 88);
+  --yellow-dark: oklch(0.74 0.135 80);
   --yellow-soft: oklch(0.97 0.04 90);
-  --yellow-foreground: oklch(0.47 0.09 65);
-  --yellow-deep: oklch(0.35 0.06 75);
+  --yellow-foreground: oklch(0.47 0.093 65);
+  --yellow-deep: oklch(0.35 0.065 75);
 
-  --orange: oklch(0.68 0.14 55);
-  --orange-light: oklch(0.73 0.13 58);
+  --orange: oklch(0.68 0.148 55);
+  --orange-light: oklch(0.73 0.154 58);
   --orange-dark: oklch(0.62 0.15 50);
   --orange-soft: oklch(0.965 0.03 60);
-  --orange-foreground: oklch(0.5 0.12 45);
-  --orange-deep: oklch(0.33 0.07 45);
+  --orange-foreground: oklch(0.5 0.126 45);
+  --orange-deep: oklch(0.33 0.083 45);
 
   --red: oklch(0.555 0.205 27);
   --red-light: oklch(0.6 0.2 27);
@@ -139,12 +127,6 @@
   --danger-soft: var(--red-soft);
   --danger-foreground: var(--red-foreground);
   --destructive: var(--danger);
-
-  /*
-   * Film grain: tiled SVG fractal noise, white with alpha, blended in `overlay`. It is the hero
-   * of the primary texture; the gradient under it stays quiet.
-   */
-  --grain-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /*
@@ -243,12 +225,26 @@
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
+  /*
+   * Radii: everything is round. The scale is what Tailwind's `rounded-*` read, so components
+   * keep their classes:
+   *   sm   small marks inside text and the 16px checkbox (rounder would read as a radio)
+   *   md   controls (buttons, inputs, menu items, chips): as large as their half-height, so
+   *        every one-line control is a pill, and a taller one (a text area) keeps soft corners
+   *   lg   rows of a list, alerts, code blocks
+   *   xl   surfaces (cards, menus, dialogs, popovers, tiles, the chat composer)
+   *   2xl  panels and the search bar
+   *   mark pictures standing for something (an app's logo, a file's thumbnail): a share of
+   *        their side, so they keep one shape at every size
+   * Inside a rounded surface, a control in its corner is concentric with it or a pill.
+   */
+  --radius-sm: 0.375rem;
+  --radius-md: 1.25rem;
+  --radius-lg: 1.375rem;
+  --radius-xl: 1.75rem;
+  --radius-2xl: 2rem;
+  --radius-3xl: 2.5rem;
+  --radius-mark: 28%;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -314,40 +310,24 @@
 }
 
 /*
- * The primary texture: the grain over a light gradient of the primary. Two noise scales,
- * offset, so the tile never repeats visibly. Text on it is `--primary-foreground`.
+ * The canvas of the application frame: its tint, and two wide, faint washes of the primary
+ * (one turned a little around the wheel) far in its corners, so the white panels seem to float
+ * over colour. Only the canvas has it: never a control, a card or a mark.
  */
-@utility primary-texture {
-  background-color: var(--primary);
+@utility canvas-wash {
+  background-color: var(--background);
   background-image:
-    var(--grain-noise), var(--grain-noise),
-    linear-gradient(165deg, var(--primary-light), var(--primary-dark));
-  background-size:
-    72px 72px,
-    44px 44px,
-    100% 100%;
-  background-position:
-    0 0,
-    17px 29px,
-    0 0;
-  background-blend-mode: overlay, soft-light, normal;
-  color: var(--primary-foreground);
-}
-
-/*
- * The primary texture, toned down for controls (buttons, FABs): one grain layer in
- * `soft-light` instead of overlay + soft-light, on a larger tile. On a mid-tone primary,
- * overlay is at its strongest, and controls carry text: the full texture is kept for icons.
- */
-@utility primary-texture-subtle {
-  background-color: var(--primary);
-  background-image:
-    var(--grain-noise), linear-gradient(165deg, var(--primary-light), var(--primary-dark));
-  background-size:
-    96px 96px,
-    100% 100%;
-  background-blend-mode: soft-light, normal;
-  color: var(--primary-foreground);
+    radial-gradient(
+      70rem 45rem at 100% 0%,
+      oklch(from var(--primary) 0.88 0.08 h / 0.45),
+      transparent 70%
+    ),
+    radial-gradient(
+      60rem 45rem at 0% 100%,
+      oklch(from var(--primary) 0.9 0.07 calc(h + 35) / 0.4),
+      transparent 70%
+    );
+  background-attachment: fixed;
 }
 
 /* The keyboard focus mark of every control: a soft ring in the focus colour. */

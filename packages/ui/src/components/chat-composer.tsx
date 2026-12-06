@@ -1,8 +1,18 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
-import { ArrowUpIcon, StopIcon } from '@phosphor-icons/react';
-import type * as React from 'react';
+import { ArrowUpIcon, MicrophoneIcon, StopIcon, XIcon } from '@phosphor-icons/react';
+import * as React from 'react';
 import { cn } from '../lib/cn.ts';
+import { useAudioRecorder } from '../lib/use-audio-recorder.ts';
 import { Button } from './button.tsx';
+import { RecordingWaveform } from './recording-waveform.tsx';
+
+/** Dictation: what the person says, recorded, then written where the caret was. */
+export interface ChatComposerDictation {
+  /** Turns a recording into text (a speech-to-text service). */
+  transcribe: (audio: File) => Promise<string>;
+  /** The microphone was refused, or the recording could not be transcribed. */
+  onError?: (error: unknown) => void;
+}
 
 export interface ChatComposerProps {
   value: string;
@@ -16,6 +26,8 @@ export interface ChatComposerProps {
   canSubmit?: boolean;
   /** Files pasted into the text (a screenshot), to attach. */
   onPasteFiles?: (files: File[]) => void;
+  /** People may dictate their message: a microphone button, beside the send button. */
+  dictation?: ChatComposerDictation;
   placeholder?: string;
   /** Above the text: the attachments, as `AttachmentChip`s. */
   attachments?: React.ReactNode;
@@ -26,9 +38,20 @@ export interface ChatComposerProps {
   className?: string;
 }
 
+/** `text` written into `value` at `caret`, a space either side where words would touch. */
+function insertAt(value: string, caret: number, text: string): { value: string; caret: number } {
+  const at = Math.min(Math.max(caret, 0), value.length);
+  const before = value.slice(0, at);
+  const after = value.slice(at);
+  const head = `${before}${before && !/\s$/.test(before) ? ' ' : ''}${text}`;
+  return { value: `${head}${after && !/^\s/.test(after) ? ' ' : ''}${after}`, caret: head.length };
+}
+
 /**
  * Where a message to an assistant is written: the text grows with what is typed, the
- * attachments sit above it, the tools and the send button under it.
+ * attachments sit above it, the tools and the send button under it. With `dictation`, the
+ * person may speak instead: while they do, the bar under the text becomes a cancel button, their
+ * voice's waveform, a button that writes what they said, and one that sends it at once.
  */
 export function ChatComposer({
   value,
@@ -38,6 +61,7 @@ export function ChatComposer({
   onStop,
   canSubmit = value.trim() !== '',
   onPasteFiles,
+  dictation,
   placeholder,
   attachments,
   tools,
@@ -47,10 +71,75 @@ export function ChatComposer({
 }: ChatComposerProps) {
   const t = useSharedMessages().ui.chatComposer;
   const sendable = canSubmit && !running && !disabled;
+  const inputRef = React.useRef<HTMLTextAreaElement>(null);
+  const recorder = useAudioRecorder();
+  const [transcribing, setTranscribing] = React.useState(false);
+  // Where the caret last was in the text: the bar's buttons take the focus away.
+  const caret = React.useRef<number | null>(null);
+  // The text as it is now: the person may type while their dictation is transcribed.
+  const latestValue = React.useRef(value);
+  React.useEffect(() => {
+    latestValue.current = value;
+  }, [value]);
+  // Which dictation is being transcribed: cancelling one forgets its text.
+  const dictationRun = React.useRef(0);
+  // The text dictated to send, once the page has it as the value.
+  const sendWhen = React.useRef<string | null>(null);
+  const dictating = recorder.state !== 'idle' || transcribing;
 
   const submit = (event?: React.FormEvent) => {
     event?.preventDefault();
+    if (sendable && !dictating) onSubmit();
+  };
+
+  // A dictation sent: it goes once the page passed its text back (`onSubmit` sends the value).
+  React.useEffect(() => {
+    if (sendWhen.current === null || sendWhen.current !== value) return;
+    sendWhen.current = null;
     if (sendable) onSubmit();
+  }, [value, sendable, onSubmit]);
+
+  const rememberCaret = (event: React.SyntheticEvent<HTMLTextAreaElement>) => {
+    caret.current = event.currentTarget.selectionStart;
+  };
+
+  const startDictation = async () => {
+    try {
+      await recorder.start();
+    } catch (error) {
+      dictation?.onError?.(error);
+    }
+  };
+
+  /** Ends the dictation: what was said is written where the caret was, then maybe sent. */
+  const endDictation = async (send: boolean) => {
+    if (!dictation || transcribing) return;
+    const run = ++dictationRun.current;
+    setTranscribing(true);
+    try {
+      const audio = await recorder.stop();
+      const text = audio && audio.size > 0 ? (await dictation.transcribe(audio)).trim() : '';
+      if (run !== dictationRun.current || !text) return;
+      const current = latestValue.current;
+      const inserted = insertAt(current, caret.current ?? current.length, text);
+      caret.current = inserted.caret;
+      if (send) sendWhen.current = inserted.value;
+      onValueChange(inserted.value);
+      requestAnimationFrame(() => {
+        inputRef.current?.focus();
+        inputRef.current?.setSelectionRange(inserted.caret, inserted.caret);
+      });
+    } catch (error) {
+      if (run === dictationRun.current) dictation.onError?.(error);
+    } finally {
+      if (run === dictationRun.current) setTranscribing(false);
+    }
+  };
+
+  const cancelDictation = () => {
+    dictationRun.current++;
+    recorder.cancel();
+    setTranscribing(false);
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -73,16 +162,21 @@ export function ChatComposer({
       data-slot="chat-composer"
       onSubmit={submit}
       className={cn(
-        'flex flex-col gap-2 rounded-2xl border bg-card p-2 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
+        'flex flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
         disabled && 'opacity-50',
         className,
       )}
     >
       {attachments && <div className="flex flex-wrap gap-2">{attachments}</div>}
       <textarea
+        ref={inputRef}
         data-slot="chat-composer-input"
         value={value}
-        onChange={(event) => onValueChange(event.target.value)}
+        onChange={(event) => {
+          onValueChange(event.target.value);
+          caret.current = event.target.selectionStart;
+        }}
+        onSelect={rememberCaret}
         onKeyDown={onKeyDown}
         onPaste={onPaste}
         placeholder={placeholder}
@@ -92,33 +186,96 @@ export function ChatComposer({
         rows={1}
         className="field-sizing-content max-h-60 min-h-10 w-full resize-none bg-transparent px-2 py-1.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
       />
-      {/* Its buttons sit in its corners: concentric with them (rounded-2xl less p-2). */}
-      <div className="flex items-center justify-between gap-2 [&_[data-slot=button]]:rounded-lg">
-        <div className="flex min-w-0 items-center gap-1">{tools}</div>
-        {running ? (
+      {/*
+        Its buttons sit in its corners, round: its corner (`rounded-xl`) is theirs (16px) plus its
+        padding and border, so the curves run side by side.
+      */}
+      {dictating ? (
+        <div className="flex items-center justify-between gap-2">
           <Button
             type="button"
             size="icon-sm"
-            variant="secondary"
-            aria-label={t.stop}
-            title={t.stop}
-            onClick={onStop}
-            disabled={!onStop}
+            variant="ghost"
+            aria-label={t.cancelDictation}
+            title={t.cancelDictation}
+            onClick={cancelDictation}
           >
-            <StopIcon weight="fill" />
+            <XIcon />
           </Button>
-        ) : (
-          <Button
-            type="submit"
-            size="icon-sm"
-            aria-label={t.send}
-            title={t.send}
-            disabled={!sendable}
-          >
-            <ArrowUpIcon />
-          </Button>
-        )}
-      </div>
+          <RecordingWaveform
+            analyser={recorder.analyser}
+            seconds={recorder.seconds}
+            paused={transcribing}
+            label={transcribing ? t.transcribing : t.recording}
+          />
+          <div className="flex items-center gap-1">
+            <Button
+              type="button"
+              size="icon-sm"
+              variant="secondary"
+              aria-label={t.stopDictation}
+              title={t.stopDictation}
+              disabled={transcribing || recorder.state !== 'recording'}
+              onClick={() => endDictation(false)}
+            >
+              <StopIcon weight="fill" />
+            </Button>
+            <Button
+              type="button"
+              size="icon-sm"
+              aria-label={t.sendDictation}
+              title={t.sendDictation}
+              loading={transcribing}
+              disabled={running || recorder.state !== 'recording'}
+              onClick={() => endDictation(true)}
+            >
+              <ArrowUpIcon />
+            </Button>
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-1">{tools}</div>
+          <div className="flex items-center gap-1">
+            {dictation && (
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="ghost"
+                aria-label={t.dictate}
+                title={t.dictate}
+                disabled={disabled}
+                onClick={startDictation}
+              >
+                <MicrophoneIcon />
+              </Button>
+            )}
+            {running ? (
+              <Button
+                type="button"
+                size="icon-sm"
+                variant="secondary"
+                aria-label={t.stop}
+                title={t.stop}
+                onClick={onStop}
+                disabled={!onStop}
+              >
+                <StopIcon weight="fill" />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                size="icon-sm"
+                aria-label={t.send}
+                title={t.send}
+                disabled={!sendable}
+              >
+                <ArrowUpIcon />
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
     </form>
   );
 }

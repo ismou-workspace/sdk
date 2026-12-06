@@ -9,9 +9,8 @@ export const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // The primary texture: grain over a light gradient of the app's primary.
-        default:
-          'primary-texture-subtle shadow-xs hover:brightness-105 active:brightness-95 [text-shadow:0_1px_1px_rgb(0_0_0/0.12)]',
+        // The app's primary, flat: the one coloured control of a screen.
+        default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary-dark',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         outline: 'border bg-card shadow-xs hover:bg-accent hover:text-accent-foreground',
         ghost: 'hover:bg-accent hover:text-accent-foreground',
@@ -43,7 +42,10 @@ export interface ButtonProps
   extends React.ComponentProps<'button'>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
-  /** An action in progress: a spinner before the label, and the button disabled meanwhile. */
+  /**
+   * An action in progress: a spinner before the label (in place of an icon button's icon: it
+   * holds one), and the button disabled meanwhile.
+   */
   loading?: boolean;
 }
 
@@ -58,6 +60,9 @@ export function Button({
   ...props
 }: ButtonProps) {
   const Comp = asChild ? SlotPrimitive.Slot : 'button';
+  const spinning = loading && !asChild;
+  // An icon button holds one icon: the spinner takes its place.
+  const iconOnly = size?.startsWith('icon') ?? false;
 
   return (
     <Comp
@@ -68,8 +73,8 @@ export function Button({
       aria-busy={loading || undefined}
       {...props}
     >
-      {loading && !asChild && <Spinner className="text-current" />}
-      <SlotPrimitive.Slottable>{children}</SlotPrimitive.Slottable>
+      {spinning && <Spinner className="text-current" />}
+      {!(spinning && iconOnly) && <SlotPrimitive.Slottable>{children}</SlotPrimitive.Slottable>}
     </Comp>
   );
 }

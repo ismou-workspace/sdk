@@ -48,8 +48,7 @@ describe('the Artemis mark', () => {
     );
   });
 
-  it('paints the eyes white over the violet body, as the calendar its days', () => {
+  it('is violet: its eyes take the colour of its tile, as the calendar its days', () => {
     expect(APP_BRANDS.artemis.primary).toBe('violet');
-    expect(APP_BRANDS.artemis.inlay).toBe(`<path fill="#fff" d="${eyesOnGrid()}"/>`);
   });
 });

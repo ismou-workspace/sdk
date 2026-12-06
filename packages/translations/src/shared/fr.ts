@@ -84,9 +84,22 @@ export const sharedFr: Translation<SharedMessages> = {
     chatComposer: {
       send: 'Envoyer',
       stop: 'Arrêter',
+      dictate: 'Dicter',
+      cancelDictation: 'Annuler la dictée',
+      stopDictation: 'Arrêter la dictée',
+      sendDictation: 'Envoyer ce que vous avez dit',
+      recording: 'Enregistrement',
+      transcribing: 'Transcription',
     },
     chatThread: {
       scrollToLatest: 'Aller au dernier message',
+    },
+    inlineNote: {
+      dismiss: 'Masquer',
+    },
+    pictureStrip: {
+      more: (count: number) => `${count} de plus`,
+      openPage: 'Ouvrir sa page',
     },
     codeBlock: {
       copied: 'Copié',

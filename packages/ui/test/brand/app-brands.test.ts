@@ -6,7 +6,8 @@ import {
   appGlyphSvg,
   type GlyphAppBrand,
   type LogoAppBrand,
-  PALETTE_TEXTURE_HEX,
+  MARK_TILE_RADIUS,
+  PALETTE_HEX,
 } from '../../src/brand/app-brands.ts';
 import accountFavicon from '../../src/brand/favicons/account.svg?raw';
 import adminFavicon from '../../src/brand/favicons/admin.svg?raw';
@@ -43,17 +44,20 @@ describe('app brands', () => {
     expect(LOGO_BRANDS.sort()).toEqual(['google', 'office']);
   });
 
-  it.each(GLYPH_BRANDS)('draws the %s favicon as its glyph in its primary texture', (brand) => {
-    const svg = parse(appFaviconSvg(brand));
-    const { light, dark } = PALETTE_TEXTURE_HEX[APP_BRANDS[brand].primary];
+  it.each(GLYPH_BRANDS)(
+    'draws the %s favicon as its white glyph on a tile of its primary',
+    (brand) => {
+      const svg = parse(appFaviconSvg(brand));
 
-    expect(svg.querySelector('parsererror')).toBeNull();
-    expect(svg.querySelector('title')?.textContent).toBe(APP_BRANDS[brand].title);
-    expect(svg.querySelector('mask [fill="#fff"]')).not.toBeNull();
-    const stops = [...svg.querySelectorAll('stop')].map((stop) => stop.getAttribute('stop-color'));
-    expect(stops).toEqual([light, dark]);
-    expect(svg.querySelector('feTurbulence')).not.toBeNull();
-  });
+      expect(svg.querySelector('parsererror')).toBeNull();
+      expect(svg.querySelector('title')?.textContent).toBe(APP_BRANDS[brand].title);
+      const tile = svg.querySelector('rect');
+      expect(tile?.getAttribute('fill')).toBe(PALETTE_HEX[APP_BRANDS[brand].primary]);
+      expect(tile?.getAttribute('rx')).toBe(String(MARK_TILE_RADIUS));
+      expect(svg.querySelector('g [fill="#fff"]')).not.toBeNull();
+      expect(svg.querySelector('linearGradient, feTurbulence')).toBeNull();
+    },
+  );
 
   it.each(LOGO_BRANDS)('draws the %s favicon as its product logo, untouched', (brand) => {
     const { title, logo } = APP_BRANDS[brand];

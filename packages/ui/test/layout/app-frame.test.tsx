@@ -57,14 +57,13 @@ describe('AppFrame', () => {
     const home = within(nav).getByRole('link', { name: 'Home' });
     expect(home.getAttribute('aria-current')).toBe('page');
     expect(home.dataset.active).toBe('true');
-    // A primary bar, a soft primary tint, a semibold label and a filled icon.
-    expect(home.querySelector('.bg-primary')).not.toBeNull();
+    // A white pill, a semibold label and a filled icon in the primary.
+    expect(home.className).toContain('data-[active]:bg-panel');
     expect(home.className).toContain('data-[active]:font-semibold');
-    expect(home.className).toContain('data-[active]:bg-primary-soft');
+    expect(home.querySelector('.text-primary')).not.toBeNull();
     // Phosphor's fill weight: a different drawing than the regular house.
     const { container: regular } = render(<HouseIcon />);
     expect(home.querySelector('svg')?.innerHTML).not.toBe(regular.querySelector('svg')?.innerHTML);
-    expect(nav.querySelector('.primary-texture')).toBeNull();
     const people = within(nav).getByRole('button', { name: 'People' });
     expect(people.getAttribute('aria-current')).toBeNull();
     expect(people.querySelector('.bg-primary')).toBeNull();
