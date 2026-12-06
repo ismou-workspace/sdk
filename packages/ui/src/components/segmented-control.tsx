@@ -1,6 +1,7 @@
 import { ToggleGroup as ToggleGroupPrimitive } from 'radix-ui';
-import type * as React from 'react';
+import * as React from 'react';
 import { cn } from '../lib/cn.ts';
+import { useSlidingIndicator } from '../lib/use-sliding-indicator.ts';
 
 export interface SegmentedOption<Value extends string> {
   value: Value;
@@ -22,7 +23,12 @@ export interface SegmentedControlProps<Value extends string> {
   className?: string;
 }
 
-/** A few exclusive ways to show the same thing (list or cards), side by side in one control. */
+const SELECTED_ITEM = '[data-slot="segmented-control-item"][data-state="on"]';
+
+/**
+ * A few exclusive ways to show the same thing (list or cards), side by side in one control: a
+ * muted track, the chosen one on a raised white pill that slides to the next one chosen.
+ */
 export function SegmentedControl<Value extends string>({
   label,
   value,
@@ -32,6 +38,8 @@ export function SegmentedControl<Value extends string>({
   id,
   className,
 }: SegmentedControlProps<Value>) {
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const { box, animate } = useSlidingIndicator(listRef, SELECTED_ITEM);
   return (
     <ToggleGroupPrimitive.Root
       id={id}
@@ -40,21 +48,41 @@ export function SegmentedControl<Value extends string>({
       value={value}
       // A segmented control always has one value: clicking the current one keeps it.
       onValueChange={(next) => next && onValueChange(next as Value)}
+      ref={listRef}
       data-slot="segmented-control"
+      // Once measured, the pill draws the chosen one's background, instead of the item itself.
+      data-indicator={box ? '' : undefined}
       className={cn(
-        'inline-flex shrink-0 items-center gap-0.5 rounded-md bg-muted p-0.5',
+        'group/segmented relative inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted p-1',
         className,
       )}
     >
+      {box && (
+        <span
+          aria-hidden
+          data-slot="segmented-control-indicator"
+          className={cn(
+            'pointer-events-none absolute top-0 left-0 rounded-md bg-panel shadow-xs',
+            animate && 'transition-all duration-300 ease-out motion-reduce:transition-none',
+          )}
+          style={{
+            translate: `${box.x}px ${box.y}px`,
+            width: box.width,
+            height: box.height,
+          }}
+        />
+      )}
       {options.map((option) => (
         <ToggleGroupPrimitive.Item
           key={option.value}
           value={option.value}
+          data-slot="segmented-control-item"
           aria-label={option.label}
           title={iconOnly ? option.label : undefined}
           className={cn(
-            'inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2.5 font-medium text-muted-foreground text-sm outline-none transition-colors focus-ring',
-            'hover:text-foreground data-[state=on]:bg-foreground data-[state=on]:text-background',
+            'relative inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-3 font-medium text-muted-foreground text-sm outline-none transition-colors focus-ring',
+            'hover:text-foreground data-[state=on]:text-foreground',
+            'data-[state=on]:bg-panel data-[state=on]:shadow-xs group-data-indicator/segmented:data-[state=on]:bg-transparent group-data-indicator/segmented:data-[state=on]:shadow-none',
             "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
           )}
         >

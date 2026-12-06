@@ -188,7 +188,7 @@ export function ViewerVideo({ className, ...props }: React.ComponentProps<'video
       data-slot="viewer-video"
       controls
       autoPlay
-      className={cn('max-h-full max-w-full rounded-md bg-foreground shadow-2xl', className)}
+      className={cn('max-h-full max-w-full rounded-md shadow-2xl', className)}
       {...props}
     />
   );

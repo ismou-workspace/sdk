@@ -51,7 +51,11 @@
   --secondary-foreground: oklch(0.3 0.025 260);
   --muted: oklch(0.965 0.004 255);
   --muted-foreground: oklch(0.53 0.018 258);
-  --accent: oklch(0.955 0.005 255);
+  /*
+   * Hovered, open, chosen (ghost buttons, menu items): a veil of the ink, never a solid grey, so it
+   * darkens whatever it is on (a white panel, the tinted canvas) without greying it.
+   */
+  --accent: oklch(from var(--foreground) l c h / 6%);
   --accent-foreground: oklch(0.3 0.025 260);
   --border: oklch(0.92 0.005 255);
   --input: oklch(0.9 0.006 255);
@@ -60,7 +64,7 @@
   --panel: oklch(1 0 0);
   /* The sidebar's navigation, on the canvas. */
   --sidebar-foreground: oklch(0.38 0.02 260);
-  --sidebar-accent: oklch(0.945 0.006 255);
+  --sidebar-accent: oklch(from var(--foreground) l c h / 7%);
   --sidebar-accent-foreground: oklch(0.22 0.018 260);
 
   /* Palette. */
