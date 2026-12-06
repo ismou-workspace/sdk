@@ -299,7 +299,7 @@ export { FullPageMessage, type FullPageMessageProps } from './layout/full-page-m
 export { FullPageSurface, type FullPageSurfaceProps } from './layout/full-page-surface.tsx';
 export { MonthGrid, type MonthGridDay, type MonthGridProps } from './layout/month-grid.tsx';
 export { PageHeader, type PageHeaderProps } from './layout/page-header.tsx';
-export { Panel, type PanelProps } from './layout/panel.tsx';
+export { Panel, PanelCorner, type PanelProps } from './layout/panel.tsx';
 export { RetryMessage, type RetryMessageProps } from './layout/retry-message.tsx';
 export { RouteErrorMessage, type RouteErrorMessageProps } from './layout/route-error-message.tsx';
 export {

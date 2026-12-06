@@ -38,3 +38,17 @@ export function Panel({
     </div>
   );
 }
+
+/**
+ * A few controls of the page in its panel's top-right corner, over the content (a new
+ * conversation's switches): icon buttons, a select, side by side.
+ */
+export function PanelCorner({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="panel-corner"
+      className={cn('absolute top-3 right-3 z-20 flex items-center gap-1', className)}
+      {...props}
+    />
+  );
+}

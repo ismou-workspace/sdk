@@ -13,7 +13,9 @@ export const buttonVariants = cva(
         default: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary-dark',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-secondary/80',
         outline: 'border bg-card shadow-xs hover:bg-accent hover:text-accent-foreground',
-        ghost: 'hover:bg-accent hover:text-accent-foreground',
+        // A toggle (`aria-pressed`) shows it is on: accent ground, its icon in the primary.
+        ghost:
+          'hover:bg-accent hover:text-accent-foreground aria-pressed:bg-accent aria-pressed:text-primary',
         danger: 'bg-danger text-white shadow-xs hover:bg-danger/90 focus-visible:ring-danger/20',
         /** Alias of `danger`. */
         destructive:

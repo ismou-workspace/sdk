@@ -80,4 +80,16 @@ describe('Button', () => {
     expect(link.className).toContain('border');
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('shows a ghost toggle on while pressed: accent ground, primary icon', () => {
+    render(
+      <Button variant="ghost" size="icon-sm" aria-label="Temporary chat" aria-pressed>
+        <svg />
+      </Button>,
+    );
+    const toggle = screen.getByRole('button', { name: 'Temporary chat', pressed: true });
+
+    expect(toggle.className).toContain('aria-pressed:bg-accent');
+    expect(toggle.className).toContain('aria-pressed:text-primary');
+  });
 });
