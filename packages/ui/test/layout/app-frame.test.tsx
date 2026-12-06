@@ -57,9 +57,9 @@ describe('AppFrame', () => {
     const home = within(nav).getByRole('link', { name: 'Home' });
     expect(home.getAttribute('aria-current')).toBe('page');
     expect(home.dataset.active).toBe('true');
-    // A white pill, a semibold label and a filled icon in the primary.
+    // A white pill, a medium label and a filled icon in the primary.
     expect(home.className).toContain('data-[active]:bg-panel');
-    expect(home.className).toContain('data-[active]:font-semibold');
+    expect(home.className).toContain('data-[active]:font-medium');
     expect(home.querySelector('.text-primary')).not.toBeNull();
     // Phosphor's fill weight: a different drawing than the regular house.
     const { container: regular } = render(<HouseIcon />);

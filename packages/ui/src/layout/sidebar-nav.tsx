@@ -174,7 +174,7 @@ export function SidebarNavItem({
           'hover:bg-panel/60 hover:text-foreground',
           'focus-ring',
           // The current item is a white pill lifted off the canvas, its icon in the primary.
-          'data-[active]:bg-panel data-[active]:font-semibold data-[active]:text-foreground data-[active]:shadow-xs data-[active]:shadow-foreground/5 data-[active]:hover:bg-panel',
+          'data-[active]:bg-panel data-[active]:font-medium data-[active]:text-foreground data-[active]:shadow-xs data-[active]:shadow-foreground/2 data-[active]:hover:bg-panel',
           DROP_TARGET_CLASS_NAME,
           "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
           className,
