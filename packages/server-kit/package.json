@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/server-kit",
-  "version": "0.1.9",
+  "version": "0.1.10",
   "description": "Node plumbing for Ismou servers: SQLite, errors, validation, cookies, logs, and the ismou-bundle-server and ismou-pack-app commands.",
   "license": "MIT",
   "type": "module",
