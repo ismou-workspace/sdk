@@ -27,7 +27,7 @@ Creating an entity of a kind is no action: it is the provider's own job (the dri
 
 ## In the manifest
 
-An app declares, by type, the **kinds it supports** (`kinds`, `SupportedKind`): each with its icon and, optionally, the blank **template** new entities of the kind start from, both paths from the app's root. It then declares the actions it **handles**, by type then by action: the names of the kinds it takes, among those it supports (`handles`; their icons come from `kinds`). It must request the type permission each action needs (`<type>:<permission>`); its kinds must be kinds of the type, each supported once, and its handlers must name actions of the type and supported kinds (`manifestProblems`). An app with no page of its own to open says `listed: false`: it stays out of the app switcher.
+An app declares, by type, the **kinds it supports** (`kinds`, `SupportedKind`): each with its icon and, optionally, the blank **template** new entities of the kind start from, both paths from the app's root. It then declares the actions it **handles**, by type then by action: the names of the kinds it takes, among those it supports (`handles`; their icons come from `kinds`). It must request the type permission each action needs (`<type>:<permission>`); its kinds must be kinds of the type, each supported once, and its handlers must name actions of the type and supported kinds (`manifestProblems`). An app with no page of its own to open says `listed: false`: it waits under the app switcher's "Show more".
 
 ```json
 {

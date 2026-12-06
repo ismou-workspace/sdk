@@ -51,6 +51,8 @@ export const sharedEn = {
     },
     appSwitcher: {
       label: 'Apps',
+      showMore: 'Show more',
+      showLess: 'Show less',
     },
     avatarPicker: {
       title: 'Profile picture',

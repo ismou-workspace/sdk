@@ -140,8 +140,9 @@ export const AppManifestDeclarationSchema = z.object({
   /** Every entity type the app uses or provides, as its type packages define them. */
   types: z.array(EntityTypeDefinitionSchema).max(50),
   /**
-   * Whether the app shows in the app switcher (true when left out). An app with no page of its
-   * own to open (an editor other apps send people to) says `false`.
+   * Whether the app shows in the first grid of the app switcher (true when left out). An app
+   * people seldom open themselves (an editor other apps send people to, a bridge to an outside
+   * service) says `false`: it waits under the switcher's "Show more".
    */
   listed: z.boolean().optional(),
   /** By type: the kinds the app supports, their icons and templates (see `SupportedKindSchema`). */

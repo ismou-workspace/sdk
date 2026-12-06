@@ -237,6 +237,11 @@ export const LauncherEntrySchema = z.object({
   url: z.url(),
   /** Absolute URL of the entry's icon (an app serves it at `APP_PROTOCOL_PATHS.icon`). */
   iconUrl: z.url(),
+  /**
+   * Under the switcher's "Show more", out of the first grid: the apps people seldom open
+   * themselves (`listed: false`), and Admin.
+   */
+  more: z.boolean().optional(),
 });
 
 export type LauncherEntry = z.infer<typeof LauncherEntrySchema>;

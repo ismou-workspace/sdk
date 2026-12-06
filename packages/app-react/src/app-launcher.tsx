@@ -16,6 +16,7 @@ export function AppLauncher() {
       href: entry.url,
       icon: <img src={entry.iconUrl} alt="" className="size-12" />,
       current: isCurrentAppEntry(entry),
+      more: entry.more,
     }),
   );
   return <AppSwitcher apps={apps} />;

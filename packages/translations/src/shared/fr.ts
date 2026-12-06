@@ -50,6 +50,8 @@ export const sharedFr: Translation<SharedMessages> = {
     },
     appSwitcher: {
       label: 'Applications',
+      showMore: 'Afficher plus',
+      showLess: 'Afficher moins',
     },
     avatarPicker: {
       title: 'Photo de profil',
