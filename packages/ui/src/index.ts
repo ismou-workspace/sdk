@@ -244,6 +244,12 @@ export { Skeleton } from './components/skeleton.tsx';
 export { SourceBadge, type SourceBadgeProps } from './components/source-badge.tsx';
 export { Spinner } from './components/spinner.tsx';
 export {
+  TabNav,
+  TabNavItem,
+  type TabNavItemProps,
+  type TabNavProps,
+} from './components/tab-nav.tsx';
+export {
   Table,
   TableBody,
   TableCell,

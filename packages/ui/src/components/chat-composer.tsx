@@ -73,7 +73,7 @@ export function ChatComposer({
       data-slot="chat-composer"
       onSubmit={submit}
       className={cn(
-        'flex flex-col gap-2 rounded-xl border bg-card p-2 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
+        'flex flex-col gap-2 rounded-2xl border bg-card p-2 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
         disabled && 'opacity-50',
         className,
       )}
@@ -92,7 +92,8 @@ export function ChatComposer({
         rows={1}
         className="field-sizing-content max-h-60 min-h-10 w-full resize-none bg-transparent px-2 py-1.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
       />
-      <div className="flex items-center justify-between gap-2">
+      {/* Its buttons sit in its corners: concentric with them (rounded-2xl less p-2). */}
+      <div className="flex items-center justify-between gap-2 [&_[data-slot=button]]:rounded-lg">
         <div className="flex min-w-0 items-center gap-1">{tools}</div>
         {running ? (
           <Button

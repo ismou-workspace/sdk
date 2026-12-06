@@ -18,9 +18,9 @@ export interface ChatThreadProps {
    */
   followKey?: string;
   /**
-   * A conversation not started yet: what welcomes people (the assistant's mascot, a greeting),
-   * shown in place of the messages with the composer right under it, both in the middle of the
-   * panel. Leave it out once there are messages.
+   * A conversation not started yet: what welcomes people (the assistant's mascot), shown in place
+   * of the messages with the composer right under it, both a little above the middle of the panel,
+   * where the eye finds it centered. Leave it out once there are messages.
    */
   intro?: React.ReactNode;
   className?: string;
@@ -30,7 +30,7 @@ export interface ChatThreadProps {
  * A conversation filling its panel: the messages in a readable column, scrolling, and the
  * composer under them. While new text arrives at the end, the thread follows it, unless people
  * scrolled up to read; a button then brings them back to the latest message. Before the first
- * message, its `intro` and the composer stand together in the middle of the panel.
+ * message, its `intro` and the composer stand together a little above the middle of the panel.
  */
 export function ChatThread({ children, composer, followKey, intro, className }: ChatThreadProps) {
   if (intro !== undefined) {
@@ -40,9 +40,14 @@ export function ChatThread({ children, composer, followKey, intro, className }: 
         data-empty=""
         className={cn('flex h-full min-h-0 flex-col overflow-y-auto', className)}
       >
-        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center gap-6 px-(--frame-gutter) pt-8 pb-24">
-          <div className="flex flex-col items-center gap-3 text-center">{intro}</div>
-          {composer}
+        <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-(--frame-gutter) py-8">
+          {/* Twice the room below as above: what sits at the exact middle looks low. */}
+          <div className="grow" />
+          <div className="flex flex-col gap-6">
+            <div className="flex flex-col items-center gap-3 text-center">{intro}</div>
+            {composer}
+          </div>
+          <div className="grow-2" />
         </div>
       </div>
     );
