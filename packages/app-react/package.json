@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/app-react",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "What makes a web client an app of Ismou: session, sign-in, entities, sharing, the app launcher and account menu.",
   "license": "MIT",
   "type": "module",

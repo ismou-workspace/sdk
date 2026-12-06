@@ -72,8 +72,27 @@ export const sharedFr: Translation<SharedMessages> = {
       removeGenerated: 'Retirer le visage généré',
       another: 'Un autre',
     },
+    attachmentChip: {
+      remove: (name: string) => `Retirer ${name}`,
+      uploading: (name: string) => `Envoi de ${name}`,
+    },
+    branchPicker: {
+      previous: 'Version précédente',
+      next: 'Version suivante',
+      position: (index: number, count: number) => `Version ${index} sur ${count}`,
+    },
+    chatComposer: {
+      send: 'Envoyer',
+      stop: 'Arrêter',
+    },
+    chatThread: {
+      scrollToLatest: 'Aller au dernier message',
+    },
     codeBlock: {
       copied: 'Copié',
+    },
+    diagram: {
+      failed: 'Impossible de dessiner ce diagramme',
     },
     dateRange: {
       from: 'Date de début',

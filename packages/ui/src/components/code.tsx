@@ -1,11 +1,9 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { CheckIcon, CopyIcon } from '@phosphor-icons/react';
-import * as React from 'react';
+import type * as React from 'react';
 import { cn } from '../lib/cn.ts';
+import { useCopy } from '../lib/use-copy.ts';
 import { Button } from './button.tsx';
-
-/** How long "Copied" shows after a copy. */
-const COPIED_FEEDBACK_MS = 2000;
 
 export interface CodeProps extends React.ComponentProps<'code'> {
   /** An identifier rather than something to read: muted, and broken anywhere to fit. */
@@ -50,23 +48,17 @@ export interface CopyableCodeBlockProps {
 /** A block of formatted data people copy elsewhere (a manifest to paste), with its copy button. */
 export function CopyableCodeBlock({ value, className }: CopyableCodeBlockProps) {
   const messages = useSharedMessages();
-  const [copied, setCopied] = React.useState(false);
-
-  React.useEffect(() => {
-    if (!copied) return;
-    const timer = setTimeout(() => setCopied(false), COPIED_FEEDBACK_MS);
-    return () => clearTimeout(timer);
-  }, [copied]);
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(value);
-    setCopied(true);
-  };
+  const { copied, copy } = useCopy();
 
   return (
     <div data-slot="copyable-code-block" className={cn('relative', className)}>
       <CodeBlock className="max-h-96 pr-24 text-left">{value}</CodeBlock>
-      <Button size="sm" variant="outline" className="absolute top-2 right-2" onClick={copy}>
+      <Button
+        size="sm"
+        variant="outline"
+        className="absolute top-2 right-2"
+        onClick={() => copy(value)}
+      >
         {copied ? <CheckIcon /> : <CopyIcon />}
         {copied ? messages.ui.codeBlock.copied : messages.common.copy}
       </Button>

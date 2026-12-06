@@ -2,7 +2,14 @@
 export type PaletteColor = 'blue' | 'cyan' | 'green' | 'violet' | 'yellow' | 'orange' | 'red';
 
 /** The apps whose mark is a glyph of ours, painted in their primary's grain texture. */
-export type GlyphAppBrand = 'core' | 'account' | 'contacts' | 'drive' | 'calendar' | 'admin';
+export type GlyphAppBrand =
+  | 'core'
+  | 'account'
+  | 'contacts'
+  | 'drive'
+  | 'calendar'
+  | 'artemis'
+  | 'admin';
 
 /**
  * The apps whose mark is an outside product's own logo, as that product draws it: Office (the
@@ -104,6 +111,15 @@ const GOOGLE_LOGO =
   '<path d="M430.5 450.1c48.4-44.7 76.3-110.3 76.3-188.3 0-18.2-1.6-35.6-4.7-52.4h-241v99.1h137.8c-6.1 31.9-24.2 58.9-51.4 77-16.4 11-36.1 18.8-58.6 22.3l85.7 79.7c20.8-9.7 39.6-22.3 55.9-37.4" style="fill:url(#google-blue)"/>';
 
 /**
+ * The Artemis mark (the assistant): a crescent moon, the goddess's, a four-pointed star in its
+ * hollow. The crescent is two arcs; a round-joined stroke of its own colour softens its horns
+ * like the corners of the other glyphs.
+ */
+const ARTEMIS_GLYPH =
+  '<path fill="#fff" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" d="M10.26 3.17A9 9 0 1 0 20.83 13.74A7.5 7.5 0 0 1 10.26 3.17Z"/>' +
+  '<path fill="#fff" d="M17 4.5Q17.4 7.1 20 7.5Q17.4 7.9 17 10.5Q16.6 7.9 14 7.5Q16.6 7.1 17 4.5Z"/>';
+
+/**
  * The administration mark: an eight-tooth cog with a round hub hole (even-odd), teeth rounded
  * like the other glyphs. Same visual weight as the Λ and the person.
  */
@@ -133,6 +149,7 @@ export const APP_BRANDS: Readonly<
     primary: 'yellow',
     logo: { viewBox: '0 0 512 512', markup: ONLYOFFICE_LOGO },
   },
+  artemis: { title: 'Artemis', primary: 'violet', glyph: ARTEMIS_GLYPH },
   admin: { title: 'Administration', primary: 'red', glyph: ADMIN_GLYPH },
 };
 

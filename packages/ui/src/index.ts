@@ -17,6 +17,7 @@ export {
   AppIcon,
   type AppIconProps,
   type AppIconSize,
+  ArtemisAppIcon,
   appIconVariants,
   type BrandAppIconProps,
   CalendarAppIcon,
@@ -45,6 +46,7 @@ export {
   SELECTABLE_ATTRIBUTE,
   useAreaSelection,
 } from './components/area-selection.ts';
+export { AttachmentChip, type AttachmentChipProps } from './components/attachment-chip.tsx';
 export { Avatar, AvatarFallback } from './components/avatar.tsx';
 export {
   type AvatarChoice,
@@ -55,6 +57,7 @@ export {
 } from './components/avatar-picker-dialog.tsx';
 export { Badge, type BadgeProps, badgeVariants } from './components/badge.tsx';
 export { BadgeList, type BadgeListProps } from './components/badge-list.tsx';
+export { BranchPicker, type BranchPickerProps } from './components/branch-picker.tsx';
 export {
   BreadcrumbItem,
   type BreadcrumbItemProps,
@@ -72,6 +75,22 @@ export {
   CardHeader,
   CardTitle,
 } from './components/card.tsx';
+export {
+  ChatActivity,
+  type ChatActivityProps,
+  ChatActivityStep,
+  type ChatActivityStepProps,
+} from './components/chat-activity.tsx';
+export { ChatComposer, type ChatComposerProps } from './components/chat-composer.tsx';
+export {
+  ChatBubble,
+  ChatMessage,
+  ChatMessageAction,
+  type ChatMessageActionProps,
+  ChatMessageActions,
+  type ChatMessageActionsProps,
+  type ChatMessageProps,
+} from './components/chat-message.tsx';
 export { Checkbox } from './components/checkbox.tsx';
 export { CheckboxField, type CheckboxFieldProps } from './components/checkbox-field.tsx';
 export {
@@ -222,6 +241,7 @@ export {
   type SheetHeaderProps,
 } from './components/sheet.tsx';
 export { Skeleton } from './components/skeleton.tsx';
+export { SourceBadge, type SourceBadgeProps } from './components/source-badge.tsx';
 export { Spinner } from './components/spinner.tsx';
 export {
   Table,
@@ -244,6 +264,7 @@ export {
 } from './components/viewer-dialog.tsx';
 export { AppFrame, type AppFrameProps } from './layout/app-frame.tsx';
 export { AppShell, type AppShellProps } from './layout/app-shell.tsx';
+export { ChatThread, type ChatThreadProps } from './layout/chat-thread.tsx';
 export { DocumentTitle, documentTitle, usePageTitle } from './layout/document-title.tsx';
 export { EmptyState, type EmptyStateProps, emptyStateVariants } from './layout/empty-state.tsx';
 export { EntityHeader, type EntityHeaderProps } from './layout/entity-header.tsx';
@@ -322,4 +343,5 @@ export {
 export { useFavicon } from './layout/use-favicon.ts';
 export { cn } from './lib/cn.ts';
 export { initialsOf } from './lib/initials.ts';
+export { useCopy } from './lib/use-copy.ts';
 export { Mascot, type MascotProps } from './mascot/mascot.tsx';

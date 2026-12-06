@@ -29,6 +29,7 @@ Every part is a repository of the [`ismou-workspace`](https://github.com/ismou-w
 | [`contacts`](https://github.com/ismou-workspace/contacts), [`drive`](https://github.com/ismou-workspace/drive), [`calendar`](https://github.com/ismou-workspace/calendar) | An app each, and the entity types it provides (`@ismou-workspace/<app>-contracts`, published for the apps using them).        |
 | [`google`](https://github.com/ismou-workspace/google)                                                                                                                     | The Google bridge: an app providing outside data (Google contacts and calendars) to the others, keeping none of it.           |
 | [`office`](https://github.com/ismou-workspace/office)                                                                                                                     | Office: opens and previews other apps' files with an ONLYOFFICE Document Server.                                              |
+| [`artemis`](https://github.com/ismou-workspace/artemis)                                                                                                                   | Artemis: an AI assistant (Claude), with a memory (Hindsight), a sandbox to run code (E2B) and the web (Exa, Brave Search).    |
 
 The packages of `sdk`:
 

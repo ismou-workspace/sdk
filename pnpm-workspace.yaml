@@ -14,6 +14,7 @@ catalog:
   "@tanstack/react-query": 5.108.4
   "@testing-library/react": 16.3.3
   "@types/better-sqlite3": 9.6.0
+  "@types/hast": 3.0.4
   "@types/node": 26.6.11
   "@types/react": 19.3.3
   "@types/react-dom": 19.3.0
@@ -29,6 +30,7 @@ catalog:
   hono: 4.13.23
   jose: 6.2.19
   jsdom: 31.0.1
+  mermaid: 12.4.1
   node-html-parser: 9.0.7
   open-bot-avatar: 0.5.2
   openid-client: 6.9.1
@@ -37,7 +39,11 @@ catalog:
   react: 19.3.1
   react-dom: 19.3.1
   react-dropzone: 20.2.1
+  react-markdown: 10.1.0
+  recharts: 3.11.3
+  remark-gfm: 4.0.1
   sharp: 0.35.6
+  shiki: 4.6.0
   sonner: 2.0.8
   tailwind-merge: 3.7.3
   tailwindcss: 4.3.5

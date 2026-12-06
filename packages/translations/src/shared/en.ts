@@ -73,8 +73,27 @@ export const sharedEn = {
       removeGenerated: 'Remove the generated face',
       another: 'Another one',
     },
+    attachmentChip: {
+      remove: (name: string) => `Remove ${name}`,
+      uploading: (name: string) => `Uploading ${name}`,
+    },
+    branchPicker: {
+      previous: 'Previous version',
+      next: 'Next version',
+      position: (index: number, count: number) => `Version ${index} of ${count}`,
+    },
+    chatComposer: {
+      send: 'Send',
+      stop: 'Stop',
+    },
+    chatThread: {
+      scrollToLatest: 'Scroll to the latest message',
+    },
     codeBlock: {
       copied: 'Copied',
+    },
+    diagram: {
+      failed: 'Unable to draw this diagram',
     },
     dateRange: {
       from: 'From',

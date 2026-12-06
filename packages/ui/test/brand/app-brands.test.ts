@@ -10,6 +10,7 @@ import {
 } from '../../src/brand/app-brands.ts';
 import accountFavicon from '../../src/brand/favicons/account.svg?raw';
 import adminFavicon from '../../src/brand/favicons/admin.svg?raw';
+import artemisFavicon from '../../src/brand/favicons/artemis.svg?raw';
 import calendarFavicon from '../../src/brand/favicons/calendar.svg?raw';
 import contactsFavicon from '../../src/brand/favicons/contacts.svg?raw';
 import coreFavicon from '../../src/brand/favicons/core.svg?raw';
@@ -28,6 +29,7 @@ const FILES: Record<AppBrand, string> = {
   calendar: calendarFavicon,
   google: googleFavicon,
   office: officeFavicon,
+  artemis: artemisFavicon,
   admin: adminFavicon,
 };
 

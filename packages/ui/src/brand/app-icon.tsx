@@ -24,7 +24,7 @@ export type AppIconSize = NonNullable<VariantProps<typeof appIconVariants>['size
 export interface AppIconProps
   extends Omit<React.ComponentProps<'img'>, 'children' | 'src' | 'alt'>,
     VariantProps<typeof appIconVariants> {
-  /** Which app's mark to draw (core blue, account orange, contacts green, drive blue, calendar cyan, admin red; office and google show their product's logo). */
+  /** Which app's mark to draw (core blue, account orange, contacts green, drive blue, calendar cyan, artemis violet, admin red; office and google show their product's logo). */
   brand: AppBrand;
   /** Accessible name, e.g. the app name. Omit when the name is printed next to the icon. */
   label?: string;
@@ -89,6 +89,11 @@ export function CalendarAppIcon(props: BrandAppIconProps) {
 /** The contacts app's logo: a green grain person. */
 export function ContactsAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="contacts" {...props} />;
+}
+
+/** The Artemis assistant's logo: a violet grain crescent moon and its star. */
+export function ArtemisAppIcon(props: BrandAppIconProps) {
+  return <AppIcon brand="artemis" {...props} />;
 }
 
 /** The Google bridge's logo: Google's own "G". */
