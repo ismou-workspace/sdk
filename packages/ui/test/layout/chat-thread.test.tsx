@@ -1,0 +1,38 @@
+import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { ChatThread } from '../../src/layout/chat-thread.tsx';
+
+afterEach(cleanup);
+
+// jsdom lays nothing out, and has no scrolling to follow the end with.
+beforeAll(() => {
+  Element.prototype.scrollTo = vi.fn();
+});
+
+describe('ChatThread', () => {
+  it('stands its intro and the composer together before the first message', () => {
+    const { container } = render(
+      <ChatThread intro={<p>How can I help?</p>} composer={<textarea aria-label="Message" />} />,
+    );
+
+    const thread = container.querySelector('[data-slot="chat-thread"]');
+    expect(thread?.hasAttribute('data-empty')).toBe(true);
+    const intro = screen.getByText('How can I help?');
+    const composer = screen.getByRole('textbox', { name: 'Message' });
+    expect(intro.compareDocumentPosition(composer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows the messages, then the composer, once the conversation started', () => {
+    const { container } = render(
+      <ChatThread composer={<textarea aria-label="Message" />}>
+        <p>Hello</p>
+      </ChatThread>,
+    );
+
+    expect(container.querySelector('[data-slot="chat-thread"]')?.hasAttribute('data-empty')).toBe(
+      false,
+    );
+    expect(screen.getByText('Hello')).toBeTruthy();
+    expect(screen.getByRole('textbox', { name: 'Message' })).toBeTruthy();
+  });
+});

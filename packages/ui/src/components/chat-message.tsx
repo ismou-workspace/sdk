@@ -10,11 +10,24 @@ export interface ChatMessageProps extends React.ComponentProps<'article'> {
   author: 'person' | 'assistant';
   /** Under the message: its `ChatMessageActions`. */
   footer?: React.ReactNode;
+  /**
+   * The assistant's own: who answers (its `Mascot`), in a gutter on the start side, at the top.
+   * Show it on the latest answer only, and pass `null` on the others: their gutter stays, so the
+   * text never shifts when the avatar moves on.
+   */
+  avatar?: React.ReactNode;
 }
 
 /** One message of a `ChatThread`. */
-export function ChatMessage({ author, footer, className, children, ...props }: ChatMessageProps) {
-  return (
+export function ChatMessage({
+  author,
+  footer,
+  avatar,
+  className,
+  children,
+  ...props
+}: ChatMessageProps) {
+  const message = (
     <article
       data-slot="chat-message"
       data-author={author}
@@ -32,6 +45,15 @@ export function ChatMessage({ author, footer, className, children, ...props }: C
       )}
       {footer}
     </article>
+  );
+  if (author === 'person' || avatar === undefined) return message;
+  return (
+    <div data-slot="chat-message-row" className="flex min-w-0 gap-3">
+      <div data-slot="chat-message-avatar" className="flex w-7 shrink-0 justify-center pt-0.5">
+        {avatar}
+      </div>
+      <div className="min-w-0 flex-1">{message}</div>
+    </div>
   );
 }
 

@@ -17,6 +17,8 @@ export interface SelectOption {
   icon?: React.ReactNode;
   /** Options sharing a group are listed under its heading. */
   group?: string;
+  /** What the choice is for, quietly after its label: in the list only, never on the button. */
+  hint?: string;
 }
 
 export interface SelectButtonProps extends React.ComponentProps<typeof Button> {
@@ -107,6 +109,9 @@ export function SelectOptions({ value, options, onValueChange, emptyOption }: Se
               <DropdownMenuRadioItem key={option.value} value={option.value}>
                 {option.icon}
                 <span className="truncate">{option.label}</span>
+                {option.hint && (
+                  <span className="ms-auto ps-4 text-muted-foreground text-xs">{option.hint}</span>
+                )}
               </DropdownMenuRadioItem>
             ))}
         </React.Fragment>
