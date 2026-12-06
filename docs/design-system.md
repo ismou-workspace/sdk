@@ -16,7 +16,7 @@ Every web client is built from `@ismou-workspace/ui` (`packages/ui`). This docum
 - `layout="panel"` (default): the page is in one full-width panel, padded by the frame gutter, scrolling inside it.
 - `layout="panels"`: the page lays out its own panels side by side (a list, then the open item's detail with `appear`, each taking half of the width; on small screens, the detail alone). Each panel owns its scrolling and its padding (text starts at `px-(--frame-gutter)`).
 
-The search bar shares the panel surface (`PANEL_SURFACE_CLASS_NAME`) and lines up with the first panel. Floating actions (`Fab`) sit inside their panel, against its corner. `AppFrame` also mounts the toaster and the drag-and-drop provider.
+The search bar shares the panel surface (`PANEL_SURFACE_CLASS_NAME`) and lines up with the first panel. Floating actions (`Fab`) sit inside their panel, against its corner. `AppFrame` also mounts the toaster and the drag-and-drop provider, and signs the bottom of the sidebar "by Ismou"; the core passes its `version`, which turns the credit into "Ismou 0.5.3".
 
 A page given whole to an interface an outside script draws (an editor of documents) is a `FullPageSurface`: the script mounts in it, hidden under its `cover` (a loading `FullPageMessage`) until ready.
 

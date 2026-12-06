@@ -21,8 +21,13 @@ export interface AppFrameProps {
   brandLink?: React.ReactElement<{ className?: string; children?: React.ReactNode }>;
   /** The sidebar's content, typically a `SidebarNav`. */
   navigation: React.ReactNode;
-  /** Pinned at the bottom of the sidebar (secondary links, version...). */
+  /** Pinned at the bottom of the sidebar (secondary links...). */
   sidebarFooter?: React.ReactNode;
+  /**
+   * The platform's version, when the client knows it (the core's): the credit at the bottom of
+   * the sidebar then names it ("Ismou 0.5.3") instead of "by Ismou".
+   */
+  version?: string;
   /** Centered in the topbar, typically a `SearchBox`. */
   search?: React.ReactNode;
   /** Right of the topbar, before the account (icon buttons...). */
@@ -98,6 +103,7 @@ export function AppFrame({
   brandLink,
   navigation,
   sidebarFooter,
+  version,
   search,
   actions,
   account,
@@ -114,7 +120,7 @@ export function AppFrame({
       {sidebarFooter && <div className="px-3 py-3">{sidebarFooter}</div>}
       {/* The platform's quiet signature, in every app. */}
       <p data-slot="app-frame-credit" className="px-4 pb-2 text-muted-foreground/60 text-xs">
-        {t.credit}
+        {version ? t.release(version) : t.credit}
       </p>
     </>
   );

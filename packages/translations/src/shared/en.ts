@@ -43,6 +43,8 @@ export const sharedEn = {
     },
     appFrame: {
       credit: 'by Ismou',
+      /** The credit once the platform's version is known. */
+      release: (version: string) => `Ismou ${version}`,
       navigation: 'Navigation',
       openNavigation: 'Open navigation',
       closeNavigation: 'Close navigation',

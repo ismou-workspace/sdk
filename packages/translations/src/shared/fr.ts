@@ -43,6 +43,7 @@ export const sharedFr: Translation<SharedMessages> = {
     },
     appFrame: {
       credit: 'par Ismou',
+      release: (version: string) => `Ismou ${version}`,
       navigation: 'Navigation',
       openNavigation: 'Ouvrir la navigation',
       closeNavigation: 'Fermer la navigation',

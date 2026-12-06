@@ -122,6 +122,23 @@ describe('AppFrame', () => {
     }
   });
 
+  it('credits Ismou, naming its version when given one', () => {
+    const { container, rerender } = render(
+      <AppFrame appIcon={null} appName="Admin" navigation={null}>
+        <p>Page content</p>
+      </AppFrame>,
+    );
+    const credit = () => container.querySelector('[data-slot="app-frame-credit"]')?.textContent;
+    expect(credit()).toBe('by Ismou');
+
+    rerender(
+      <AppFrame appIcon={null} appName="Admin" navigation={null} version="0.5.3">
+        <p>Page content</p>
+      </AppFrame>,
+    );
+    expect(credit()).toBe('Ismou 0.5.3');
+  });
+
   it('puts the page in one panel by default', () => {
     renderFrame();
     const panels = screen.getByRole('main').querySelectorAll('[data-slot="panel"]');
