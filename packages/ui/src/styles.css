@@ -250,6 +250,10 @@
    */
   --frame-floor: var(--frame-gutter);
   --frame-clearance: 0rem;
+
+  /* Where a `Fab` stands: on the floor, inset by the gutter. */
+  --frame-fab-floor: var(--frame-floor);
+  --frame-fab-inset: var(--frame-gutter);
 }
 
 /*
@@ -259,6 +263,15 @@
 [data-slot="app-frame"][data-assistant] {
   --frame-floor: 5rem;
   --frame-clearance: 5rem;
+
+  /*
+   * Wide enough, a `Fab` leaves the floor and stands beside the composer instead: its bottom
+   * level with the bar's (1rem above the panels' bottom), as far from the panel's right.
+   */
+  @media (width >= 80rem) {
+    --frame-fab-floor: 1rem;
+    --frame-fab-inset: 1rem;
+  }
 }
 
 @theme inline {
