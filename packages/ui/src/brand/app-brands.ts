@@ -180,7 +180,7 @@ export const APP_BRANDS: Readonly<
     logo: { viewBox: '0 0 512 512', markup: ONLYOFFICE_LOGO },
   },
   artemis: { title: 'Artemis', primary: 'pink', glyph: ARTEMIS_GLYPH },
-  mail: { title: 'Mail', primary: 'cyan', glyph: MAIL_GLYPH },
+  mail: { title: 'Mail', primary: 'red', glyph: MAIL_GLYPH },
   admin: { title: 'Administration', primary: 'blue', glyph: ADMIN_GLYPH },
 };
 
