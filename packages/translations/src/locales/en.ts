@@ -116,5 +116,9 @@ export const en: Dictionary = {
     'mail:domain-verified': 'A mail domain was verified',
     'mail:domain-degraded': "A mail domain's records fail",
     'mail:domain-removed': 'Removed a mail domain',
+    'notes:note-created': 'Created a note',
+    'notes:note-trashed': 'Moved a note to the trash',
+    'notes:note-restored': 'Restored a note',
+    'notes:note-deleted': 'Deleted a note',
   },
 };

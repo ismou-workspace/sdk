@@ -12,30 +12,34 @@ An event (`packages/contracts/src/activity.ts`): `id` (UUID v4), `occurredAt`, `
 - **Reading**: `GET /api/activity-events` (`admin:logs:read`) filters by `accountId`, `appId` (or `core`), `level` (a **minimum**: `warn` returns warnings and errors), `action`, `from` / `to` (inclusive instants), newest first, 50 per page, with an opaque `cursor` (`nextCursor`) pointing past the last event (time, then id).
 - **Retention**: events older than 90 days are purged at startup and then daily (an unref'd timer).
 
-| Action                      | Level | Account                 | App / details                                                              |
-| --------------------------- | ----- | ----------------------- | -------------------------------------------------------------------------- |
-| `account:registered`        | info  | the new account         |                                                                            |
-| `account:signed-in`         | info  | the account             |                                                                            |
-| `account:sign-in-failed`    | warn  | the account, if known   | `{ email }` tried (never the password)                                     |
-| `account:signed-out`        | info  | the account             | from the core or an app (single sign-out)                                  |
-| `account:profile-updated`   | info  | the account             | `{ fields }` changed                                                       |
-| `account:password-changed`  | info  | the account             |                                                                            |
-| `account:deleted`           | info  | the deleted account     | `{ name, email }`                                                          |
-| `admin:permissions-changed` | info  | the administrator       | `{ targetAccountId, added, removed }`                                      |
-| `app:enrolled`              | info  | the administrator       | the app; `{ name, url, permissions, provides }`                            |
-| `app:updated`               | info  | —                       | the app; `{ name, url, permissions, provides }`                            |
-| `app:update-pending`        | warn  | —                       | the app; `{ name, url, permissions, provides }`                            |
-| `app:update-approved`       | info  | the administrator       | the app; `{ name, url, permissions, provides }`                            |
-| `app:revoked`               | info  | the administrator       | the app; `{ name, url, filesDeleted }`                                     |
-| `app:consented`             | info  | the account             | the app; `{ permissions }`                                                 |
-| `app:consent-denied`        | info  | the account             | the app                                                                    |
-| `app:reordered`             | info  | the administrator       | —                                                                          |
-| `storage:file-uploaded`     | info  | —                       | the app; `{ fileId, visibility, size }`                                    |
-| `storage:file-deleted`      | info  | —                       | the app; `{ fileId }`                                                      |
-| `entity:shared`             | info  | the account sharing     | the consumer app; `{ type, providerId, entityId, accountId, permissions }` |
-| `entity:unshared`           | info  | the account unsharing   | the consumer app; `{ type, providerId, entityId, accountId }`              |
-| `contacts:contact-created`  | info  | the creator             | reported by the contacts app; `{ contactId }`                              |
-| `contacts:contact-deleted`  | info  | the account deleting it | reported by the contacts app; `{ contactId }`                              |
-| `drive:file-uploaded`       | info  | the uploader            | reported by the drive; `{ itemId, parentId, size }`                        |
-| `drive:item-deleted`        | info  | the account deleting it | reported by the drive; `{ itemId, kind, count }`                           |
-| `drive:item-copied`         | info  | the account copying it  | reported by the drive; `{ itemId, copyId, count }`                         |
+| Action                      | Level | Account                  | App / details                                                              |
+| --------------------------- | ----- | ------------------------ | -------------------------------------------------------------------------- |
+| `account:registered`        | info  | the new account          |                                                                            |
+| `account:signed-in`         | info  | the account              |                                                                            |
+| `account:sign-in-failed`    | warn  | the account, if known    | `{ email }` tried (never the password)                                     |
+| `account:signed-out`        | info  | the account              | from the core or an app (single sign-out)                                  |
+| `account:profile-updated`   | info  | the account              | `{ fields }` changed                                                       |
+| `account:password-changed`  | info  | the account              |                                                                            |
+| `account:deleted`           | info  | the deleted account      | `{ name, email }`                                                          |
+| `admin:permissions-changed` | info  | the administrator        | `{ targetAccountId, added, removed }`                                      |
+| `app:enrolled`              | info  | the administrator        | the app; `{ name, url, permissions, provides }`                            |
+| `app:updated`               | info  | —                        | the app; `{ name, url, permissions, provides }`                            |
+| `app:update-pending`        | warn  | —                        | the app; `{ name, url, permissions, provides }`                            |
+| `app:update-approved`       | info  | the administrator        | the app; `{ name, url, permissions, provides }`                            |
+| `app:revoked`               | info  | the administrator        | the app; `{ name, url, filesDeleted }`                                     |
+| `app:consented`             | info  | the account              | the app; `{ permissions }`                                                 |
+| `app:consent-denied`        | info  | the account              | the app                                                                    |
+| `app:reordered`             | info  | the administrator        | —                                                                          |
+| `storage:file-uploaded`     | info  | —                        | the app; `{ fileId, visibility, size }`                                    |
+| `storage:file-deleted`      | info  | —                        | the app; `{ fileId }`                                                      |
+| `entity:shared`             | info  | the account sharing      | the consumer app; `{ type, providerId, entityId, accountId, permissions }` |
+| `entity:unshared`           | info  | the account unsharing    | the consumer app; `{ type, providerId, entityId, accountId }`              |
+| `contacts:contact-created`  | info  | the creator              | reported by the contacts app; `{ contactId }`                              |
+| `contacts:contact-deleted`  | info  | the account deleting it  | reported by the contacts app; `{ contactId }`                              |
+| `drive:file-uploaded`       | info  | the uploader             | reported by the drive; `{ itemId, parentId, size }`                        |
+| `drive:item-deleted`        | info  | the account deleting it  | reported by the drive; `{ itemId, kind, count }`                           |
+| `drive:item-copied`         | info  | the account copying it   | reported by the drive; `{ itemId, copyId, count }`                         |
+| `notes:note-created`        | info  | the creator              | reported by Notes; `{ noteId }`                                            |
+| `notes:note-trashed`        | info  | the account trashing it  | reported by Notes; `{ noteId, title }`                                     |
+| `notes:note-restored`       | info  | the account restoring it | reported by Notes; `{ noteId }`                                            |
+| `notes:note-deleted`        | info  | the account deleting it  | reported by Notes; `{ noteId, title }`                                     |

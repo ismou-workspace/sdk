@@ -67,6 +67,11 @@ export {
   EditableAvatar,
   type EditableAvatarProps,
 } from './components/avatar-picker-dialog.tsx';
+export {
+  AvatarStack,
+  type AvatarStackPerson,
+  type AvatarStackProps,
+} from './components/avatar-stack.tsx';
 export { Badge, type BadgeProps, badgeVariants } from './components/badge.tsx';
 export { BadgeList, type BadgeListProps } from './components/badge-list.tsx';
 export { BranchPicker, type BranchPickerProps } from './components/branch-picker.tsx';
@@ -386,6 +391,8 @@ export {
   type TileProps,
   TileTarget,
   type TileTargetProps,
+  TileText,
+  type TileTextProps,
 } from './layout/tile-grid.tsx';
 export {
   placeEvents,

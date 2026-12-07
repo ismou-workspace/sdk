@@ -18,6 +18,7 @@ export type GlyphAppBrand =
   | 'calendar'
   | 'artemis'
   | 'mail'
+  | 'notes'
   | 'admin';
 
 /**
@@ -127,6 +128,14 @@ const MAIL_GLYPH =
   '<path fill="#fff" fill-rule="evenodd" d="M4 4.5L20 4.5Q22 4.5 22 6.5L22 17.5Q22 19.5 20 19.5L4 19.5Q2 19.5 2 17.5L2 6.5Q2 4.5 4 4.5ZM4.5 6.6L12 12L19.5 6.6L19.5 8.7L12 14.1L4.5 8.7Z"/>';
 
 /**
+ * The notes app's mark: a light bulb, its globe narrowing to a neck over its base, a glint cut
+ * out of the globe (even-odd), corners rounded like the other glyphs.
+ */
+const NOTES_GLYPH =
+  '<path fill="#fff" fill-rule="evenodd" d="M8.9 16C8.9 14.4 5 13.1 5 9A7 7 0 0 1 19 9C19 13.1 15.1 14.4 15.1 16L15.1 16.6Q15.1 17.5 14.2 17.5L9.8 17.5Q8.9 17.5 8.9 16.6ZM8.2 9A3.8 3.8 0 0 1 12 5.2L12 6.7A2.3 2.3 0 0 0 9.7 9Z"/>' +
+  '<path fill="#fff" d="M10.75 18.75L13.25 18.75A1.375 1.375 0 0 1 13.25 21.5L10.75 21.5A1.375 1.375 0 0 1 10.75 18.75Z"/>';
+
+/**
  * The administration mark: an eight-tooth cog with a round hub hole (even-odd), teeth rounded
  * like the other glyphs. Same visual weight as the core's mark and the person.
  */
@@ -181,6 +190,7 @@ export const APP_BRANDS: Readonly<
   },
   artemis: { title: 'Artemis', primary: 'pink', glyph: ARTEMIS_GLYPH },
   mail: { title: 'Mail', primary: 'red', glyph: MAIL_GLYPH },
+  notes: { title: 'Notes', primary: 'yellow', glyph: NOTES_GLYPH },
   admin: { title: 'Administration', primary: 'blue', glyph: ADMIN_GLYPH },
 };
 

@@ -32,7 +32,7 @@ A repository is an address the core reads files from (`repositoryFilesUrl`): a G
 
 Repositories are listed with what they offer, read again every few minutes; one that can't be read says why. Removing a repository keeps its apps running.
 
-**Built-in repositories.** Every core lists Ismou's own apps (Artemis, Calendar, Contacts, Drive, Google, Office): the core's list of them is a file of its own, read at start. A built-in repository (`builtIn`) can't be removed. Where an administrator added one already, by an address the core reads the same files from, that one becomes built-in, and the apps installed from it stay as they are.
+**Built-in repositories.** Every core lists Ismou's own apps (Artemis, Calendar, Contacts, Drive, Google, Mail, Notes, Office): the core's list of them is a file of its own, read at start. A built-in repository (`builtIn`) can't be removed. Where an administrator added one already, by an address the core reads the same files from, that one becomes built-in, and the apps installed from it stay as they are.
 
 **Trust.** Every repository is trusted: the core runs what it publishes, under its own origin, where an app's pages could act as anyone signed in to Ismou. Administrators add only repositories they trust as much as Ismou itself; the dialog says so. An app from elsewhere goes the external way, on its own origin.
 
@@ -61,7 +61,7 @@ When the core starts, it starts every installed app (`startInstalled`). When it 
 
 ## Running apps
 
-- **Routing** (`installed-app.proxy.ts`): `/apps/<id>/…` goes to the app's server as it is, path included (the app serves under its base path, see below), with `X-Forwarded-Host`, `-Proto` and `-For`. The app's own stack answers (its headers, its CSRF protection); the core's stays out. An installed app that isn't running answers `503`; any other path is the core's.
+- **Routing** (`installed-app.proxy.ts`): `/apps/<id>/…` goes to the app's server as it is, path included (the app serves under its base path, see below), with `X-Forwarded-Host`, `-Proto` and `-For`. WebSocket upgrades go the same way (`installed-app.upgrade.ts`: Notes edits together over one), their cookies filtered alike; the app checks their `Origin` itself, as no CSRF protection covers them. The app's own stack answers (its headers, its CSRF protection); the core's stays out. An installed app that isn't running answers `503`; any other path is the core's.
 - **Cookies**: on one origin, the browser sends every cookie of the platform with every request. The platform names them after their owner (`ismou_<owner>_<purpose>`, `createHttpOnlyCookie`): an installed app gets its own only, never the core's session nor another app's, and a cookie it sets under another name is dropped. The ids `core` and `oidc` are the core's: no app taking one is installed.
 - **Reaching each other**: the core reaches an installed app on the loopback interface (`createRoutedFetch`, routes from `internalRoutes`): only the origin changes. The app reaches the core at `CORE_INTERNAL_URL`: `@ismou-workspace/app-server` routes its requests there; browsers, tokens and the issuer keep `CORE_URL`. Neither depends on the public URL resolving from the server (a TLS proxy, a hairpin the host refuses).
 - **Supervision**: a server that exits by itself starts again, after 1, 2, 4… seconds; after 5 times in a row it is `failed`, with the end of its error output. One that ran a minute has its count reset.

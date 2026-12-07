@@ -24,7 +24,7 @@
  *
  * Primary: the app's own colour, picked from the palette with `data-primary` on the app root
  * (`<html data-primary="green">`); blue when absent. Core, account and admin = blue, contacts =
- * orange, drive = violet, calendar = green, artemis = pink.
+ * orange, drive = violet, calendar = green, artemis = pink, mail = red, notes = yellow.
  * It is flat and used sparingly, so it is seen: focus rings (`--ring`), primary buttons, what is
  * current (today, the active item), the app's icon (its white glyph on the primary) and a soft
  * wash of the canvas (`canvas-wash`). The attribute works on any element, which is how an app
@@ -425,5 +425,167 @@
   /* The band of `useAreaSelection`, drawn by @viselect over the page: a tint of the primary. */
   .selection-area {
     @apply rounded-sm border border-primary/50 bg-primary/10;
+  }
+}
+
+/*
+ * The content of a rich text editor (`EditorSurface`): ProseMirror's own markup (Tiptap's), a
+ * blank page drawn like the design system's Markdown, a little roomier for writing.
+ */
+@layer components {
+  [data-slot="editor-surface"] .ProseMirror {
+    @apply flex min-h-full flex-col gap-3 break-words text-base text-foreground leading-relaxed outline-none;
+    caret-color: var(--foreground);
+    white-space: pre-wrap;
+  }
+  [data-slot="editor-surface"] .ProseMirror > * {
+    @apply min-w-0;
+  }
+  [data-slot="editor-surface"] .ProseMirror [data-type="title"] {
+    @apply pb-1 font-semibold text-3xl leading-tight tracking-tight;
+  }
+  [data-slot="editor-surface"] .ProseMirror h1 {
+    @apply pt-3 font-semibold text-2xl leading-snug;
+  }
+  [data-slot="editor-surface"] .ProseMirror h2 {
+    @apply pt-2 font-semibold text-xl leading-snug;
+  }
+  [data-slot="editor-surface"] .ProseMirror h3 {
+    @apply pt-1 font-semibold text-lg;
+  }
+  [data-slot="editor-surface"] .ProseMirror strong {
+    @apply font-semibold;
+  }
+  [data-slot="editor-surface"] .ProseMirror s {
+    @apply text-muted-foreground line-through;
+  }
+  [data-slot="editor-surface"] .ProseMirror a {
+    @apply cursor-pointer rounded-sm font-medium underline decoration-muted-foreground/50 underline-offset-4 hover:decoration-foreground;
+  }
+  [data-slot="editor-surface"] .ProseMirror code {
+    @apply rounded-sm bg-muted px-1 py-0.5 font-mono text-sm;
+  }
+  [data-slot="editor-surface"] .ProseMirror pre {
+    @apply overflow-x-auto rounded-lg bg-muted px-4 py-3 font-mono text-sm leading-normal;
+  }
+  [data-slot="editor-surface"] .ProseMirror pre code {
+    @apply bg-transparent p-0;
+  }
+  [data-slot="editor-surface"] .ProseMirror blockquote {
+    @apply flex flex-col gap-3 border-l-2 pl-4 text-muted-foreground;
+  }
+  [data-slot="editor-surface"] .ProseMirror hr {
+    @apply my-2 h-px border-0 bg-border;
+  }
+  [data-slot="editor-surface"] .ProseMirror hr.ProseMirror-selectednode {
+    @apply bg-primary;
+  }
+  [data-slot="editor-surface"] .ProseMirror ul:not([data-type="taskList"]) {
+    @apply flex list-disc flex-col gap-1 pl-6 marker:text-muted-foreground;
+  }
+  [data-slot="editor-surface"] .ProseMirror ol {
+    @apply flex list-decimal flex-col gap-1 pl-6 marker:text-muted-foreground;
+  }
+  [data-slot="editor-surface"] .ProseMirror li {
+    @apply pl-1;
+  }
+  [data-slot="editor-surface"] .ProseMirror li > p + :is(ul, ol) {
+    @apply pt-1;
+  }
+  [data-slot="editor-surface"] .ProseMirror ul[data-type="taskList"] {
+    @apply flex flex-col gap-1;
+  }
+  [data-slot="editor-surface"] .ProseMirror ul[data-type="taskList"] li {
+    @apply flex items-start gap-2.5 p-0;
+  }
+  [data-slot="editor-surface"] .ProseMirror ul[data-type="taskList"] li > label {
+    @apply flex h-lh shrink-0 select-none items-center;
+  }
+  [data-slot="editor-surface"] .ProseMirror ul[data-type="taskList"] li > label input {
+    @apply size-4 cursor-pointer rounded-sm accent-primary;
+  }
+  [data-slot="editor-surface"] .ProseMirror ul[data-type="taskList"] li > div {
+    @apply flex min-w-0 flex-1 flex-col gap-1;
+  }
+  [data-slot="editor-surface"] .ProseMirror li[data-checked="true"] > div > p {
+    @apply text-muted-foreground line-through;
+  }
+  [data-slot="editor-surface"] .ProseMirror img {
+    @apply mx-auto block h-auto max-w-full rounded-lg;
+  }
+  [data-slot="editor-surface"] .ProseMirror .ProseMirror-selectednode img,
+  [data-slot="editor-surface"] .ProseMirror img.ProseMirror-selectednode {
+    @apply ring-2 ring-primary;
+  }
+  [data-slot="editor-surface"] .ProseMirror .tableWrapper {
+    @apply overflow-x-auto rounded-lg border;
+  }
+  [data-slot="editor-surface"] .ProseMirror table {
+    @apply w-full table-fixed border-collapse text-sm;
+  }
+  [data-slot="editor-surface"] .ProseMirror :is(td, th) {
+    @apply relative min-w-24 border-b border-l px-3 py-2 text-left align-top first:border-l-0;
+  }
+  [data-slot="editor-surface"] .ProseMirror tr:last-child > :is(td, th) {
+    @apply border-b-0;
+  }
+  [data-slot="editor-surface"] .ProseMirror th {
+    @apply bg-muted/60 font-medium;
+  }
+  [data-slot="editor-surface"] .ProseMirror :is(td, th) > p + p {
+    @apply pt-2;
+  }
+  [data-slot="editor-surface"] .ProseMirror .selectedCell::after {
+    @apply pointer-events-none absolute inset-0 bg-primary/15;
+    content: "";
+  }
+  [data-slot="editor-surface"] .ProseMirror .column-resize-handle {
+    @apply pointer-events-none absolute top-0 -right-px bottom-0 w-0.5 bg-primary;
+  }
+  [data-slot="editor-surface"] .ProseMirror.resize-cursor {
+    cursor: col-resize;
+  }
+  [data-slot="editor-surface"] .ProseMirror mark {
+    @apply rounded-sm bg-yellow-soft px-0.5 text-inherit;
+  }
+  [data-slot="editor-surface"] .ProseMirror mark[data-color="blue"] {
+    @apply bg-blue-soft;
+  }
+  [data-slot="editor-surface"] .ProseMirror mark[data-color="cyan"] {
+    @apply bg-cyan-soft;
+  }
+  [data-slot="editor-surface"] .ProseMirror mark[data-color="green"] {
+    @apply bg-green-soft;
+  }
+  [data-slot="editor-surface"] .ProseMirror mark[data-color="violet"] {
+    @apply bg-violet-soft;
+  }
+  [data-slot="editor-surface"] .ProseMirror mark[data-color="pink"] {
+    @apply bg-pink-soft;
+  }
+  [data-slot="editor-surface"] .ProseMirror mark[data-color="orange"] {
+    @apply bg-orange-soft;
+  }
+  [data-slot="editor-surface"] .ProseMirror mark[data-color="red"] {
+    @apply bg-red-soft;
+  }
+  /* Another note, linked from the text: a chip of its title, opening it. */
+  [data-slot="editor-surface"] .ProseMirror [data-type="note-link"] {
+    @apply cursor-pointer rounded-sm bg-primary-soft px-1 py-0.5 font-medium text-primary-deep;
+  }
+  /* The placeholder of an empty line (the title's, the first paragraph's, the caret's line). */
+  [data-slot="editor-surface"]:not([data-readonly]) .ProseMirror .is-empty::before {
+    @apply pointer-events-none float-left h-0 text-muted-foreground/70;
+    content: attr(data-placeholder);
+  }
+  [data-slot="editor-surface"] .ProseMirror ::selection {
+    @apply bg-primary/25;
+  }
+  /* The others editing with you: their caret in their colour, their name on it. */
+  [data-slot="editor-surface"] .collaboration-carets__caret {
+    @apply pointer-events-none relative -mx-px border-x break-normal;
+  }
+  [data-slot="editor-surface"] .collaboration-carets__label {
+    @apply pointer-events-none absolute -top-5 -left-px select-none whitespace-nowrap rounded-sm px-1.5 py-0.5 font-medium text-white text-xs leading-none;
   }
 }

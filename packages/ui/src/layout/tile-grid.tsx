@@ -1,5 +1,6 @@
 import { Slot as SlotPrimitive } from 'radix-ui';
 import * as React from 'react';
+import type { PaletteColor } from '../brand/app-brands.ts';
 import { CornerMark } from '../components/corner-mark.tsx';
 import { DROP_TARGET_CLASS_NAME, type DropState } from '../components/drag-and-drop.tsx';
 import { Skeleton } from '../components/skeleton.tsx';
@@ -25,14 +26,28 @@ export function TileGrid({ className, ...props }: React.ComponentProps<'ul'>) {
   );
 }
 
-export interface TileProps extends React.ComponentProps<'li'> {
+export interface TileProps extends Omit<React.ComponentProps<'li'>, 'color'> {
   /** The entity open beside the grid, or one of the entities picked for a common action. */
   selected?: boolean;
   /** The tile is a drop target (`useDropTarget`), like `RowListItem`'s `dropState`. */
   dropState?: DropState;
   /** Like `RowListItem`'s: on its way elsewhere (cut), faded. */
   dimmed?: boolean;
+  /** A colour its entity carries (a note's): the tile takes its pale tint. */
+  color?: PaletteColor | null;
 }
+
+/** The pale tint of each palette colour, for a tile of that colour. */
+const TINTS: Readonly<Record<PaletteColor, string>> = {
+  blue: 'bg-blue-soft',
+  cyan: 'bg-cyan-soft',
+  green: 'bg-green-soft',
+  violet: 'bg-violet-soft',
+  pink: 'bg-pink-soft',
+  yellow: 'bg-yellow-soft',
+  orange: 'bg-orange-soft',
+  red: 'bg-red-soft',
+};
 
 /**
  * One tile: its `TileTarget` (the picture and the name), with its `TileAction` over it. Always
@@ -43,6 +58,7 @@ export function Tile({
   selected = false,
   dropState,
   dimmed = false,
+  color,
   className,
   ...props
 }: TileProps) {
@@ -52,7 +68,8 @@ export function Tile({
       data-selected={selected || undefined}
       data-drop={dropState}
       className={cn(
-        'group/tile relative flex min-w-0 rounded-xl bg-muted/60 ring-1 ring-transparent ring-inset transition-colors',
+        'group/tile relative flex min-w-0 rounded-xl ring-1 ring-transparent ring-inset transition-colors',
+        color ? TINTS[color] : 'bg-muted/60',
         'not-data-selected:hover:bg-accent not-data-selected:hover:ring-border not-data-selected:data-[state=open]:bg-accent not-data-selected:data-[state=open]:ring-border',
         'data-selected:bg-primary-soft data-selected:ring-primary',
         DROP_TARGET_CLASS_NAME,
@@ -171,6 +188,44 @@ export function TileMedia({
   if (!badge) return field;
   return (
     <div data-slot="tile-media-badged" className="relative">
+      {field}
+      <CornerMark size="xl" placement="corner">
+        {badge}
+      </CornerMark>
+    </div>
+  );
+}
+
+export interface TileTextProps {
+  /** What the entity holds, in a few lines (a note's first blocks): cut off where the field ends. */
+  children: React.ReactNode;
+  /** Like `TileMedia`'s: a mark saying something of the entity, on the field's corner. */
+  badge?: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * A tile's text in place of its picture (a note, a message): the field of a `TileMedia`, as tall
+ * (4:3), holding the start of the entity's text, which fades out where the field ends. A tile
+ * with a picture shows its `TileMedia` instead, so every tile of a grid keeps one height.
+ */
+export function TileText({ children, badge, className }: TileTextProps) {
+  const field = (
+    <div
+      data-slot="tile-text"
+      className={cn(
+        'aspect-4/3 w-full overflow-hidden rounded-md bg-panel/70 px-3 py-2.5 text-xs leading-relaxed mask-b-from-70%',
+        // The text is a preview, never a target of its own: the tile opens the entity.
+        'pointer-events-none select-none [&_[data-slot=markdown]]:gap-1.5 [&_[data-slot=markdown]]:text-xs',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+  if (!badge) return field;
+  return (
+    <div data-slot="tile-text-badged" className="relative">
       {field}
       <CornerMark size="xl" placement="corner">
         {badge}

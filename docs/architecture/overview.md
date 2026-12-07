@@ -30,6 +30,7 @@ Every part is a repository of the [`ismou-workspace`](https://github.com/ismou-w
 | [`google`](https://github.com/ismou-workspace/google)                                                                                                                     | The Google bridge: an app providing outside data (Google contacts and calendars) to the others, keeping none of it.                                                      |
 | [`office`](https://github.com/ismou-workspace/office)                                                                                                                     | Office: opens and previews other apps' files with an ONLYOFFICE Document Server.                                                                                         |
 | [`artemis`](https://github.com/ismou-workspace/artemis)                                                                                                                   | Artemis: an AI assistant (Claude), which searches the web, runs code, follows skills and remembers; with pictures (Brave Search, OpenAI) and dictation (Groq or OpenAI). |
+| [`notes`](https://github.com/ismou-workspace/notes)                                                                                                                       | Notes: pages of rich text edited together live (`notes.note`), with pictures, versions, labels, a trash.                                                                 |
 
 The packages of `sdk`:
 

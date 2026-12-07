@@ -100,6 +100,10 @@ export const ACTIVITY_ACTIONS = [
   'mail:domain-verified',
   'mail:domain-degraded',
   'mail:domain-removed',
+  'notes:note-created',
+  'notes:note-trashed',
+  'notes:note-restored',
+  'notes:note-deleted',
 ] as const;
 
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];

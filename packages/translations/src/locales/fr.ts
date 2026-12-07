@@ -117,5 +117,9 @@ export const fr: Dictionary = {
     'mail:domain-verified': 'Domaine mail vérifié',
     'mail:domain-degraded': "Les enregistrements d'un domaine mail échouent",
     'mail:domain-removed': 'Domaine mail retiré',
+    'notes:note-created': 'Note créée',
+    'notes:note-trashed': 'Note mise à la corbeille',
+    'notes:note-restored': 'Note restaurée',
+    'notes:note-deleted': 'Note supprimée',
   },
 };

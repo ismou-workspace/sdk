@@ -18,6 +18,7 @@ import coreFavicon from '../../src/brand/favicons/core.svg?raw';
 import driveFavicon from '../../src/brand/favicons/drive.svg?raw';
 import googleFavicon from '../../src/brand/favicons/google.svg?raw';
 import mailFavicon from '../../src/brand/favicons/mail.svg?raw';
+import notesFavicon from '../../src/brand/favicons/notes.svg?raw';
 import officeFavicon from '../../src/brand/favicons/office.svg?raw';
 
 const BRANDS = Object.keys(APP_BRANDS) as AppBrand[];
@@ -33,6 +34,7 @@ const FILES: Record<AppBrand, string> = {
   office: officeFavicon,
   artemis: artemisFavicon,
   mail: mailFavicon,
+  notes: notesFavicon,
   admin: adminFavicon,
 };
 
