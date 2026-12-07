@@ -48,6 +48,11 @@ export {
   useAreaSelection,
 } from './components/area-selection.ts';
 export {
+  AssistantBar,
+  type AssistantBarProps,
+  AssistantSurface,
+} from './components/assistant-bar.tsx';
+export {
   ASSISTANT_DOCK_SHORTCUT,
   AssistantDock,
   type AssistantDockProps,

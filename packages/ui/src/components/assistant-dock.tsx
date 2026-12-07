@@ -4,6 +4,7 @@ import * as React from 'react';
 import { useAssistantShown } from '../layout/app-frame-context.ts';
 import { cn } from '../lib/cn.ts';
 import { isModShortcut } from '../lib/keyboard.ts';
+import { AssistantBar, AssistantSurface } from './assistant-bar.tsx';
 import { Button } from './button.tsx';
 import { ChatComposer } from './chat-composer.tsx';
 import { Spinner } from './spinner.tsx';
@@ -37,28 +38,13 @@ export interface AssistantDockProps {
   className?: string;
 }
 
-/** A bar floating over the page, as the assistant's composer is. */
-const FLOATING_BAR_CLASS_NAME =
-  'flex min-h-12 items-center gap-2 rounded-xl border bg-card p-2 text-sm shadow-lg';
-
-/** Where a bar's icon stands, as in the composer. */
-function BarIcon({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      aria-hidden
-      className="flex size-8 shrink-0 items-center justify-center text-primary [&_svg]:size-5"
-    >
-      {children}
-    </span>
-  );
-}
-
 /**
  * The platform's assistant in an app (`AssistantDock` of `@ismou-workspace/app-react`, as
  * `AppFrame`'s `assistant`): its composer, one line floating over the bottom of the panels,
  * half their width from the `md` breakpoint. The assistant's page draws it, in a transparent
- * frame, with its answers in cards above it; until it is ready, a bar of the same look stands
- * for it (loading, or failing, with a retry). ⌘J / Ctrl J puts the focus in it.
+ * frame, with its answers in cards above it (in an `AssistantSurface`, as the dock's own bars);
+ * until it is ready, a bar of the same look stands for it (loading, or failing, with a retry).
+ * ⌘J / Ctrl J puts the focus in it.
  */
 export function AssistantDock({
   name,
@@ -97,21 +83,15 @@ export function AssistantDock({
       className={cn('flex w-full max-w-3xl flex-col md:w-1/2', className)}
     >
       {external ? (
-        <a
-          href={openUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={cn(
-            FLOATING_BAR_CLASS_NAME,
-            'text-muted-foreground outline-none transition-colors hover:text-foreground focus-ring',
-          )}
-        >
-          <BarIcon>
-            <SparkleIcon weight="fill" />
-          </BarIcon>
-          <span className="min-w-0 flex-1 truncate">{m.ask(name)}</span>
-          <ArrowSquareOutIcon aria-hidden className="mx-2 size-4 shrink-0" />
-        </a>
+        <AssistantSurface>
+          <AssistantBar
+            href={openUrl}
+            icon={<SparkleIcon weight="fill" />}
+            action={<ArrowSquareOutIcon aria-hidden className="mx-2 size-4 shrink-0" />}
+          >
+            {m.ask(name)}
+          </AssistantBar>
+        </AssistantSurface>
       ) : (
         <>
           {/*
@@ -128,31 +108,35 @@ export function AssistantDock({
             {children}
           </div>
           {status === 'loading' && (
-            <ChatComposer
-              layout="bar"
-              value=""
-              onValueChange={() => {}}
-              onSubmit={() => {}}
-              canSubmit={false}
-              icon={<Spinner aria-label={m.loading(name)} className="text-primary" />}
-              placeholder={m.placeholder(name)}
-              disabled
-            />
+            <AssistantSurface>
+              <ChatComposer
+                layout="bar"
+                value=""
+                onValueChange={() => {}}
+                onSubmit={() => {}}
+                canSubmit={false}
+                icon={<Spinner aria-label={m.loading(name)} className="text-primary" />}
+                placeholder={m.placeholder(name)}
+                disabled
+              />
+            </AssistantSurface>
           )}
           {status === 'unreachable' && (
-            <div role="alert" className={FLOATING_BAR_CLASS_NAME}>
-              <BarIcon>
-                <PlugsIcon />
-              </BarIcon>
-              <span className="min-w-0 flex-1 truncate text-muted-foreground">
+            <AssistantSurface>
+              <AssistantBar
+                role="alert"
+                icon={<PlugsIcon />}
+                action={
+                  onRetry && (
+                    <Button variant="ghost" size="sm" onClick={onRetry}>
+                      {t.common.retry}
+                    </Button>
+                  )
+                }
+              >
                 {m.unreachable(name)}
-              </span>
-              {onRetry && (
-                <Button variant="ghost" size="sm" onClick={onRetry}>
-                  {t.common.retry}
-                </Button>
-              )}
-            </div>
+              </AssistantBar>
+            </AssistantSurface>
           )}
         </>
       )}

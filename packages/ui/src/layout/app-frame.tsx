@@ -254,10 +254,12 @@ export function AppFrame({
                 children
               )}
               {assistant && (
-                // Over the panels, letting the pointer through around the assistant.
+                // Over the panels, letting the pointer through around the assistant. What it
+                // draws leaves room for its shadows (`AssistantSurface`): its bar ends 1rem above
+                // the panels' bottom.
                 <div
                   data-slot="app-frame-assistant"
-                  className="pointer-events-none absolute inset-x-0 bottom-4 z-40 flex justify-center px-4 *:pointer-events-auto"
+                  className="pointer-events-none absolute inset-x-0 bottom-1 z-40 flex justify-center px-1 *:pointer-events-auto"
                 >
                   <AppFrameSlotsContext.Provider value={slots}>
                     {assistant}

@@ -7,6 +7,8 @@ import { Button } from './button.tsx';
 export interface FloatingCardProps extends Omit<React.ComponentProps<'section'>, 'title'> {
   /** A short line above the content, muted: what the card is about. */
   title?: React.ReactNode;
+  /** Beside the title, before the close button: icon buttons (a new conversation). */
+  actions?: React.ReactNode;
   /** A close button in its corner: the person dismisses it. None: it stays until it is done. */
   onClose?: () => void;
   /** The close button's name: "Close" by default. */
@@ -20,6 +22,7 @@ export interface FloatingCardProps extends Omit<React.ComponentProps<'section'>,
  */
 export function FloatingCard({
   title,
+  actions,
   onClose,
   closeLabel,
   className,
@@ -37,9 +40,10 @@ export function FloatingCard({
       )}
       {...props}
     >
-      {(title || onClose) && (
-        <header className="flex shrink-0 items-center gap-2 pt-2 pr-2 pl-4">
+      {(title || actions || onClose) && (
+        <header className="flex shrink-0 items-center gap-1 pt-2 pr-2 pl-4">
           <div className="min-w-0 flex-1 truncate text-muted-foreground text-xs">{title}</div>
+          {actions}
           {onClose && (
             <Button
               variant="ghost"
@@ -56,7 +60,10 @@ export function FloatingCard({
       )}
       <div
         data-slot="floating-card-body"
-        className={cn('max-h-96 overflow-y-auto px-4 pb-4', !(title || onClose) && 'pt-4')}
+        className={cn(
+          'max-h-96 overflow-y-auto px-4 pb-4',
+          !(title || actions || onClose) && 'pt-4',
+        )}
       >
         {children}
       </div>

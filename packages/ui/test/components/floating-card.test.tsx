@@ -8,12 +8,17 @@ describe('FloatingCard', () => {
   it('closes from its corner when it may be closed', () => {
     const onClose = vi.fn();
     render(
-      <FloatingCard title="Artemis" onClose={onClose}>
+      <FloatingCard
+        title="Artemis"
+        actions={<button type="button">New conversation</button>}
+        onClose={onClose}
+      >
         <p>The answer</p>
       </FloatingCard>,
     );
 
     expect(screen.getByText('The answer')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'New conversation' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
     expect(onClose).toHaveBeenCalledOnce();
   });
