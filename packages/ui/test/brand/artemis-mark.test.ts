@@ -48,7 +48,7 @@ describe('the Artemis mark', () => {
     );
   });
 
-  it('is violet: its eyes take the colour of its tile, as the calendar its days', () => {
-    expect(APP_BRANDS.artemis.primary).toBe('violet');
+  it('is pink: its eyes take the colour of its tile, as the calendar its days', () => {
+    expect(APP_BRANDS.artemis.primary).toBe('pink');
   });
 });
