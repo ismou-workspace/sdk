@@ -1,5 +1,14 @@
 export { AppAccountMenu } from './app-account-menu.tsx';
 export { useLauncherApps } from './app-launcher.tsx';
+export { ASSISTANT_READY_TIMEOUT_MS, AssistantDock } from './assistant/assistant-dock.tsx';
+export { canFrameAssistant } from './assistant/assistant-framing.ts';
+export {
+  type AssistantAction,
+  AssistantActionError,
+  type AssistantContextPiece,
+  AssistantRegistry,
+} from './assistant/assistant-registry.ts';
+export { useAssistantAction, useAssistantContext } from './assistant/use-assistant.ts';
 export {
   callEntityOperation,
   callEntityOperationJson,
@@ -12,6 +21,7 @@ export {
   entityOperationUrl,
   fetchEntityHandlers,
   fetchEntityKinds,
+  fetchEntityProviders,
   fetchEntityTypes,
   fetchKindTemplate,
   handleUrl,
@@ -20,6 +30,13 @@ export {
   relayed,
   updateEntity,
 } from './entities/entities.api.ts';
+export {
+  ENTITY_PICKER_DEBOUNCE_MS,
+  ENTITY_PICKER_MAX_RESULTS,
+  EntityPickerDialog,
+  type EntityPickerDialogProps,
+  type PickedEntity,
+} from './entities/entity-picker-dialog.tsx';
 export { EntityShareDialog, type EntityShareDialogProps } from './entities/entity-share-dialog.tsx';
 export {
   entityKey,
@@ -30,6 +47,7 @@ export {
   useEntityAbility,
   useEntityHandlers,
   useEntityKinds,
+  useEntityProviders,
   useEntityTypes,
 } from './entities/use-entities.ts';
 export { PlatformProvider, type PlatformProviderProps } from './platform-provider.tsx';

@@ -236,7 +236,6 @@ export const sharedEn = {
       failed: 'Unable to load them. Try again in a moment.',
       /** Some providers did not answer: "Google can't be reached right now." */
       unavailable: (names: string, _count: number) => `${names} can't be reached right now.`,
-      selected: (title: string) => `${title}, selected`,
       untitled: 'Untitled',
     },
   },

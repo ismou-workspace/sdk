@@ -203,6 +203,11 @@ export {
 export { Label } from './components/label.tsx';
 export { MiniMonth, type MiniMonthProps } from './components/mini-month.tsx';
 export {
+  PickerDialog,
+  type PickerDialogProps,
+  type PickerOption,
+} from './components/picker-dialog.tsx';
+export {
   PICTURE_SHAPES,
   type PictureShape,
   PictureStrip,

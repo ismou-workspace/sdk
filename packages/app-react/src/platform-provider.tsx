@@ -5,6 +5,7 @@ import { navigateToUrl } from '@ismou-workspace/web-kit';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useEffect } from 'react';
 import { fetchAppSessionState } from './app-session.api.ts';
+import { AssistantRegistryContext, useNewAssistantRegistry } from './assistant/use-assistant.ts';
 import { sessionRedirectUrl } from './session-redirect.ts';
 import { UnenrolledPage } from './unenrolled-page.tsx';
 import { AppSessionContext } from './use-app-session.ts';
@@ -31,17 +32,21 @@ export interface PlatformProviderProps {
 /**
  * Makes a web client an app of the platform: shows its manifest until an administrator enrolls
  * it, sends the browser to sign in when needed, and renders `children` only for a signed-in account, in the account's language
- * (the browser's until it is known). Must be rendered inside a `QueryClientProvider`.
+ * (the browser's until it is known). Holds what the page tells the platform's assistant
+ * (`useAssistantContext`, `useAssistantAction`). Must be rendered inside a `QueryClientProvider`.
  */
 export function PlatformProvider({ children }: PlatformProviderProps) {
   const session = useAppSessionState();
+  const assistant = useNewAssistantRegistry();
   const locale =
     session.data?.status === 'authenticated'
       ? session.data.preferences.locale
       : detectLocale(navigator.languages);
   return (
     <LocaleProvider locale={locale}>
-      <PlatformGate>{children}</PlatformGate>
+      <AssistantRegistryContext.Provider value={assistant}>
+        <PlatformGate>{children}</PlatformGate>
+      </AssistantRegistryContext.Provider>
     </LocaleProvider>
   );
 }

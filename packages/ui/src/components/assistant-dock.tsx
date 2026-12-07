@@ -66,7 +66,12 @@ function DockBody({
   const t = useSharedMessages();
   const m = t.ui.assistantDock;
   return (
-    <div ref={ref} data-slot="assistant-dock-body" className="relative min-h-0 flex-1">
+    <div
+      ref={ref}
+      data-slot="assistant-dock-body"
+      // The frame it holds fills it, unframed.
+      className="relative min-h-0 flex-1 [&>iframe]:block [&>iframe]:size-full [&>iframe]:border-0"
+    >
       {children}
       {status === 'loading' && (
         <div className="absolute inset-0 flex items-center justify-center bg-panel">

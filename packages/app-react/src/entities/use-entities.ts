@@ -3,11 +3,12 @@ import {
   type EntityHandler,
   type EntityKind,
   type EntityTypeDefinition,
+  type EntityTypeProvider,
   operationPermission,
   type ProviderSummary,
   typePermission,
 } from '@ismou-workspace/contracts';
-import { type QueryClient, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, type QueryClient, useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import type { z } from 'zod';
 import { useAppSession } from '../use-app-session.ts';
@@ -16,6 +17,7 @@ import {
   type EntityTarget,
   fetchEntityHandlers,
   fetchEntityKinds,
+  fetchEntityProviders,
   fetchEntityTypes,
   listEntities,
 } from './entities.api.ts';
@@ -26,6 +28,7 @@ const TYPES_STALE_TIME_MS = 10 * 60 * 1000;
 /** Query keys of the entity queries, to invalidate after a change. */
 export const entityQueryKeys = {
   types: ['entity-types'] as const,
+  providers: ['entity-types', 'providers'] as const,
   handlers: (type: string) => ['entity-types', type, 'handlers'] as const,
   kinds: (type: string) => ['entity-types', type, 'kinds'] as const,
   /** Every list of a type, whatever its options. */
@@ -48,6 +51,21 @@ export function useEntityTypes(): ReadonlyMap<string, EntityTypeDefinition> | un
     staleTime: TYPES_STALE_TIME_MS,
   });
   return query.data && new Map(query.data.types.map((type) => [type.id, type]));
+}
+
+/**
+ * Who provides each type this app may list, in the apps' order; `undefined` while they load. A
+ * type is worth offering when one of its providers is `consented`.
+ */
+export function useEntityProviders():
+  | readonly { type: string; provider: EntityTypeProvider }[]
+  | undefined {
+  const query = useQuery({
+    queryKey: entityQueryKeys.providers,
+    queryFn: ({ signal }) => fetchEntityProviders(signal),
+    staleTime: TYPES_STALE_TIME_MS,
+  });
+  return query.data?.providers;
 }
 
 const NO_HANDLERS: readonly EntityHandler[] = [];
@@ -81,17 +99,21 @@ export function useEntityKinds(type: string): readonly EntityKind[] {
   return query.data?.kinds ?? NO_KINDS;
 }
 
-/** Every entity of a type the account reaches, from every provider. */
+/**
+ * Every entity of a type the account reaches, from every provider. With `keepPrevious`, a list
+ * whose options change (a search being typed) shows the previous answer until the new one comes.
+ */
 export function useEntities<Data extends z.ZodType>(
   type: string,
   data: Data,
   options: EntityListOptions = {},
-  { enabled = true }: { enabled?: boolean } = {},
+  { enabled = true, keepPrevious = false }: { enabled?: boolean; keepPrevious?: boolean } = {},
 ) {
   return useQuery({
     queryKey: entityQueryKeys.list(type, options),
     queryFn: ({ signal }) => listEntities(type, data, options, signal),
     enabled,
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
   });
 }
 

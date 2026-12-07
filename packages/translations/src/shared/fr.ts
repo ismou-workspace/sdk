@@ -223,7 +223,6 @@ export const sharedFr: Translation<SharedMessages> = {
       failed: 'Impossible de les charger. Réessayez dans un instant.',
       unavailable: (names: string, count: number) =>
         `${names} ${count === 1 ? 'est injoignable' : 'sont injoignables'} pour le moment.`,
-      selected: (title: string) => `${title}, sélectionné`,
       untitled: 'Sans titre',
     },
   },

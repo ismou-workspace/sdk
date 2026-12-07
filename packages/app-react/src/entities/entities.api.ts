@@ -6,6 +6,7 @@ import {
   EntityHandlerListSchema,
   EntityKindListSchema,
   type EntityPointer,
+  EntityProviderListSchema,
   type EntityRef,
   EntitySharingSchema,
   EntityTypeListSchema,
@@ -65,6 +66,15 @@ const viaParam = (via: EntityPointer | null) => ({
 
 export function fetchEntityTypes(signal?: AbortSignal) {
   return fetchJson(relayed(CORE_API_PATHS.entityTypes), EntityTypeListSchema, { signal });
+}
+
+/**
+ * Who provides each type the account's token lets this app list, in the apps' order, and whether
+ * the account consented to each (it stores the account's own entities). The providers are not
+ * called: their availability shows on a list.
+ */
+export function fetchEntityProviders(signal?: AbortSignal) {
+  return fetchJson(relayed(CORE_API_PATHS.entityProviders), EntityProviderListSchema, { signal });
 }
 
 /** The apps handling actions on entities of the type (opening, previewing them...), by kind. */
