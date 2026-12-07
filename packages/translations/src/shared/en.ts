@@ -81,10 +81,8 @@ export const sharedEn = {
       another: 'Another one',
     },
     assistantDock: {
-      /** The link to the assistant, when it can't be framed: "Ask Artemis". */
+      /** What its composer invites to write, and the link to it when it can't be framed. */
       ask: (name: string) => `Ask ${name}`,
-      /** What its composer invites to write: "Ask Artemis…". */
-      placeholder: (name: string) => `Ask ${name}…`,
       /** The dock, as a region of the page. */
       label: (name: string) => `${name}, the assistant`,
       /** The title of the frame holding the assistant's page. */

@@ -79,7 +79,6 @@ export const sharedFr: Translation<SharedMessages> = {
     },
     assistantDock: {
       ask: (name: string) => `Demander à ${name}`,
-      placeholder: (name: string) => `Demander à ${name}…`,
       label: (name: string) => `${name}, l’assistant`,
       frameTitle: (name: string) => `${name}, l’assistant`,
       openIn: (name: string) => `Ouvrir dans ${name}`,

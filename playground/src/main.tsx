@@ -583,7 +583,7 @@ function PreviewAssistant() {
           onSubmit={ask}
           running={running}
           icon={<SparkleIcon weight="fill" />}
-          placeholder="Ask Artemis…"
+          placeholder="Ask Artemis"
           aside={
             <TextLink href="?app=artemis" className="font-normal text-muted-foreground">
               Open in Artemis

@@ -135,7 +135,7 @@ describe('AssistantDock', () => {
       'allow-downloads',
     ]);
     expect(screen.getByLabelText('Loading Artemis')).toBeTruthy();
-    expect(screen.getByPlaceholderText('Ask Artemis…')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Ask Artemis')).toBeTruthy();
   });
 
   it('answers the embed’s ready with this app and what the page shows', async () => {

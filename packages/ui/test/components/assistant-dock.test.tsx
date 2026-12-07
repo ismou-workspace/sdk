@@ -43,7 +43,7 @@ describe('AssistantDock', () => {
 
     expect(screen.getByRole('region', { name: 'Artemis, the assistant' })).toBeTruthy();
     expect(screen.getByLabelText('Loading Artemis')).toBeTruthy();
-    const input = screen.getByPlaceholderText('Ask Artemis…') as HTMLTextAreaElement;
+    const input = screen.getByPlaceholderText('Ask Artemis') as HTMLTextAreaElement;
     expect(input.disabled).toBe(true);
     expect((screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true);
     // Loading, the frame is there, out of sight.
@@ -54,7 +54,7 @@ describe('AssistantDock', () => {
     render(<Dock status="ready" />);
 
     expect(frameBox()?.className).not.toContain('invisible');
-    expect(screen.queryByPlaceholderText('Ask Artemis…')).toBeNull();
+    expect(screen.queryByPlaceholderText('Ask Artemis')).toBeNull();
   });
 
   it('says when the assistant is not answering, with a retry', () => {

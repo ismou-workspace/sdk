@@ -16,7 +16,7 @@ export const ASSISTANT_DOCK_SHORTCUT = 'j';
 export type AssistantDockStatus = 'loading' | 'ready' | 'unreachable';
 
 export interface AssistantDockProps {
-  /** The assistant's name: "Ask Artemis…". */
+  /** The assistant's name: "Ask Artemis". */
   name: string;
   /** The assistant on a page of its own, in a new tab. */
   openUrl: string;
@@ -116,7 +116,7 @@ export function AssistantDock({
                 onSubmit={() => {}}
                 canSubmit={false}
                 icon={<Spinner aria-label={m.loading(name)} className="text-primary" />}
-                placeholder={m.placeholder(name)}
+                placeholder={m.ask(name)}
                 disabled
               />
             </AssistantSurface>
