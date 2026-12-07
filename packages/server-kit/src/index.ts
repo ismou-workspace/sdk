@@ -36,5 +36,11 @@ export {
   type SinglePageAppOptions,
   withBaseElement,
 } from './single-page-app.ts';
+export {
+  createSvgImageRoutes,
+  SVG_IMAGE_CACHE_CONTROL,
+  SVG_IMAGE_CONTENT_SECURITY_POLICY,
+  type SvgImageRoutesOptions,
+} from './svg-image.ts';
 export { limitUploadSize, uploadTooLarge } from './upload-limit.middleware.ts';
 export { validate } from './validation.ts';

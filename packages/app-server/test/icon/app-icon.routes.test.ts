@@ -5,14 +5,16 @@ import { createTestPlatform } from '../support/test-platform.ts';
 const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle r="4"/></svg>';
 
 describe('icon route', () => {
-  it('serves the configured SVG, cacheable and inert', async () => {
+  it('serves the configured SVG, inert, revalidated on each use', async () => {
     const { app } = await createTestPlatform({ config: { icon: ICON } });
 
     const response = await app.request(APP_PROTOCOL_PATHS.icon);
 
     expect(response.status).toBe(200);
     expect(response.headers.get('content-type')).toBe('image/svg+xml; charset=utf-8');
-    expect(response.headers.get('cache-control')).toBe('public, max-age=86400');
+    // A release's new icon shows at once: no day-long cache under the same address.
+    expect(response.headers.get('cache-control')).toBe('public, no-cache');
+    expect(response.headers.get('etag')).toBeTruthy();
     expect(response.headers.get('content-security-policy')).toContain("default-src 'none'");
     expect(await response.text()).toBe(ICON);
   });
