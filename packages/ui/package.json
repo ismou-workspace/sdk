@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/ui",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Ismou's design system: React components, styles, app and file icons, and the Vite plugins of the web clients.",
   "license": "MIT",
   "type": "module",
