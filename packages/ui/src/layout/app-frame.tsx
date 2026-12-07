@@ -63,8 +63,10 @@ function Brand({
   brandLink,
 }: Pick<AppFrameProps, 'appIcon' | 'appName' | 'apps' | 'brandLink'>) {
   const t = useSharedMessages().ui.appSwitcher;
+  // Concentric with the icon: its 9px corner (`rounded-mark` of 32px) plus the 10px padding make
+  // about the `rounded-md` (20px) of the switcher's hover.
   const className =
-    'flex min-w-0 items-center gap-2.5 rounded-md font-semibold text-2xl text-foreground leading-none tracking-tight outline-none focus-ring *:data-[slot=app-icon]:size-9';
+    'flex min-w-0 items-center gap-2.5 rounded-md p-2.5 font-medium text-xl text-foreground leading-none tracking-tight outline-none focus-ring *:data-[slot=app-icon]:size-8';
   const content = (
     <>
       {appIcon}
@@ -83,9 +85,7 @@ function Brand({
             aria-label={t.switchFrom(appName)}
             className={cn(
               className,
-              // Concentric with the icon: its 10px corner (`rounded-mark` of 36px) plus the
-              // 10px padding make the button's `rounded-md` (20px).
-              'w-full p-2.5 transition-colors hover:bg-panel/60 data-[state=open]:bg-panel/60',
+              'w-full transition-colors hover:bg-panel/60 data-[state=open]:bg-panel/60',
             )}
           >
             {content}
@@ -164,7 +164,9 @@ export function AppFrame({
         >
           {docked ? (
             <aside data-slot="app-frame-sidebar" className="hidden min-h-0 flex-col md:flex">
-              <div data-slot="app-frame-brand" className="flex h-16 shrink-0 items-center px-3">
+              {/* Its top edge level with the panels' (`p-2` of the main area), as the account's
+                  bottom edge is level with theirs. */}
+              <div data-slot="app-frame-brand" className="shrink-0 px-3 pt-2">
                 {brand}
               </div>
               {search && (

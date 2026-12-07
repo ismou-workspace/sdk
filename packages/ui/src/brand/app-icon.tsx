@@ -24,7 +24,7 @@ export type AppIconSize = NonNullable<VariantProps<typeof appIconVariants>['size
 export interface AppIconProps
   extends Omit<React.ComponentProps<'img'>, 'children' | 'src' | 'alt'>,
     VariantProps<typeof appIconVariants> {
-  /** Which app's mark to draw (core blue, account orange, contacts green, drive blue, calendar cyan, artemis violet, admin red; office and google show their product's logo). */
+  /** Which app's mark to draw (core, account and admin blue, contacts orange, drive violet, calendar green, artemis pink; office and google show their product's logo). */
   brand: AppBrand;
   /** Accessible name, e.g. the app name. Omit when the name is printed next to the icon. */
   label?: string;
@@ -66,7 +66,7 @@ export function AppIcon({ brand, size, label, className, ...props }: AppIconProp
 
 export type BrandAppIconProps = Omit<AppIconProps, 'brand'>;
 
-/** The core's logo: a white Λ on blue. */
+/** The core's logo, Ismou Workspace's: a white I of two triangles on blue. */
 export function CoreAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="core" {...props} />;
 }
@@ -81,7 +81,7 @@ export function DriveAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="drive" {...props} />;
 }
 
-/** The calendar app's logo: a white calendar page on cyan. */
+/** The calendar app's logo: a white calendar page on green. */
 export function CalendarAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="calendar" {...props} />;
 }
@@ -91,7 +91,7 @@ export function ContactsAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="contacts" {...props} />;
 }
 
-/** The Artemis assistant's logo: its white mascot on violet, looking out. */
+/** The Artemis assistant's logo: its white mascot on pink, looking out. */
 export function ArtemisAppIcon(props: BrandAppIconProps) {
   return <AppIcon brand="artemis" {...props} />;
 }

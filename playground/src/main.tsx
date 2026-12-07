@@ -101,7 +101,7 @@ const APPS: Record<PreviewApp, AppPreview> = {
   account: {
     name: 'Account',
     brand: 'account',
-    primary: 'orange',
+    primary: 'blue',
     nav: [
       { label: 'Profile', icon: <UserCircleIcon /> },
       { label: 'Security', icon: <LockIcon /> },
@@ -111,7 +111,7 @@ const APPS: Record<PreviewApp, AppPreview> = {
   drive: {
     name: 'Drive',
     brand: 'drive',
-    primary: 'blue',
+    primary: 'violet',
     nav: [
       { label: 'My drive', icon: <HardDrivesIcon /> },
       { label: 'Shared with me', icon: <UsersIcon /> },
@@ -204,7 +204,7 @@ const APPS: Record<PreviewApp, AppPreview> = {
   contacts: {
     name: 'Contacts',
     brand: 'contacts',
-    primary: 'green',
+    primary: 'orange',
     nav: [
       { label: 'All contacts', icon: <UsersIcon /> },
       { label: 'Favourites', icon: <StarIcon /> },
@@ -271,7 +271,7 @@ const APPS: Record<PreviewApp, AppPreview> = {
   calendar: {
     name: 'Calendar',
     brand: 'calendar',
-    primary: 'cyan',
+    primary: 'green',
     nav: [
       { label: 'Work', icon: <ColorDot color="cyan" /> },
       { label: 'Family', icon: <ColorDot color="orange" /> },
@@ -332,7 +332,7 @@ const APPS: Record<PreviewApp, AppPreview> = {
   admin: {
     name: 'Admin',
     brand: 'admin',
-    primary: 'red',
+    primary: 'blue',
     nav: [
       { label: 'Accounts', icon: <UsersIcon /> },
       { label: 'Applications', icon: <SquaresFourIcon /> },
@@ -409,7 +409,7 @@ const APPS: Record<PreviewApp, AppPreview> = {
   artemis: {
     name: 'Artemis',
     brand: 'artemis',
-    primary: 'violet',
+    primary: 'pink',
     nav: [
       { label: 'New conversation', icon: <PlusIcon /> },
       { label: 'Projects', icon: <FolderIcon /> },

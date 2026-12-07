@@ -7,6 +7,7 @@ const TONES: Readonly<Record<PaletteColor, string>> = {
   cyan: 'bg-cyan-soft text-cyan-foreground before:bg-cyan',
   green: 'bg-green-soft text-green-foreground before:bg-green',
   violet: 'bg-violet-soft text-violet-foreground before:bg-violet',
+  pink: 'bg-pink-soft text-pink-foreground before:bg-pink',
   yellow: 'bg-yellow-soft text-yellow-foreground before:bg-yellow',
   orange: 'bg-orange-soft text-orange-foreground before:bg-orange',
   red: 'bg-red-soft text-red-foreground before:bg-red',

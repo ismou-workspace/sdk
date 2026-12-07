@@ -8,9 +8,9 @@
 /*
  * COLOR SYSTEM
  *
- * Palette: blue, cyan, green, violet, yellow, orange, red. One register, red's: each colour close to
- * the most saturated an sRGB screen shows at its lightness (about 90%), never past red's chroma
- * (0.21), so vivid but never neon. Each colour has the same shades:
+ * Palette: blue, cyan, green, violet, pink, yellow, orange, red. One register: each colour close
+ * to the most saturated an sRGB screen shows at its lightness, so vivid but never neon. Each
+ * colour has the same shades:
  *   --<c>              the solid colour (fills, icons)
  *   --<c>-light/-dark  the two ends of its texture gradient: same hue, a small lightness step
  *   --<c>-soft         a pale tint, for backgrounds (alerts, badges)
@@ -23,7 +23,8 @@
  * and `-foreground` shades: `bg-danger-soft text-danger-foreground`.
  *
  * Primary: the app's own colour, picked from the palette with `data-primary` on the app root
- * (`<html data-primary="green">`); blue when absent. Core = blue, account = orange, contacts = green, drive = blue, calendar = cyan, artemis = violet, admin = red.
+ * (`<html data-primary="green">`); blue when absent. Core, account and admin = blue, contacts =
+ * orange, drive = violet, calendar = green, artemis = pink.
  * It is flat and used sparingly, so it is seen: focus rings (`--ring`), primary buttons, what is
  * current (today, the active item), the app's icon (its white glyph on the primary) and a soft
  * wash of the canvas (`canvas-wash`). The attribute works on any element, which is how an app
@@ -82,19 +83,26 @@
   --cyan-foreground: oklch(0.45 0.08 210);
   --cyan-deep: oklch(0.32 0.06 210);
 
-  --green: oklch(0.55 0.14 148);
-  --green-light: oklch(0.62 0.15 145);
-  --green-dark: oklch(0.5 0.121 150);
-  --green-soft: oklch(0.965 0.041 148);
-  --green-foreground: oklch(0.43 0.104 150);
-  --green-deep: oklch(0.31 0.073 151);
+  --green: oklch(0.5459 0.1626 146.93);
+  --green-light: oklch(0.596 0.163 145);
+  --green-dark: oklch(0.496 0.134 149);
+  --green-soft: oklch(0.965 0.041 147);
+  --green-foreground: oklch(0.466 0.126 149);
+  --green-deep: oklch(0.32 0.078 149);
 
-  --violet: oklch(0.52 0.21 315);
-  --violet-light: oklch(0.58 0.21 313);
-  --violet-dark: oklch(0.47 0.202 317);
-  --violet-soft: oklch(0.965 0.02 315);
-  --violet-foreground: oklch(0.44 0.191 315);
-  --violet-deep: oklch(0.31 0.134 315);
+  --violet: oklch(0.5308 0.2261 304.53);
+  --violet-light: oklch(0.581 0.226 303);
+  --violet-dark: oklch(0.481 0.226 307);
+  --violet-soft: oklch(0.965 0.02 305);
+  --violet-foreground: oklch(0.451 0.221 307);
+  --violet-deep: oklch(0.32 0.141 307);
+
+  --pink: oklch(0.598 0.261 335);
+  --pink-light: oklch(0.648 0.261 333);
+  --pink-dark: oklch(0.548 0.229 337);
+  --pink-soft: oklch(0.965 0.023 335);
+  --pink-foreground: oklch(0.49 0.194 337);
+  --pink-deep: oklch(0.32 0.121 337);
 
   --yellow: oklch(0.8 0.144 85);
   --yellow-light: oklch(0.85 0.153 88);
@@ -103,19 +111,19 @@
   --yellow-foreground: oklch(0.47 0.093 65);
   --yellow-deep: oklch(0.35 0.065 75);
 
-  --orange: oklch(0.68 0.148 55);
-  --orange-light: oklch(0.73 0.154 58);
-  --orange-dark: oklch(0.62 0.15 50);
-  --orange-soft: oklch(0.965 0.03 60);
-  --orange-foreground: oklch(0.5 0.126 45);
-  --orange-deep: oklch(0.33 0.083 45);
+  --orange: oklch(0.6276 0.1994 39.4);
+  --orange-light: oklch(0.678 0.2 37);
+  --orange-dark: oklch(0.578 0.169 41);
+  --orange-soft: oklch(0.965 0.025 45);
+  --orange-foreground: oklch(0.5 0.147 41);
+  --orange-deep: oklch(0.32 0.086 41);
 
-  --red: oklch(0.555 0.205 27);
-  --red-light: oklch(0.6 0.2 27);
-  --red-dark: oklch(0.5 0.2 26);
+  --red: oklch(0.5895 0.2327 21.95);
+  --red-light: oklch(0.64 0.233 20);
+  --red-dark: oklch(0.539 0.208 24);
   --red-soft: oklch(0.965 0.022 22);
-  --red-foreground: oklch(0.5 0.19 27);
-  --red-deep: oklch(0.32 0.11 26);
+  --red-foreground: oklch(0.5 0.193 24);
+  --red-deep: oklch(0.32 0.111 24);
 
   /* Semantic aliases: the same in every app. */
   --info: var(--blue);
@@ -175,6 +183,16 @@
   --primary-soft: var(--violet-soft);
   --primary-deep: var(--violet-deep);
   --primary-foreground: oklch(0.99 0.006 295);
+  --ring: var(--primary);
+}
+
+[data-primary="pink"] {
+  --primary: var(--pink);
+  --primary-light: var(--pink-light);
+  --primary-dark: var(--pink-dark);
+  --primary-soft: var(--pink-soft);
+  --primary-deep: var(--pink-deep);
+  --primary-foreground: oklch(0.99 0.006 335);
   --ring: var(--primary);
 }
 
@@ -296,6 +314,9 @@
   --color-violet: var(--violet);
   --color-violet-soft: var(--violet-soft);
   --color-violet-foreground: var(--violet-foreground);
+  --color-pink: var(--pink);
+  --color-pink-soft: var(--pink-soft);
+  --color-pink-foreground: var(--pink-foreground);
   --color-yellow: var(--yellow);
   --color-yellow-soft: var(--yellow-soft);
   --color-yellow-foreground: var(--yellow-foreground);

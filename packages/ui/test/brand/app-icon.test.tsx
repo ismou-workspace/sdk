@@ -30,8 +30,8 @@ describe('app icons', () => {
 
     const icons = [...container.querySelectorAll<HTMLElement>('[data-slot="app-icon"]')];
     expect(icons.map((icon) => [icon.dataset.brand, icon.dataset.primary])).toEqual([
-      ['contacts', 'green'],
-      ['admin', 'red'],
+      ['contacts', 'orange'],
+      ['admin', 'blue'],
     ]);
   });
 

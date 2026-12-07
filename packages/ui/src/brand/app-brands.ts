@@ -1,5 +1,13 @@
 /** The palette of styles.css. An app's primary is one of them (`data-primary`). */
-export type PaletteColor = 'blue' | 'cyan' | 'green' | 'violet' | 'yellow' | 'orange' | 'red';
+export type PaletteColor =
+  | 'blue'
+  | 'cyan'
+  | 'green'
+  | 'violet'
+  | 'pink'
+  | 'yellow'
+  | 'orange'
+  | 'red';
 
 /** The apps whose mark is a glyph of ours: white, on a tile of their primary. */
 export type GlyphAppBrand =
@@ -43,28 +51,18 @@ export interface LogoBrandDefinition extends AppBrandBase {
 export type AppBrandDefinition = GlyphBrandDefinition | LogoBrandDefinition;
 
 /**
- * The core's mark: a capital A without its crossbar (a Λ), legs 4.5 units thick. Every corner
- * is rounded (quadratic corners): the apex generously, the feet like our controls, the inner
- * notch barely, so the shape stays soft yet crisp at 16px.
+ * The core's mark, Ismou Workspace's own (the sign-in, the account): an I of two triangles, the
+ * top one upside down, their tips touching in the middle; leaning forward, the top one pushed
+ * right and the bottom one left. Their outer corners are rounded like our controls, their tips
+ * barely, so the shape stays crisp at 16px.
  */
 const CORE_GLYPH =
-  '<path fill="#fff" d="M10.77 4.12Q12 1.6 13.23 4.12L20.99 19.99Q21.6 21.25 20.2 21.25L17.5 21.25Q16.6 21.25 16.2 20.45L12.4 12.88Q12 12.08 11.6 12.88L7.8 20.45Q7.4 21.25 6.5 21.25L3.8 21.25Q2.4 21.25 3.01 19.99Z"/>';
+  '<path fill="#fff" d="M6.646 4.076Q5.75 2.75 7.35 2.75L19.65 2.75Q21.25 2.75 20.119 3.881L12.212 11.788Q12 12 11.832 11.751ZM11.788 12.212Q12 12 12.168 12.249L17.354 19.924Q18.25 21.25 16.65 21.25L4.35 21.25Q2.75 21.25 3.881 20.119Z"/>';
 
 /** The contacts app's mark: a person (round head, shoulders), one solid silhouette. */
 const CONTACT_GLYPH =
   '<circle fill="#fff" cx="12" cy="7" r="4.5"/>' +
   '<path fill="#fff" d="M5 21.5A1.75 1.75 0 0 1 3.25 19.75C3.25 15.6 7.15 13.25 12 13.25S20.75 15.6 20.75 19.75A1.75 1.75 0 0 1 19 21.5Z"/>';
-
-/**
- * The account mark: a key, its round bow pierced (even-odd) and its blade carrying two teeth,
- * every corner rounded like the other glyphs. Drawn level, then turned 35° so the blade rises
- * to the right, and nudged back to the centre of the grid.
- */
-const ACCOUNT_GLYPH =
-  '<g transform="translate(0.3 -0.5) rotate(-35 12 12)">' +
-  '<path fill="#fff" fill-rule="evenodd" d="M7.5 6.5A5.5 5.5 0 1 0 7.5 17.5A5.5 5.5 0 1 0 7.5 6.5ZM7.5 10A2 2 0 1 1 7.5 14A2 2 0 1 1 7.5 10Z"/>' +
-  '<path fill="#fff" d="M11.5 10.4L20.9 10.4Q22 10.4 22 11.5L22 15.4Q22 16.5 20.9 16.5L20.1 16.5Q19 16.5 19 15.4L19 13.6L18 13.6L18 16.9Q18 18 16.9 18L16.1 18Q15 18 15 16.9L15 13.6L11.5 13.6Z"/>' +
-  '</g>';
 
 /** The drive mark: a folder, its tab on the top-left, one solid silhouette. */
 const DRIVE_GLYPH =
@@ -122,7 +120,7 @@ const ARTEMIS_GLYPH = `<path fill="#fff" fill-rule="evenodd" d="${ARTEMIS_BODY}$
 
 /**
  * The administration mark: an eight-tooth cog with a round hub hole (even-odd), teeth rounded
- * like the other glyphs. Same visual weight as the Λ and the person.
+ * like the other glyphs. Same visual weight as the core's mark and the person.
  */
 const ADMIN_GLYPH =
   '<path fill="#fff" fill-rule="evenodd" d="M9.7 4.75Q10.35 4.48 10.4 3.78L10.5 2.5Q10.55 1.8 11.25 1.8L12.75 1.8Q13.45 1.8 13.5 2.5L13.6 3.78Q13.65 4.48 14.3 4.75A7.7 7.7 0 0 1 15.5 5.25Q16.15 5.51 16.68 5.06L17.65 4.22Q18.18 3.76 18.68 4.26L19.74 5.32Q20.24 5.82 19.78 6.35L18.94 7.32Q18.49 7.85 18.75 8.5A7.7 7.7 0 0 1 19.25 9.7Q19.52 10.35 20.22 10.4L21.5 10.5Q22.2 10.55 22.2 11.25L22.2 12.75Q22.2 13.45 21.5 13.5L20.22 13.6Q19.52 13.65 19.25 14.3A7.7 7.7 0 0 1 18.75 15.5Q18.49 16.15 18.94 16.68L19.78 17.65Q20.24 18.18 19.74 18.68L18.68 19.74Q18.18 20.24 17.65 19.78L16.68 18.94Q16.15 18.49 15.5 18.75A7.7 7.7 0 0 1 14.3 19.25Q13.65 19.52 13.6 20.22L13.5 21.5Q13.45 22.2 12.75 22.2L11.25 22.2Q10.55 22.2 10.5 21.5L10.4 20.22Q10.35 19.52 9.7 19.25A7.7 7.7 0 0 1 8.5 18.75Q7.85 18.49 7.32 18.94L6.35 19.78Q5.82 20.24 5.32 19.74L4.26 18.68Q3.76 18.18 4.22 17.65L5.06 16.68Q5.51 16.15 5.25 15.5A7.7 7.7 0 0 1 4.75 14.3Q4.48 13.65 3.78 13.6L2.5 13.5Q1.8 13.45 1.8 12.75L1.8 11.25Q1.8 10.55 2.5 10.5L3.78 10.4Q4.48 10.35 4.75 9.7A7.7 7.7 0 0 1 5.25 8.5Q5.51 7.85 5.06 7.32L4.22 6.35Q3.76 5.82 4.26 5.32L5.32 4.26Q5.82 3.76 6.35 4.22L7.32 5.06Q7.85 5.51 8.5 5.25A7.7 7.7 0 0 1 9.7 4.75ZM15.2 12A3.2 3.2 0 1 0 8.8 12A3.2 3.2 0 1 0 15.2 12Z"/>';
@@ -134,11 +132,12 @@ const ADMIN_GLYPH =
 export const PALETTE_HEX: Readonly<Record<PaletteColor, string>> = {
   blue: '#1a5cdf',
   cyan: '#0f919c',
-  green: '#25873e',
-  violet: '#9431b9',
+  green: '#00882f',
+  violet: '#8b35d2',
+  pink: '#d40ebb',
   yellow: '#e8b53c',
-  orange: '#dc7c2e',
-  red: '#d02526',
+  orange: '#e64e00',
+  red: '#e70f37',
 };
 
 /**
@@ -158,10 +157,10 @@ export const APP_BRANDS: Readonly<
   Record<GlyphAppBrand, GlyphBrandDefinition> & Record<LogoAppBrand, LogoBrandDefinition>
 > = {
   core: { title: 'Ismou', primary: 'blue', glyph: CORE_GLYPH },
-  account: { title: 'Account', primary: 'orange', glyph: ACCOUNT_GLYPH },
-  contacts: { title: 'Contacts', primary: 'green', glyph: CONTACT_GLYPH },
-  drive: { title: 'Drive', primary: 'blue', glyph: DRIVE_GLYPH },
-  calendar: { title: 'Calendar', primary: 'cyan', glyph: CALENDAR_GLYPH },
+  account: { title: 'Account', primary: 'blue', glyph: CORE_GLYPH },
+  contacts: { title: 'Contacts', primary: 'orange', glyph: CONTACT_GLYPH },
+  drive: { title: 'Drive', primary: 'violet', glyph: DRIVE_GLYPH },
+  calendar: { title: 'Calendar', primary: 'green', glyph: CALENDAR_GLYPH },
   google: {
     title: 'Google',
     primary: 'violet',
@@ -172,8 +171,8 @@ export const APP_BRANDS: Readonly<
     primary: 'yellow',
     logo: { viewBox: '0 0 512 512', markup: ONLYOFFICE_LOGO },
   },
-  artemis: { title: 'Artemis', primary: 'violet', glyph: ARTEMIS_GLYPH },
-  admin: { title: 'Administration', primary: 'red', glyph: ADMIN_GLYPH },
+  artemis: { title: 'Artemis', primary: 'pink', glyph: ARTEMIS_GLYPH },
+  admin: { title: 'Administration', primary: 'blue', glyph: ADMIN_GLYPH },
 };
 
 /**
