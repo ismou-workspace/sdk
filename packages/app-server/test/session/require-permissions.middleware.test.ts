@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import type { RequirePermissionsEnv } from '../../src/session/require-permissions.middleware.ts';
 import { createTestPlatform, testAccount, testManifest } from '../support/test-platform.ts';
 
-async function createGuardedApp() {
-  const testPlatform = await createTestPlatform();
+async function createGuardedApp(manifest = testManifest) {
+  const testPlatform = await createTestPlatform({ config: { manifest } });
   const app = new Hono<RequirePermissionsEnv>()
     .get('/guarded', testPlatform.platform.requirePermissions('notes.note:read'), (context) =>
       context.json({
@@ -75,6 +75,23 @@ describe('requirePermissions with an app token', () => {
       administrator: true,
       hasSession: false,
     });
+  });
+
+  it('keeps what a permission on every type of the manifest covers', async () => {
+    const { app, core } = await createGuardedApp({
+      ...testManifest,
+      permissions: ['account:read', '*:read'],
+    });
+    const token = await core.appToken({
+      claims,
+      permissions: ['account:read', 'notes.note:read', 'notes.note:write'],
+    });
+    const response = await app.request('/guarded', withToken(token));
+    expect(response.status).toBe(200);
+    expect(((await response.json()) as { permissions: string[] }).permissions).toEqual([
+      'account:read',
+      'notes.note:read',
+    ]);
   });
 
   it('answers 403 when the account did not allow a permission', async () => {

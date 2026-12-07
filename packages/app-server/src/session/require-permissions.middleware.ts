@@ -3,9 +3,11 @@ import {
   APP_ADMINISTRATOR_CLAIM,
   APP_TOKEN,
   AppTokenClaimsSchema,
+  coveredPermissions,
+  type DeclarablePermission,
   type DelegablePermission,
   hasPermissions,
-  intersectPermissions,
+  isDelegablePermission,
   parseScope,
 } from '@ismou-workspace/contracts';
 import type { HttpOnlyCookie } from '@ismou-workspace/server-kit';
@@ -46,8 +48,8 @@ type Current = RequirePermissionsEnv['Variables']['current'];
 export interface RequirePermissionsOptions {
   /** This app's manifest id. */
   appId: string;
-  /** This app's manifest permissions: the most an app token gives. */
-  permissions: readonly DelegablePermission[];
+  /** This app's manifest permissions (`*:read` covering every type): the most an app token gives. */
+  permissions: readonly DeclarablePermission[];
   sessionService: SessionService;
   sessionCookie: HttpOnlyCookie;
   /** Verifies the app tokens of native clients. */
@@ -78,7 +80,10 @@ export function createRequirePermissions({
     return {
       account,
       appId,
-      permissions: intersectPermissions(manifestPermissions, parseScope(claims.data.scope)),
+      permissions: coveredPermissions(
+        parseScope(claims.data.scope).filter(isDelegablePermission),
+        manifestPermissions,
+      ),
       administrator: claims.data[APP_ADMINISTRATOR_CLAIM] === true,
     };
   }
