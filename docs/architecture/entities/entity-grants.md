@@ -14,7 +14,7 @@ An account's access token lasts minutes and ends with its session. Some work out
   | `scope`                                      | type permissions of the entity's type, all within the subject token's        |
   | `ismou_entity` (`ENTITY_GRANT.entityParam`)  | the entity and its share, as JSON (`EntityGrantTarget`)                      |
 
-  The core checks the subject token (valid, issued to this app, itself no grant), the scope (within it), and that the account reaches the entity with every permission asked **now**, as its owner or through the share `via` names. It answers an access token (`issued_token_type` an access token, `expires_in`, `scope`). Refusals: `invalid_request` for the subject token, `invalid_scope` for the scope, `invalid_target` for the entity.
+  Native clients get none (`unauthorized_client`): the same grant type with an `audience` is an app token (see [Native clients](../authentication.md#native-clients)). The core checks the subject token (valid, issued to this app, itself no grant), the scope (within it), and that the account reaches the entity with every permission asked **now**, as its owner or through the share `via` names. It answers an access token (`issued_token_type` an access token, `expires_in`, `scope`). Refusals: `invalid_request` for the subject token, `invalid_scope` for the scope, `invalid_target` for the entity.
 - **A server action**: the core makes one for the handling app it calls (see [Actions and handlers](actions-and-handlers.md)).
 
 In code: `platform.entityGrants.exchange(session, target, permissions)` (`@ismou-workspace/app-server`) renews the session's access token first when it is about to expire, and answers `{ accessToken, expiresAt }`; a refusal is a `403`, a session gone a `401`.

@@ -302,6 +302,9 @@ export {
   UninstallQuerySchema,
 } from './marketplace.ts';
 export {
+  APP_TOKEN,
+  type AppTokenClaims,
+  AppTokenClaimsSchema,
   type EnrolledNativeClient,
   type EnrolledNativeClientList,
   EnrolledNativeClientListSchema,

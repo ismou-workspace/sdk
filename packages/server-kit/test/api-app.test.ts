@@ -59,4 +59,20 @@ describe('createApiApp under a base path', () => {
     expect((await post('http://evil.test')).status).toBe(403);
     expect((await post('http://gateway.test')).status).toBe(200);
   });
+
+  it('lets requests carrying a Bearer token through, without an Origin', async () => {
+    const post = (authorization?: string) =>
+      based.request('http://gateway.test/apps/notes/api/hello', {
+        method: 'POST',
+        headers: {
+          'content-type': 'multipart/form-data; boundary=x',
+          ...(authorization && { authorization }),
+        },
+        body: '--x--',
+      });
+    expect((await post('Bearer app-token')).status).toBe(200);
+    expect((await post()).status).toBe(403);
+    // A browser may attach Basic credentials on its own.
+    expect((await post('Basic dXNlcjpwYXNz')).status).toBe(403);
+  });
 });

@@ -28,8 +28,9 @@ export interface ApiAppOptions {
   crossOriginResources?: readonly string[];
   /**
    * Path prefixes under `/api/` of server-to-server routes authenticated by credentials a browser
-   * never attaches on its own (a Bearer token, a JWT in the body). No cross-site form can
-   * forge such requests, and they carry no `Origin`: CSRF protection is skipped for them.
+   * never attaches on its own (a JWT in the body). No cross-site form can forge such requests,
+   * and they carry no `Origin`: CSRF protection is skipped for them. Requests carrying a Bearer
+   * token skip it wherever they go.
    */
   csrfExemptPrefixes?: readonly string[];
   /**
@@ -40,11 +41,14 @@ export interface ApiAppOptions {
 }
 
 const sameOriginHeaders = secureHeaders();
+/** An `Authorization: Bearer` header: browsers never send one on their own (Basic, they may). */
+const BEARER_PATTERN = /^Bearer\s+\S+$/i;
 const crossOriginHeaders = secureHeaders({ crossOriginResourcePolicy: 'cross-origin' });
 
 /**
  * The HTTP stack every API shares: request logging, secure headers, CSRF protection of
- * `/api/*`, the feature routes, the web client, and JSON errors.
+ * `/api/*` (requests authenticated by cookies), the feature routes, the web client, and JSON
+ * errors.
  */
 export function createApiApp<AppEnv extends Env = Env>({
   publicUrl,
@@ -79,8 +83,13 @@ export function createApiApp<AppEnv extends Env = Env>({
     APP_PROTOCOL_PATHS.handledAction.replace(/:type\/:action$/, ''),
     ...csrfExemptPrefixes,
   ];
+  // A request carrying a Bearer token (a native client's app token, a token of the core) is
+  // authenticated by it, not by cookies: no cross-site form can add one, and native clients send
+  // no `Origin`.
+  const isCsrfExempt = (path: string, authorization = '') =>
+    BEARER_PATTERN.test(authorization) || exempt.some((prefix) => pathOf(path).startsWith(prefix));
   app.use(`${basePath}/api/*`, (context, next) =>
-    exempt.some((prefix) => pathOf(context.req.path).startsWith(prefix))
+    isCsrfExempt(context.req.path, context.req.header('Authorization'))
       ? next()
       : csrfProtection(context, next),
   );

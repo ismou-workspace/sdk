@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AppIdSchema } from './app-protocol.ts';
+import { AccountClaimsSchema } from './oidc.ts';
 import { DelegablePermissionSchema } from './permissions.ts';
 
 /**
@@ -36,11 +37,45 @@ export const NativeClientManifestSchema = z.strictObject({
    * the enrolled apps declare.
    */
   permissions: z.array(DelegablePermissionSchema).min(1),
+  /** The enrolled apps whose own API it calls, with app tokens (`APP_TOKEN`). */
+  apps: z.array(AppIdSchema).max(16).optional(),
   /** Where the authorization server sends the browser back to the device. */
   redirectUris: z.array(NativeRedirectUriSchema).min(1).max(8),
 });
 
 export type NativeClientManifest = z.infer<typeof NativeClientManifestSchema>;
+
+/**
+ * App tokens: a native client exchanges an account's access token it holds (RFC 8693) for a JWT
+ * the core signs for one app its manifest lists (`apps`), which that app's server accepts as
+ * `Authorization: Bearer`. The grant type is entity grants' (`ENTITY_GRANT`): the `audience`
+ * parameter tells them apart.
+ */
+export const APP_TOKEN = {
+  grantType: 'urn:ietf:params:oauth:grant-type:token-exchange',
+  /** `subject_token_type`: the account's access token the native client holds. */
+  subjectTokenType: 'urn:ietf:params:oauth:token-type:access_token',
+  /** `issued_token_type`, and `requested_token_type` when sent. */
+  issuedTokenType: 'urn:ietf:params:oauth:token-type:jwt',
+  /** The token request's parameter naming the app: its id (RFC 8693's `audience`). */
+  audienceParam: 'audience',
+  /** The JWT's `typ`. */
+  type: 'app-access+jwt',
+  /** How long the token lasts. */
+  ttlSeconds: 10 * 60,
+} as const;
+
+/**
+ * An app token's claims beyond `iss`, `aud` (the app's id), `exp`, `iat` and `jti`: the account,
+ * as an ID token carries it, the permissions it allowed the app (`scope`) and the native client
+ * the token was issued to (`client_id`).
+ */
+export const AppTokenClaimsSchema = AccountClaimsSchema.extend({
+  scope: z.string(),
+  client_id: AppIdSchema,
+});
+
+export type AppTokenClaims = z.infer<typeof AppTokenClaimsSchema>;
 
 /** An enrolled native client, as administrators see it. */
 export const EnrolledNativeClientSchema = z.object({

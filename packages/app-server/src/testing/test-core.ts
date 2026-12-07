@@ -1,10 +1,13 @@
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import {
+  type AccountClaims,
+  APP_TOKEN,
   type AppManifest,
   CORE_API_PATHS,
   coreIssuerUrl,
   ENTITY_GRANT,
   type EntityPointer,
+  formatScope,
   HANDLER_TOKEN_TYPE,
   PROVIDER_TOKEN_TYPE,
   SECURITY_EVENT_TOKEN_TYPE,
@@ -36,6 +39,22 @@ export interface HandlerTokenOptions {
   callerAppId?: string;
 }
 
+/** An app token, as the core signs it for a native client. */
+export interface AppTokenOptions {
+  /** The account's claims, as its ID token carries them. */
+  claims: AccountClaims;
+  /** What the account allowed the app (`scope`). */
+  permissions: readonly string[];
+  /** The native client it was issued to (`client_id`). */
+  clientId?: string;
+  /** Who it is for: the app under test by default. */
+  audience?: string;
+  /** Its `typ`: `APP_TOKEN.type` by default. */
+  type?: string;
+  /** When it expires: in 5 minutes by default. */
+  expiresAt?: Date;
+}
+
 export interface TestCoreOptions {
   coreUrl?: string;
   /** The app under test: the audience of what this core signs. */
@@ -59,7 +78,7 @@ export interface TestCoreOptions {
 /**
  * A core as an app sees it, in memory: discovery, JWKS, a token endpoint granting the app's own
  * tokens and entity grants while it is enrolled, the manifest endpoint, and the tokens a core
- * signs for an app (security events, provider and handler tokens, logout tokens). Give its
+ * signs for an app (security events, provider, handler and app tokens, logout tokens). Give its
  * `fetch` to the platform config.
  */
 export function createTestCore({
@@ -93,13 +112,13 @@ export function createTestCore({
     scope: form.get('scope') ?? '',
   });
 
-  const sign = (type: string, claims: JWTPayload, audience = appId) =>
+  const sign = (type: string, claims: JWTPayload, audience = appId, expiresAt?: Date) =>
     new SignJWT(claims)
       .setProtectedHeader({ alg: 'RS256', kid, typ: type })
       .setIssuer(issuer)
       .setAudience(audience)
       .setIssuedAt()
-      .setExpirationTime('5m')
+      .setExpirationTime(expiresAt ?? '5m')
       .setJti(randomUUID())
       .sign(privateKey);
 
@@ -190,6 +209,21 @@ export function createTestCore({
     /** The token the core signs to call one of the app's `server` actions. */
     handlerToken: ({ subject, callerAppId = 'drive' }: HandlerTokenOptions) =>
       sign(HANDLER_TOKEN_TYPE, { sub: subject, client_id: callerAppId }),
+    /** The JWT a native client got for the app by token exchange (`APP_TOKEN`). */
+    appToken: ({
+      claims,
+      permissions,
+      clientId = 'ismou-mobile',
+      audience,
+      type = APP_TOKEN.type,
+      expiresAt,
+    }: AppTokenOptions) =>
+      sign(
+        type,
+        { ...claims, scope: formatScope(permissions), client_id: clientId },
+        audience,
+        expiresAt,
+      ),
     /** An OIDC back-channel logout token for the core session `sid`. */
     logoutToken: (sid: string, accountId: string) =>
       sign('logout+jwt', {
