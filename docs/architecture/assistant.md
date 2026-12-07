@@ -34,5 +34,6 @@ A page describes itself with two hooks of `@ismou-workspace/app-react`. They wor
 
 - `useAssistantContext({ title, description, entities })`: what this part of the page shows, for the model, in English. Pieces merge in the order they mounted: the last title names the page (the document's title otherwise), descriptions follow each other, entities appear once (`PageEntity`: the reference, `via`, the title, whether it is `selected`), selected ones kept first past the limit.
 - `useAssistantAction({ name, description, input, run })`: something the page does when asked. `input` (a zod schema, defined once outside the component) becomes the action's JSON Schema (`z.toJSONSchema`); `run` gets input checked against it and answers small JSON, or throws to say why it can't.
+- `useAssistantRegistry()`: the page's registry, which the dock reads. Tests read the page's context from it (`pageContext(fallbackTitle)`) and run its actions (`runAction(name, input)`) without a dock.
 
 **A page action only changes what the page shows**: navigating within the app, selecting, filtering, scrolling to something. Data changes go through entities, never through a page action: the assistant changes an event with the core's entity operations, after the person confirmed, and the page shows the change as any other.

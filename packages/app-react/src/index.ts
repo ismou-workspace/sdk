@@ -8,7 +8,11 @@ export {
   type AssistantContextPiece,
   AssistantRegistry,
 } from './assistant/assistant-registry.ts';
-export { useAssistantAction, useAssistantContext } from './assistant/use-assistant.ts';
+export {
+  useAssistantAction,
+  useAssistantContext,
+  useAssistantRegistry,
+} from './assistant/use-assistant.ts';
 export {
   callEntityOperation,
   callEntityOperationJson,
