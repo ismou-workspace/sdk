@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/ui",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Ismou's design system: React components, styles, app and file icons, and the Vite plugins of the web clients.",
   "license": "MIT",
   "type": "module",
@@ -27,6 +27,7 @@
     "./favicons/google.svg": "./src/brand/favicons/google.svg",
     "./favicons/office.svg": "./src/brand/favicons/office.svg",
     "./favicons/artemis.svg": "./src/brand/favicons/artemis.svg",
+    "./favicons/mail.svg": "./src/brand/favicons/mail.svg",
     "./favicons/admin.svg": "./src/brand/favicons/admin.svg"
   },
   "scripts": {
@@ -140,6 +141,7 @@
       "./favicons/google.svg": "./dist/brand/favicons/google.svg",
       "./favicons/office.svg": "./dist/brand/favicons/office.svg",
       "./favicons/artemis.svg": "./dist/brand/favicons/artemis.svg",
+      "./favicons/mail.svg": "./dist/brand/favicons/mail.svg",
       "./favicons/admin.svg": "./dist/brand/favicons/admin.svg"
     }
   }

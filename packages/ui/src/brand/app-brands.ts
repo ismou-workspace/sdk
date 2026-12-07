@@ -17,6 +17,7 @@ export type GlyphAppBrand =
   | 'drive'
   | 'calendar'
   | 'artemis'
+  | 'mail'
   | 'admin';
 
 /**
@@ -119,6 +120,13 @@ const ARTEMIS_EYES =
 const ARTEMIS_GLYPH = `<path fill="#fff" fill-rule="evenodd" d="${ARTEMIS_BODY}${ARTEMIS_EYES}"/>`;
 
 /**
+ * The mail app's mark: an envelope, its flap a V cut out of it (even-odd) down to the middle,
+ * its corners rounded like the other glyphs.
+ */
+const MAIL_GLYPH =
+  '<path fill="#fff" fill-rule="evenodd" d="M4 4.5L20 4.5Q22 4.5 22 6.5L22 17.5Q22 19.5 20 19.5L4 19.5Q2 19.5 2 17.5L2 6.5Q2 4.5 4 4.5ZM4.5 6.6L12 12L19.5 6.6L19.5 8.7L12 14.1L4.5 8.7Z"/>';
+
+/**
  * The administration mark: an eight-tooth cog with a round hub hole (even-odd), teeth rounded
  * like the other glyphs. Same visual weight as the core's mark and the person.
  */
@@ -172,6 +180,7 @@ export const APP_BRANDS: Readonly<
     logo: { viewBox: '0 0 512 512', markup: ONLYOFFICE_LOGO },
   },
   artemis: { title: 'Artemis', primary: 'pink', glyph: ARTEMIS_GLYPH },
+  mail: { title: 'Mail', primary: 'cyan', glyph: MAIL_GLYPH },
   admin: { title: 'Administration', primary: 'blue', glyph: ADMIN_GLYPH },
 };
 

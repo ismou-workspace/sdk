@@ -90,6 +90,16 @@ export const ACTIVITY_ACTIONS = [
   'drive:file-uploaded',
   'drive:item-deleted',
   'drive:item-copied',
+  'mail:mailbox-created',
+  'mail:mailbox-deleted',
+  'mail:mailbox-linked',
+  'mail:mailbox-unlinked',
+  'mail:message-sent',
+  'mail:delivery-failed',
+  'mail:domain-added',
+  'mail:domain-verified',
+  'mail:domain-degraded',
+  'mail:domain-removed',
 ] as const;
 
 export type ActivityAction = (typeof ACTIVITY_ACTIONS)[number];
