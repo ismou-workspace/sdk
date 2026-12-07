@@ -6,9 +6,9 @@ import {
 import { createQueryClient, navigateToUrl } from '@ismou-workspace/web-kit';
 import { stubFetch } from '@ismou-workspace/web-kit/testing';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PlatformProvider } from '../src/platform-provider.tsx';
+import { PlatformProvider, type SignInMode } from '../src/platform-provider.tsx';
 import { useAppSession, useHasPermission } from '../src/use-app-session.ts';
 
 vi.mock('@ismou-workspace/web-kit', async (importOriginal) => ({
@@ -26,11 +26,17 @@ function SessionSummary() {
   );
 }
 
-function renderWithSession(session: AppSessionState) {
-  stubFetch({ [`GET ${APP_PROTOCOL_PATHS.session}`]: () => Response.json(session) });
+function renderWithSession(
+  session: AppSessionState | (() => AppSessionState),
+  signIn?: SignInMode,
+) {
+  stubFetch({
+    [`GET ${APP_PROTOCOL_PATHS.session}`]: () =>
+      Response.json(typeof session === 'function' ? session() : session),
+  });
   return render(
     <QueryClientProvider client={createQueryClient()}>
-      <PlatformProvider>
+      <PlatformProvider signIn={signIn}>
         <SessionSummary />
       </PlatformProvider>
     </QueryClientProvider>,
@@ -73,6 +79,42 @@ describe('PlatformProvider', () => {
         `${window.location.origin}${APP_PROTOCOL_PATHS.signIn}?return_to=%2F`,
       ),
     );
+  });
+
+  it('signs in by popup when framed, and reads the session again on focus', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    let session: AppSessionState = {
+      status: 'unauthenticated',
+      signInUrl: APP_PROTOCOL_PATHS.signIn,
+    };
+    renderWithSession(() => session, { kind: 'popup', returnPath: '/embed/signed-in' });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Connect' }));
+    expect(open).toHaveBeenCalledWith(
+      `${window.location.origin}${APP_PROTOCOL_PATHS.signIn}?return_to=%2Fembed%2Fsigned-in`,
+      'ismou-sign-in',
+      expect.any(String),
+    );
+    // Never sent to sign in inside the frame.
+    expect(navigateToUrl).not.toHaveBeenCalled();
+
+    session = {
+      status: 'authenticated',
+      appId: 'contacts',
+      account: {
+        id: '1f0c6a52-8a39-4c43-9d55-0f6c1b0e2a11',
+        email: 'ada@example.com',
+        name: 'Ada Lovelace',
+        avatar: { kind: 'generated', seed: '7b6e2d1c-3f4a-4b5c-8d9e-0a1b2c3d4e5f' },
+      },
+      permissions: ['account:read'],
+      preferences: { locale: 'en' },
+      administrator: false,
+      coreUrl: 'http://core.test/',
+    };
+    fireEvent.focus(window);
+    expect(await screen.findByText('Ada Lovelace read only')).toBeDefined();
+    open.mockRestore();
   });
 
   it('links an unenrolled app to its review in the core, its manifest shown too', async () => {

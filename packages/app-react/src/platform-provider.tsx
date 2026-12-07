@@ -1,6 +1,6 @@
 import { detectLocale } from '@ismou-workspace/translations';
 import { LocaleProvider, useSharedMessages } from '@ismou-workspace/translations/react';
-import { FullPageMessage, RetryMessage } from '@ismou-workspace/ui';
+import { Button, FullPageMessage, RetryMessage } from '@ismou-workspace/ui';
 import { navigateToUrl } from '@ismou-workspace/web-kit';
 import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useEffect } from 'react';
@@ -25,8 +25,25 @@ function useAppSessionState() {
   });
 }
 
+/** The window sign-in opens in, for a page signing in by popup: one at a time. */
+export const SIGN_IN_POPUP_NAME = 'ismou-sign-in';
+
+/** Its size: the core's sign-in page fits. */
+const SIGN_IN_POPUP_FEATURES = 'popup,width=480,height=720';
+
+/**
+ * How a signed-out person signs in. By default the browser goes to sign in, and comes back. A
+ * page framed by another app can't: the core's sign-in and consent pages refuse to be framed.
+ * It signs in by popup: a "Connect" button opens sign-in in a popup, which comes back to
+ * `returnPath` (a page of the app closing itself), and the session is read again each time the
+ * window regains focus.
+ */
+export type SignInMode = { kind: 'redirect' } | { kind: 'popup'; returnPath: string };
+
 export interface PlatformProviderProps {
   children: ReactNode;
+  /** How a signed-out person signs in: the browser goes there by default. */
+  signIn?: SignInMode;
 }
 
 /**
@@ -35,7 +52,7 @@ export interface PlatformProviderProps {
  * (the browser's until it is known). Holds what the page tells the platform's assistant
  * (`useAssistantContext`, `useAssistantAction`). Must be rendered inside a `QueryClientProvider`.
  */
-export function PlatformProvider({ children }: PlatformProviderProps) {
+export function PlatformProvider({ children, signIn }: PlatformProviderProps) {
   const session = useAppSessionState();
   const assistant = useNewAssistantRegistry();
   const locale =
@@ -45,20 +62,33 @@ export function PlatformProvider({ children }: PlatformProviderProps) {
   return (
     <LocaleProvider locale={locale}>
       <AssistantRegistryContext.Provider value={assistant}>
-        <PlatformGate>{children}</PlatformGate>
+        <PlatformGate signIn={signIn}>{children}</PlatformGate>
       </AssistantRegistryContext.Provider>
     </LocaleProvider>
   );
 }
 
-function PlatformGate({ children }: PlatformProviderProps) {
+function PlatformGate({ children, signIn = { kind: 'redirect' } }: PlatformProviderProps) {
   const session = useAppSessionState();
   const t = useSharedMessages();
-  const redirectUrl = session.data ? sessionRedirectUrl(session.data, window.location) : null;
+  const popup = signIn.kind === 'popup' ? signIn : undefined;
+  const redirectUrl = session.data
+    ? sessionRedirectUrl(session.data, window.location, popup?.returnPath)
+    : null;
+  const signedOut = session.data?.status === 'unauthenticated';
+  const { refetch } = session;
 
   useEffect(() => {
-    if (redirectUrl) navigateToUrl(redirectUrl);
-  }, [redirectUrl]);
+    if (redirectUrl && !popup) navigateToUrl(redirectUrl);
+  }, [redirectUrl, popup]);
+
+  // Signing in by popup: back from it, the session is read again.
+  useEffect(() => {
+    if (!popup || !signedOut) return;
+    const check = () => void refetch();
+    window.addEventListener('focus', check);
+    return () => window.removeEventListener('focus', check);
+  }, [popup, signedOut, refetch]);
 
   if (session.isError) {
     return (
@@ -76,6 +106,21 @@ function PlatformGate({ children }: PlatformProviderProps) {
     case 'unenrolled':
       return <UnenrolledPage session={session.data} />;
     case 'unauthenticated':
+      if (popup && redirectUrl) {
+        return (
+          <FullPageMessage
+            title={t.platform.connectTitle}
+            description={t.platform.connectDescription}
+            action={
+              <Button
+                onClick={() => window.open(redirectUrl, SIGN_IN_POPUP_NAME, SIGN_IN_POPUP_FEATURES)}
+              >
+                {t.platform.connect}
+              </Button>
+            }
+          />
+        );
+      }
       return <FullPageMessage loading title={t.platform.redirectingToSignIn} />;
     case 'authenticated':
       return (

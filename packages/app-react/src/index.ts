@@ -50,7 +50,12 @@ export {
   useEntityProviders,
   useEntityTypes,
 } from './entities/use-entities.ts';
-export { PlatformProvider, type PlatformProviderProps } from './platform-provider.tsx';
+export {
+  PlatformProvider,
+  type PlatformProviderProps,
+  SIGN_IN_POPUP_NAME,
+  type SignInMode,
+} from './platform-provider.tsx';
 export {
   type AuthenticatedAppSessionState,
   useAppSession,

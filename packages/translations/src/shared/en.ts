@@ -226,6 +226,10 @@ export const sharedEn = {
       'An administrator enrolls it from the platform’s administration, which reads its manifest here. If the platform cannot reach this address, paste the manifest below under Applications › Enroll. This page goes on by itself once it is done.',
     reviewEnrollment: 'Enroll it',
     redirectingToSignIn: 'Redirecting you to sign in',
+    /** A page framed by another app, signed out: it signs in by popup. */
+    connectTitle: 'Connect your account',
+    connectDescription: 'Sign in opens in a new window. This page goes on once you are signed in.',
+    connect: 'Connect',
     entityPicker: {
       search: 'Search',
       /** Its button: what it does with the entities picked. */

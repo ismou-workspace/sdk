@@ -214,6 +214,10 @@ export const sharedFr: Translation<SharedMessages> = {
       'Un administrateur l’enrôle depuis l’administration de la plateforme, qui lit son manifeste ici. Si la plateforme ne peut pas joindre cette adresse, collez le manifeste ci-dessous sous Applications › Enrôler. Cette page continue d’elle-même une fois que c’est fait.',
     reviewEnrollment: 'L’enrôler',
     redirectingToSignIn: 'Redirection vers la connexion',
+    connectTitle: 'Connectez votre compte',
+    connectDescription:
+      'La connexion s’ouvre dans une nouvelle fenêtre. Cette page continue une fois connecté.',
+    connect: 'Se connecter',
     entityPicker: {
       search: 'Rechercher',
       add: 'Ajouter',
