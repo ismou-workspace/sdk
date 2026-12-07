@@ -10,6 +10,7 @@ The platform's documentation: read it before changing anything, in any repositor
 - [Marketplace](architecture/marketplace.md): app repositories, bundles and the runtime, installing and running apps in the core, deploying.
 - [Authentication](architecture/authentication.md): sessions, the authorization server, the relay, consent, sign-out.
 - [Entities](architecture/entities/README.md): entity types, the envelope, permissions and sharing, operations, providers.
+- [Assistant](architecture/assistant.md): the app offering itself as the assistant, its dock in every app, the bridge, page context and actions.
 - [Account deletion](architecture/account-deletion.md)
 - [Activity log](architecture/activity-log.md)
 - [Core storage](architecture/storage.md)

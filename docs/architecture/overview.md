@@ -40,7 +40,7 @@ The packages of `sdk`:
 | `@ismou-workspace/ui`           | Design system: theme tokens, components, layout (see [Design system](../design-system.md)).                                                                                                           |
 | `@ismou-workspace/server-kit`   | Node plumbing shared by every API: SQLite + Drizzle bootstrap, error handling, validation, cookies, static SPA serving, server lifecycle, bundler (`ismou-bundle-server`), packer (`ismou-pack-app`). |
 | `@ismou-workspace/app-server`   | What makes a server _an app of the platform_: key and manifest, enrollment, OAuth client (openid-client), app sessions, the core relay, security events, providers, permission guard, tables.         |
-| `@ismou-workspace/app-react`    | What makes a web client _an app of the platform_: session provider, unenrolled page, redirect to sign-in, sign-out, entities through the relay, the share dialog.                                     |
+| `@ismou-workspace/app-react`    | What makes a web client _an app of the platform_: session provider, unenrolled page, redirect to sign-in, sign-out, entities through the relay, the share and picker dialogs, the assistant's dock.   |
 | `@ismou-workspace/web-kit`      | Browser plumbing shared by every web client (typed fetch, query client).                                                                                                                              |
 | `@ismou-workspace/test-kit`     | Test helpers: servers on ephemeral ports, a cookie-jar browser that follows cross-origin redirects.                                                                                                   |
 | `@ismou-workspace/tsconfig`     | Shared TypeScript configurations.                                                                                                                                                                     |
@@ -48,5 +48,7 @@ The packages of `sdk`:
 An app repository holds `api/` (Hono server: API, platform routes, serves the built web client), `web/` (Vite + React client), `contracts/` (its entity types and its own API's DTOs), `ismou-app.json` and `icon.svg` (how the marketplace shows it; `pnpm package` adds its bundle, see [Marketplace](marketplace.md)) and a `Dockerfile` (to run it on a server of its own).
 
 Dependency direction: `apps → sdk`, never `sdk → apps`, never `app → other app` (but an app may use the entity types another publishes): an app reaches another app's entities through the core only, never knowing which app provides them (see [Entities](entities/README.md)). The core and the platform packages never import a type package.
+
+One app may offer itself as the platform's **assistant**: every other app shows it in a dock at its bottom, telling it what the page shows (see [Assistant](assistant.md)). The platform names no assistant; Artemis is one.
 
 The core web client hosts two interfaces: see [The core web client](https://github.com/ismou-workspace/core/blob/main/docs/core-web.md).

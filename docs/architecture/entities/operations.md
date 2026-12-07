@@ -1,12 +1,13 @@
 # Operations
 
-Consumers call the core with the account's access token (`CORE_API_PATHS.entit…`). Web clients reach them through their own server's **relay**: `/api/core/*` (`APP_PROTOCOL_PATHS.coreRelay`) forwards to the core's `/api/*` (entities, entity types, directory, launcher only), adding the session's access token; the browser never holds a core token. The core never parses bodies: they go to the provider as they are (JSON, or multipart for a file), within 50 MB.
+Consumers call the core with the account's access token (`CORE_API_PATHS.entit…`). Web clients reach them through their own server's **relay**: `/api/core/*` (`APP_PROTOCOL_PATHS.coreRelay`) forwards to the core's `/api/*` (entities, entity types and their providers, directory, launcher only), adding the session's access token; the browser never holds a core token. The core never parses bodies: they go to the provider as they are (JSON, or multipart for a file), within 50 MB.
 
 | Operation | Core endpoint                                                 | Notes                                                                                              |
 | --------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | types     | `GET /api/entity-types`                                       | every merged definition (`EntityTypeList`)                                                         |
 | handlers  | `GET /api/entity-types/:type/handlers`                        | the apps handling its actions (`EntityHandlerList`, see [Actions](actions-and-handlers.md))        |
 | kinds     | `GET /api/entity-types/:type/kinds`                           | the kinds apps support, their icons (`EntityKindList`, see [Actions](actions-and-handlers.md))     |
+| providers | `GET /api/entity-types/providers`                             | who provides each type the token can list, in the apps' order (`EntityProviderList`)               |
 | template  | `GET /api/entity-types/:type/kinds/:appId/:kind/template`     | a kind's blank template, fetched from the app (see [Templates](actions-and-handlers.md#templates)) |
 | list      | `GET /api/entities/:type`                                     | `only`/`except` providers; other parameters go on to the providers (a range, a `search`)           |
 | create    | `POST /api/entities/:type/:providerId`                        | `?parent=<ownerId>:<id>` creates in a parent, owned by the parent's owner                          |
@@ -19,6 +20,7 @@ Consumers call the core with the account's access token (`CORE_API_PATHS.entit�
 
 Every entity-targeted call takes `?via=<type>:<id>` when it acts through a share. A creation, or a move, in a parent needs the operation's permission on the parent. An [entity grant](entity-grants.md) is accepted instead of the account's token on the calls about its own entity only.
 
+- **Providers** answer, for each type the caller's token can list, its providers (`EntityTypeProvider`: id, name, address, icon, operations, `consented`), without calling them: their availability shows on a list. A consumer offers a type when one of its providers is consented (an assistant's menu of types).
 - **Lists** ask, in parallel, every provider of the type the caller allowed (its own entities), then every provider holding entities shared with it, as their owner `within` each share; the results are merged (one entity reached twice keeps the union of its permissions) and name their providers (`ProviderSummary`: id, name, address, icon, the operations it implements, `available`, `consented` — whether it stores the caller's own entities, hence can take new ones). A provider that fails is `available: false`; the list still answers.
 - **One provider's refusals** about the request (400, 403, 404, 409, 413, 415, 422) are relayed; a `410` (the entity is gone: its shares are dropped) reaches the consumer as a `404`; anything else is a `502`.
 - **The core's refusals**: `403` for the core's browser session (its web client uses no entity) and for a token whose scope lacks the operation's permission; `404` for an unknown type or provider, an operation the provider doesn't implement, and an entity the caller reaches neither as its owner nor through a share; `403` when it reaches it without the permission; `409` when the owner's consent to the provider lacks it (lists skip that provider instead).

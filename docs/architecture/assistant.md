@@ -1,0 +1,38 @@
+# Assistant
+
+One enrolled app may offer itself as the platform's **assistant**: every other app then shows it at its bottom, in a dock. The assistant sees what the page shows, runs the page's actions when asked, and reaches the account's entities of every type through the core. The platform names no assistant: it says "assistant", and any app declaring the capability can be it.
+
+## Which app
+
+- **Declaring it.** A manifest says `assistant: { embed: '<path>' }`: the page of the app made to be framed (its **embed**), a path of the app like its other paths. Declaring or changing it widens trust: it waits for an administrator (see [Enrollment](enrollment.md)), whose review says the app "offers itself as the assistant in every app".
+- **Choosing it.** The launcher names it (`Launcher.assistant`: `appId`, `name`, `iconUrl`, `embedUrl`): the first app in the apps' order that declares one and that the account can open. `null` when there is none: no dock anywhere. Admin › Applications marks each app declaring one "Assistant", and the one in use.
+- **What it may do.** Its manifest usually asks for `*:read` and `*:write` (see [Identity and permissions](identity-and-permissions.md)): the entities of every type, as the account consents to them. It reads and changes them through the core like any app, as its server's relay does (see [Operations](entities/operations.md)). It lists the types it can offer with `GET /api/entity-types/providers` (`CORE_API_PATHS.entityProviders`): who provides each type its token can list, in the apps' order, and whether the account consented to each. A type is offered when one of its providers is `consented`. A type may say its entities are files (`file`, see [Entity types](entities/entity-types.md)): the assistant reads their content as an attachment.
+
+## The dock
+
+An app passes `assistant={<AssistantDock />}` (`@ismou-workspace/app-react`) to its `AppFrame`. The dock reads the launcher, and renders nothing without an assistant, or in the assistant itself. Apps that are no place to ask anything (an editor, a bridge, the core's Account and Admin) have none.
+
+- **Framing.** It frames the embed only when both pages are one site: they share an origin, or both live on the core's host or its subdomains, over the same scheme (`canFrameAssistant`). Then the assistant's session cookie reaches its frame. Otherwise the bar is a link opening the assistant in a new tab.
+- **Loading.** The frame loads on the bar's first hover, focus or open, then stays mounted while the dock is closed and while the app navigates (the dock lives in the app's layout, around its routes). If the embed doesn't say `ready` within 10 seconds (`ASSISTANT_READY_TIMEOUT_MS`), or fails to load, the panel says the assistant can't be reached, with a retry. The page is never affected.
+- **The frame** is `allow="microphone; clipboard-write"` (dictation, copying an answer) and `sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads"`. Its title is translated.
+- **Embeddable pages.** Browsers frame a page only when it allows it. The assistant's server makes its embed pages embeddable: `createApiApp({ embeddable: { paths, ancestors: platform.frameAncestors } })` (`@ismou-workspace/server-kit`). Their responses drop `X-Frame-Options` and send `Content-Security-Policy: frame-ancestors 'self' <origins>`. The origins are the enrolled apps', from `GET /api/apps/origins` (`CORE_API_PATHS.appOrigins`, for an app calling as itself), cached a minute. Every other page keeps `X-Frame-Options: SAMEORIGIN`.
+- **Signing in.** The embed never signs in inside the frame: the core's sign-in and consent pages can't be framed. Unauthenticated, it opens sign-in in a popup, which returns to a page of the embed that closes itself; the embed then checks its session again.
+
+## The bridge
+
+The app's page (the **host**) and the embed talk with `postMessage`, in versioned messages (`ASSISTANT_BRIDGE_VERSION`, `@ismou-workspace/contracts/assistant.ts`). Each side checks every message against its schema and limits (`ASSISTANT_LIMITS`: lengths, counts, JSON sizes) and drops messages of another channel or version.
+
+1. **Handshake.** The embed posts `ready` to its parent, to any origin, with no data. The host answers `hello` to the embed's exact origin, with the host app (`appId`, `name`, `url`) and the page's title, then the page's context.
+2. **Host → embed:** `hello`; `context` (the page context, sent again on each change, debounced); `action-result` (`callId`, then `ok` with an `output`, or an `error`); `focus` (the dock opened: the embed focuses its composer).
+3. **Embed → host:** `ready`; `run-action` (`callId`, `action`, `input`); `close` (Escape inside the frame); `toggle` (the dock's shortcut inside the frame).
+
+**Trust.** The embed trusts a message only when it comes from its parent window, from the origin of an app of the launcher, and `hello.appId` names that app (`embedTrustsHello`: several apps may share an origin). The host trusts a message only when it comes from its frame's window, from the embed's origin (`hostTrusts`).
+
+## What the page tells
+
+A page describes itself with two hooks of `@ismou-workspace/app-react`. They work anywhere under `PlatformProvider` and cost nothing without a dock.
+
+- `useAssistantContext({ title, description, entities })`: what this part of the page shows, for the model, in English. Pieces merge in the order they mounted: the last title names the page (the document's title otherwise), descriptions follow each other, entities appear once (`PageEntity`: the reference, `via`, the title, whether it is `selected`), selected ones kept first past the limit.
+- `useAssistantAction({ name, description, input, run })`: something the page does when asked. `input` (a zod schema, defined once outside the component) becomes the action's JSON Schema (`z.toJSONSchema`); `run` gets input checked against it and answers small JSON, or throws to say why it can't.
+
+**A page action only changes what the page shows**: navigating within the app, selecting, filtering, scrolling to something. Data changes go through entities, never through a page action: the assistant changes an event with the core's entity operations, after the person confirmed, and the page shows the change as any other.
