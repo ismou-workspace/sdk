@@ -14,4 +14,11 @@ describe('SourceBadge', () => {
     expect(link.getAttribute('target')).toBe('_blank');
     expect(link.getAttribute('rel')).toBe('noopener noreferrer');
   });
+
+  it('only names a source without a page to open', () => {
+    render(<SourceBadge label="Calendar" />);
+
+    expect(screen.queryByRole('link')).toBeNull();
+    expect(screen.getByText('Calendar').closest('[data-slot="source-badge"]')).toBeTruthy();
+  });
 });

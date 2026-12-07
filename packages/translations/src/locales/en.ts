@@ -44,6 +44,25 @@ export const en: Dictionary = {
       description: 'Search other users by name or email, to share with them.',
     },
   },
+  anyTypePermissions: {
+    heading: 'Every type',
+    read: {
+      label: 'See entities of every type',
+      description: 'Find and read whatever the apps keep: files, events, contacts and more.',
+    },
+    write: {
+      label: 'Change entities of every type',
+      description: 'Create, change and delete whatever the apps keep.',
+    },
+    share: {
+      label: 'Share entities of every type',
+      description: 'Share whatever the apps keep with other users.',
+    },
+    other: (name) => ({
+      label: `“${name}” on entities of every type`,
+      description: `Whatever “${name}” allows, on the entities of every app.`,
+    }),
+  },
   shareLevels: {
     reader: { label: 'Reader', description: 'Can view' },
     writer: { label: 'Writer', description: 'Can view and edit' },

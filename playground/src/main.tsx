@@ -3,6 +3,9 @@ import {
   AppFrame,
   AppIcon,
   type AppSwitcherEntry,
+  AssistantDock,
+  type AssistantDockStatus,
+  appFaviconSvg,
   Badge,
   ColorDot,
   EmptyState,
@@ -506,6 +509,69 @@ function matches(thing: Thing, query: string): boolean {
     .every((word) => haystack.includes(word));
 }
 
+/** The apps offering the assistant at their bottom: not the assistant itself, nor the others. */
+const WITH_ASSISTANT: readonly PreviewApp[] = ['drive', 'contacts', 'calendar'];
+
+type AssistantPreset = 'closed' | 'open' | 'loading' | 'unreachable' | 'external';
+
+const ASSISTANT_PRESETS: readonly AssistantPreset[] = [
+  'closed',
+  'open',
+  'loading',
+  'unreachable',
+  'external',
+];
+
+/**
+ * The assistant's dock, its page drawn in place of Artemis's. `?assistant=open` opens it,
+ * `loading` and `unreachable` hold it in those states, `external` makes the bar a link.
+ */
+function PreviewAssistant() {
+  const [preset] = useState<AssistantPreset>(() => {
+    const value = new URLSearchParams(window.location.search).get('assistant');
+    return ASSISTANT_PRESETS.find((candidate) => candidate === value) ?? 'closed';
+  });
+  const [open, setOpen] = useState(preset !== 'closed' && preset !== 'external');
+  const [status, setStatus] = useState<AssistantDockStatus>(
+    preset === 'loading' || preset === 'unreachable'
+      ? preset
+      : preset === 'open'
+        ? 'ready'
+        : 'idle',
+  );
+  const [iconUrl] = useState(
+    () => `data:image/svg+xml,${encodeURIComponent(appFaviconSvg('artemis'))}`,
+  );
+
+  // Loads on the first hover, focus or open, as the frame does, answering after a moment.
+  const load = () => {
+    if (status !== 'idle') return;
+    setStatus('loading');
+    setTimeout(() => setStatus('ready'), 800);
+  };
+
+  return (
+    <AssistantDock
+      name="Artemis"
+      iconUrl={iconUrl}
+      open={open}
+      onOpenChange={setOpen}
+      openUrl="?app=artemis"
+      external={preset === 'external'}
+      status={status}
+      onIntent={preset === 'closed' || preset === 'open' ? load : undefined}
+      onRetry={() => setStatus('ready')}
+    >
+      {status === 'ready' && (
+        <Stack gap="sm" align="center" className="h-full justify-center p-6 text-center">
+          <Mascot size={48} />
+          <Text muted>Artemis's page, framed here: the conversation and its composer.</Text>
+        </Stack>
+      )}
+    </AssistantDock>
+  );
+}
+
 /** The app's search, on its sample data, answering after a short delay as a server would. */
 function PreviewSearch({ app, onOpen }: { app: AppPreview; onOpen: (title: string) => void }) {
   // `?search=widget&filter=documents` opens the palette on that search (to share a state).
@@ -623,6 +689,7 @@ function Preview() {
         </SidebarNav>
       }
       search={app.kinds ? <PreviewSearch app={app} onOpen={setOpened} /> : undefined}
+      assistant={WITH_ASSISTANT.includes(appId) ? <PreviewAssistant /> : undefined}
       account={
         <AccountMenu
           avatarSeed="preview-account"

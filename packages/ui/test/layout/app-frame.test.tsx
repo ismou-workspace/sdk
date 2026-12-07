@@ -199,4 +199,17 @@ describe('AppFrame', () => {
     expect(main.querySelector('[data-slot="panel"]')).toBeNull();
     expect(main.firstElementChild?.textContent).toBe('Page content');
   });
+
+  it('puts the assistant under the panels, across the page', () => {
+    render(
+      <AppFrame appIcon={null} appName="Calendar" navigation={null} assistant={<p>Assistant</p>}>
+        <p>Page content</p>
+      </AppFrame>,
+    );
+    const main = screen.getByRole('main');
+    const panels = main.querySelector('[data-slot="app-frame-panels"]') as HTMLElement;
+
+    expect(panels.textContent).toBe('Page content');
+    expect(panels.nextElementSibling?.textContent).toBe('Assistant');
+  });
 });

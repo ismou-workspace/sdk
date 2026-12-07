@@ -1,4 +1,5 @@
 export {
+  type AnyTypePermissionTranslation,
   type CorePermissionNamespace,
   DEFAULT_LOCALE,
   type Dictionary,

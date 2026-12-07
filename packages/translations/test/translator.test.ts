@@ -31,6 +31,15 @@ describe.each(LOCALES)('%s dictionary', (locale) => {
     }
   });
 
+  it('translates permissions on every type, whatever their name', () => {
+    for (const permission of ['*:read', '*:write', '*:share', '*:delete-occurrence'] as const) {
+      expect(translator.anyTypePermissionLabel(permission)).not.toBe('');
+      expect(translator.anyTypePermissionDescription(permission)).not.toBe('');
+    }
+    expect(translator.anyTypePermissionLabel('*:delete-occurrence')).toContain('delete-occurrence');
+    expect(translator.anyTypeHeading()).not.toBe('');
+  });
+
   it('shows an unknown activity action as is', () => {
     expect(translator.activityActionLabel('notes:note-pinned')).toBe('notes:note-pinned');
   });

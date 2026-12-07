@@ -47,6 +47,12 @@ export {
   SELECTABLE_ATTRIBUTE,
   useAreaSelection,
 } from './components/area-selection.ts';
+export {
+  ASSISTANT_DOCK_SHORTCUT,
+  AssistantDock,
+  type AssistantDockProps,
+  type AssistantDockStatus,
+} from './components/assistant-dock.tsx';
 export { AttachmentChip, type AttachmentChipProps } from './components/attachment-chip.tsx';
 export { Avatar, AvatarFallback } from './components/avatar.tsx';
 export {
@@ -268,6 +274,7 @@ export {
   SheetHeader,
   type SheetHeaderProps,
 } from './components/sheet.tsx';
+export { ShortcutHint, type ShortcutHintProps } from './components/shortcut-hint.tsx';
 export { Skeleton } from './components/skeleton.tsx';
 export { SourceBadge, type SourceBadgeProps } from './components/source-badge.tsx';
 export { Spinner } from './components/spinner.tsx';
@@ -374,9 +381,11 @@ export {
   type TimeGridEvent,
   type TimeGridProps,
 } from './layout/time-grid.tsx';
+export { useDocked } from './layout/use-docked.ts';
 export { useFavicon } from './layout/use-favicon.ts';
 export { cn } from './lib/cn.ts';
 export { initialsOf } from './lib/initials.ts';
+export { isApplePlatform, isModShortcut, modShortcutAria } from './lib/keyboard.ts';
 export {
   type AudioRecorder,
   type AudioRecorderState,

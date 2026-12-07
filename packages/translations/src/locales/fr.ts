@@ -44,6 +44,26 @@ export const fr: Dictionary = {
       description: "Chercher d'autres utilisateurs par nom ou e-mail, pour partager avec eux.",
     },
   },
+  anyTypePermissions: {
+    heading: 'Tous les types',
+    read: {
+      label: 'Voir les éléments de tout type',
+      description:
+        'Trouver et lire ce que gardent les applications : fichiers, événements, contacts et le reste.',
+    },
+    write: {
+      label: 'Modifier les éléments de tout type',
+      description: 'Créer, modifier et supprimer ce que gardent les applications.',
+    },
+    share: {
+      label: 'Partager les éléments de tout type',
+      description: 'Partager avec d’autres utilisateurs ce que gardent les applications.',
+    },
+    other: (name) => ({
+      label: `« ${name} » sur les éléments de tout type`,
+      description: `Ce que « ${name} » permet, sur les éléments de toutes les applications.`,
+    }),
+  },
   shareLevels: {
     reader: { label: 'Lecteur', description: 'Peut consulter' },
     writer: { label: 'Rédacteur', description: 'Peut consulter et modifier' },

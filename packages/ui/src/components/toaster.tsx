@@ -7,12 +7,21 @@ import { Toaster as SonnerToaster, toast } from 'sonner';
  */
 export { toast };
 
+/** Above the assistant's bar: its height, the frame's padding and the toasts' own gap. */
+const RAISED_OFFSET = { bottom: '4.5rem' };
+
+export interface ToasterProps {
+  /** Toasts rise above the assistant's bar at the bottom of the frame, never covering it. */
+  raised?: boolean;
+}
+
 /** Where toasts appear: one per app, already mounted by `AppFrame`. */
-export function Toaster() {
+export function Toaster({ raised = false }: ToasterProps) {
   return (
     <SonnerToaster
       position="bottom-center"
       gap={8}
+      {...(raised && { offset: RAISED_OFFSET, mobileOffset: RAISED_OFFSET })}
       icons={{
         success: <CheckCircleIcon weight="fill" className="size-4 text-success" />,
         error: <WarningCircleIcon weight="fill" className="size-4 text-danger" />,

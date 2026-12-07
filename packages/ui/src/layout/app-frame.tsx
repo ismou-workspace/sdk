@@ -7,8 +7,10 @@ import { Button } from '../components/button.tsx';
 import { DragDropProvider } from '../components/drag-and-drop.tsx';
 import { Toaster } from '../components/toaster.tsx';
 import { cn } from '../lib/cn.ts';
+import { AppFrameSlotsContext } from './app-frame-context.ts';
 import { DocumentTitle } from './document-title.tsx';
 import { Panel } from './panel.tsx';
+import { useDocked } from './use-docked.ts';
 
 export interface AppFrameProps {
   /** The app's logo, e.g. `<CoreAppIcon />`: drawn at `size-9`, balanced with the `text-2xl` name. */
@@ -39,6 +41,12 @@ export interface AppFrameProps {
   /** The last line of the sidebar, typically an `AccountMenu`. */
   account?: React.ReactNode;
   /**
+   * The platform's assistant, at the bottom of the canvas under the panels: an
+   * `AssistantDock`. The panels give it its height, so it covers nothing of theirs (a `Fab`, a
+   * `SelectionBar`), and toasts rise above it.
+   */
+  assistant?: React.ReactNode;
+  /**
    * - `panel` (default): the page sits in one full-width `Panel`, padded by the frame gutter,
    *   and scrolls inside it.
    * - `panels`: the page lays out its own `Panel`s side by side (a list, then a detail), each
@@ -46,29 +54,6 @@ export interface AppFrameProps {
    */
   layout?: 'panel' | 'panels';
   children: React.ReactNode;
-}
-
-/** Matches Tailwind's `md` breakpoint, where the sidebar is docked. */
-const DOCKED_QUERY = '(min-width: 48rem)';
-
-function subscribeDocked(onChange: () => void): () => void {
-  if (typeof window.matchMedia !== 'function') return () => {};
-  const query = window.matchMedia(DOCKED_QUERY);
-  query.addEventListener('change', onChange);
-  return () => query.removeEventListener('change', onChange);
-}
-
-function isDocked(): boolean {
-  return typeof window.matchMedia !== 'function' || window.matchMedia(DOCKED_QUERY).matches;
-}
-
-/**
- * Whether the sidebar is docked. The layout itself is pure CSS; this only avoids mounting the
- * sidebar twice (an icon passed in may be live, e.g. animated, and the search listens to its
- * shortcut).
- */
-function useDocked(): boolean {
-  return React.useSyncExternalStore(subscribeDocked, isDocked, () => true);
 }
 
 function Brand({
@@ -140,11 +125,14 @@ export function AppFrame({
   version,
   search,
   account,
+  assistant,
   layout = 'panel',
   children,
 }: AppFrameProps) {
   const t = useSharedMessages().ui.appFrame;
   const [sheetOpen, setSheetOpen] = React.useState(false);
+  const [assistantShown, setAssistantShown] = React.useState(false);
+  const slots = React.useMemo(() => ({ setAssistantShown }), []);
   const docked = useDocked();
 
   const brand = <Brand appIcon={appIcon} appName={appName} apps={apps} brandLink={brandLink} />;
@@ -247,17 +235,23 @@ export function AppFrame({
             </header>
           )}
 
-          <main data-slot="app-frame-main" className="flex min-h-0 min-w-0 gap-2 p-2 md:pl-0">
-            {layout === 'panel' ? (
-              <Panel scroll className="flex-1">
-                <div className="w-full max-w-6xl px-(--frame-gutter) py-8">{children}</div>
-              </Panel>
-            ) : (
-              children
-            )}
+          <main
+            data-slot="app-frame-main"
+            className="flex min-h-0 min-w-0 flex-col gap-2 p-2 md:pl-0"
+          >
+            <div data-slot="app-frame-panels" className="flex min-h-0 min-w-0 flex-1 gap-2">
+              {layout === 'panel' ? (
+                <Panel scroll className="flex-1">
+                  <div className="w-full max-w-6xl px-(--frame-gutter) py-8">{children}</div>
+                </Panel>
+              ) : (
+                children
+              )}
+            </div>
+            <AppFrameSlotsContext.Provider value={slots}>{assistant}</AppFrameSlotsContext.Provider>
           </main>
         </div>
-        <Toaster />
+        <Toaster raised={assistantShown} />
       </DragDropProvider>
     </DocumentTitle>
   );

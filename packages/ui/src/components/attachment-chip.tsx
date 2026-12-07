@@ -1,5 +1,6 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { XIcon } from '@phosphor-icons/react';
+import type * as React from 'react';
 import { cn } from '../lib/cn.ts';
 import { Button } from './button.tsx';
 import { FileTypeIcon } from './file-type-icon.tsx';
@@ -12,6 +13,13 @@ export interface AttachmentChipProps {
   contentType?: string;
   /** A small picture of it (an image's own), shown as its icon. */
   thumbnailUrl?: string;
+  /**
+   * Replaces the file's icon: what is attached is no file (an entity, with its kind's icon or
+   * its app's).
+   */
+  icon?: React.ReactNode;
+  /** A word after the name, muted: what it is ("Event"). */
+  detail?: string;
   /** Where it opens: its name becomes a link there. */
   href?: string;
   /** Still on its way: a spinner, and no link yet. */
@@ -23,11 +31,16 @@ export interface AttachmentChipProps {
   className?: string;
 }
 
-/** A file attached to a message: its icon and name, being sent or removable. */
+/**
+ * Something attached to a message: a file, its icon and name, being sent or removable; or an
+ * entity, with its own icon and what it is.
+ */
 export function AttachmentChip({
   name,
   contentType,
   thumbnailUrl,
+  icon,
+  detail,
   href,
   uploading = false,
   onRemove,
@@ -35,7 +48,12 @@ export function AttachmentChip({
   className,
 }: AttachmentChipProps) {
   const t = useSharedMessages().ui.attachmentChip;
-  const label = <span className="truncate">{name}</span>;
+  const label = (
+    <>
+      <span className="truncate">{name}</span>
+      {detail && <span className="shrink-0 text-muted-foreground">{detail}</span>}
+    </>
+  );
   return (
     <div
       data-slot="attachment-chip"
@@ -48,6 +66,13 @@ export function AttachmentChip({
     >
       {uploading ? (
         <Spinner aria-label={t.uploading(name)} className="size-6 p-1" />
+      ) : icon ? (
+        <span
+          aria-hidden
+          className="flex size-6 shrink-0 items-center justify-center text-muted-foreground [&_svg:not([class*='size-'])]:size-4"
+        >
+          {icon}
+        </span>
       ) : (
         <FileTypeIcon
           kind="file"
@@ -63,12 +88,12 @@ export function AttachmentChip({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex min-w-0 flex-1 rounded-sm outline-none hover:underline focus-ring"
+          className="flex min-w-0 flex-1 gap-1.5 rounded-sm outline-none hover:underline focus-ring"
         >
           {label}
         </a>
       ) : (
-        <span className="flex min-w-0 flex-1">{label}</span>
+        <span className="flex min-w-0 flex-1 gap-1.5">{label}</span>
       )}
       {onRemove && (
         <Button

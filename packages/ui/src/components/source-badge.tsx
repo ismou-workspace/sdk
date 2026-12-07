@@ -3,8 +3,10 @@ import * as React from 'react';
 import { cn } from '../lib/cn.ts';
 
 export interface SourceBadgeProps {
-  /** The page it cites. */
-  href: string;
+  /** The page it cites. Without one, the badge only names where something comes from. */
+  href?: string;
+  /** What the badge says (an app's name); the site's name, read from `href`, otherwise. */
+  label?: string;
   /** The page's title, shown on hover; the site's name shows otherwise. */
   title?: string;
   /** The site's small icon; a globe without one, or when it fails to load. */
@@ -22,24 +24,15 @@ function siteName(href: string): string {
 }
 
 /**
- * A source cited in a text, inline: a small rounded link with the site's icon and name, opening
- * the page in a new tab.
+ * Where something comes from, inline: a small rounded badge with an icon and a name. A source
+ * cited in a text is a link opening the page in a new tab; without `href`, the badge only names
+ * the source (the app providing a result).
  */
-export function SourceBadge({ href, title, iconUrl, className }: SourceBadgeProps) {
+export function SourceBadge({ href, label, title, iconUrl, className }: SourceBadgeProps) {
   const [iconFailed, setIconFailed] = React.useState(false);
-  const site = siteName(href);
-  return (
-    <a
-      data-slot="source-badge"
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={title ? `${title} · ${site}` : site}
-      className={cn(
-        'inline-flex max-w-48 items-center gap-1 rounded-full bg-secondary px-2 py-0.5 align-middle font-normal text-secondary-foreground text-xs no-underline outline-none transition-colors hover:bg-accent focus-ring',
-        className,
-      )}
-    >
+  const site = label ?? (href ? siteName(href) : '');
+  const content = (
+    <>
       {iconUrl && !iconFailed ? (
         <img
           src={iconUrl}
@@ -53,6 +46,34 @@ export function SourceBadge({ href, title, iconUrl, className }: SourceBadgeProp
         <GlobeSimpleIcon aria-hidden className="size-3 shrink-0 text-muted-foreground" />
       )}
       <span className="truncate">{site}</span>
+    </>
+  );
+  const shared = {
+    'data-slot': 'source-badge',
+    title: title ? `${title} · ${site}` : site,
+  };
+  const badgeClassName =
+    'inline-flex max-w-48 items-center gap-1 rounded-full bg-secondary px-2 py-0.5 align-middle font-normal text-secondary-foreground text-xs no-underline';
+  if (!href) {
+    return (
+      <span {...shared} className={cn(badgeClassName, className)}>
+        {content}
+      </span>
+    );
+  }
+  return (
+    <a
+      {...shared}
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={cn(
+        badgeClassName,
+        'outline-none transition-colors hover:bg-accent focus-ring',
+        className,
+      )}
+    >
+      {content}
     </a>
   );
 }

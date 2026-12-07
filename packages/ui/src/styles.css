@@ -226,6 +226,14 @@
   }
 }
 
+/*
+ * The assistant's panel, rising from its bar: tall enough for a conversation, never more than
+ * most of the screen. `AssistantDock` reads it; apps never set it.
+ */
+[data-slot="assistant-dock"] {
+  --assistant-panel-height: min(70vh, 40rem);
+}
+
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 

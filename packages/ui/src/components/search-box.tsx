@@ -1,10 +1,12 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
 import type * as React from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { PANEL_SURFACE_CLASS_NAME } from '../layout/panel.tsx';
 import { cn } from '../lib/cn.ts';
+import { isModShortcut, modShortcutAria } from '../lib/keyboard.ts';
 import { Button } from './button.tsx';
+import { ShortcutHint } from './shortcut-hint.tsx';
 
 export interface SearchBoxProps {
   value: string;
@@ -28,10 +30,6 @@ export interface SearchBoxProps {
   className?: string;
 }
 
-function isApplePlatform(): boolean {
-  return typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
-}
-
 /**
  * A search inside a page (filtering one list): a quiet, controlled input with a leading icon, a
  * clear button when it has a value, and optionally a keyboard shortcut (⌘K / Ctrl K) that
@@ -53,13 +51,11 @@ export function SearchBox({
   const placeholder = placeholderProp ?? t.common.search;
   const label = labelProp ?? t.common.search;
   const input = useRef<HTMLInputElement>(null);
-  const [apple] = useState(isApplePlatform);
 
   useEffect(() => {
     if (!shortcut) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'k' || event.altKey || event.shiftKey) return;
-      if (!(event.metaKey || event.ctrlKey)) return;
+      if (!isModShortcut(event, 'k')) return;
       event.preventDefault();
       input.current?.focus();
       input.current?.select();
@@ -84,7 +80,7 @@ export function SearchBox({
         id={id}
         type="search"
         aria-label={label}
-        aria-keyshortcuts={shortcut ? (apple ? 'Meta+K' : 'Control+K') : undefined}
+        aria-keyshortcuts={shortcut ? modShortcutAria('k') : undefined}
         autoComplete="off"
         spellCheck={false}
         value={value}
@@ -120,13 +116,10 @@ export function SearchBox({
         </Button>
       ) : (
         shortcut && (
-          <kbd
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 right-2 hidden h-5 -translate-y-1/2 select-none items-center gap-0.5 rounded-sm border bg-card px-1.5 font-medium font-sans text-xs text-muted-foreground sm:inline-flex peer-focus-visible:opacity-0"
-          >
-            {apple ? '⌘' : 'Ctrl'}
-            <span>K</span>
-          </kbd>
+          <ShortcutHint
+            letter="k"
+            className="absolute top-1/2 right-2 -translate-y-1/2 peer-focus-visible:opacity-0"
+          />
         )
       )}
     </div>

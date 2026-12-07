@@ -80,6 +80,19 @@ export const sharedEn = {
       removeGenerated: 'Remove the generated face',
       another: 'Another one',
     },
+    assistantDock: {
+      /** The bar, collapsed: "Ask Artemis". */
+      ask: (name: string) => `Ask ${name}`,
+      /** The panel, as a region of the page. */
+      label: (name: string) => `${name}, the assistant`,
+      /** The title of the frame holding the assistant's page. */
+      frameTitle: (name: string) => `${name}, the assistant`,
+      openIn: (name: string) => `Open in ${name}`,
+      close: 'Close the assistant',
+      loading: (name: string) => `Loading ${name}`,
+      unreachableTitle: (name: string) => `Unable to reach ${name}`,
+      unreachableDescription: 'The assistant is not answering. Everything else works as before.',
+    },
     attachmentChip: {
       remove: (name: string) => `Remove ${name}`,
       uploading: (name: string) => `Uploading ${name}`,
@@ -213,6 +226,19 @@ export const sharedEn = {
       'An administrator enrolls it from the platform’s administration, which reads its manifest here. If the platform cannot reach this address, paste the manifest below under Applications › Enroll. This page goes on by itself once it is done.',
     reviewEnrollment: 'Enroll it',
     redirectingToSignIn: 'Redirecting you to sign in',
+    entityPicker: {
+      search: 'Search',
+      /** Its button: what it does with the entities picked. */
+      add: 'Add',
+      addCount: (count: number) => (count === 1 ? 'Add 1' : `Add ${count}`),
+      noResults: 'Nothing matches.',
+      empty: 'Nothing here yet.',
+      failed: 'Unable to load them. Try again in a moment.',
+      /** Some providers did not answer: "Google can't be reached right now." */
+      unavailable: (names: string, _count: number) => `${names} can't be reached right now.`,
+      selected: (title: string) => `${title}, selected`,
+      untitled: 'Untitled',
+    },
   },
 };
 

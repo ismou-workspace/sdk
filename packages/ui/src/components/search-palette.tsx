@@ -3,10 +3,12 @@ import { CaretRightIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/reac
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import * as React from 'react';
 import { cn } from '../lib/cn.ts';
+import { isModShortcut, modShortcutAria } from '../lib/keyboard.ts';
 import { Button } from './button.tsx';
 import { DialogOverlay } from './dialog.tsx';
 import { Identity } from './identity.tsx';
 import { SectionLabel } from './section-label.tsx';
+import { ShortcutHint } from './shortcut-hint.tsx';
 import { Spinner } from './spinner.tsx';
 
 /** One thing found: picking it opens it. */
@@ -68,10 +70,6 @@ export interface SearchPaletteProps {
   shortcut?: boolean;
   /** Told when the palette opens and closes. */
   onOpenChange?: (open: boolean) => void;
-}
-
-function isApplePlatform(): boolean {
-  return typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform);
 }
 
 /** A text compared the way people type it: lower case, without accents. */
@@ -249,7 +247,6 @@ export function SearchPalette({
   const m = t.ui.searchPalette;
   const placeholder = placeholderProp ?? m.search;
   const [open, setOpenState] = React.useState(false);
-  const [apple] = React.useState(isApplePlatform);
   const [activeIndex, setActiveIndex] = React.useState(0);
   const listId = React.useId();
   const list = React.useRef<HTMLDivElement>(null);
@@ -270,8 +267,7 @@ export function SearchPalette({
   React.useEffect(() => {
     if (!shortcut) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key.toLowerCase() !== 'k' || event.altKey || event.shiftKey) return;
-      if (!(event.metaKey || event.ctrlKey)) return;
+      if (!isModShortcut(event, 'k')) return;
       event.preventDefault();
       setOpen(true);
     };
@@ -342,20 +338,12 @@ export function SearchPalette({
         <button
           type="button"
           data-slot="search-palette-trigger"
-          aria-keyshortcuts={shortcut ? (apple ? 'Meta+K' : 'Control+K') : undefined}
+          aria-keyshortcuts={shortcut ? modShortcutAria('k') : undefined}
           className="flex h-9 w-full min-w-0 items-center gap-2 rounded-md bg-panel px-3 text-left text-muted-foreground text-sm shadow-xs shadow-foreground/2 outline-none transition-colors hover:text-foreground focus-ring"
         >
           <MagnifyingGlassIcon aria-hidden className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{placeholder}</span>
-          {shortcut && (
-            <kbd
-              aria-hidden
-              className="pointer-events-none hidden h-5 select-none items-center gap-0.5 rounded-sm border bg-card px-1.5 font-medium font-sans text-muted-foreground text-xs sm:inline-flex"
-            >
-              {apple ? '⌘' : 'Ctrl'}
-              <span>K</span>
-            </kbd>
-          )}
+          {shortcut && <ShortcutHint letter="k" />}
         </button>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>

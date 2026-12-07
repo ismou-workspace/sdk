@@ -8,21 +8,37 @@ export function Sheet(props: React.ComponentProps<typeof DialogPrimitive.Root>) 
   return <DialogPrimitive.Root data-slot="sheet" {...props} />;
 }
 
-export interface SheetContentProps extends React.ComponentProps<typeof DialogPrimitive.Content> {
+export interface SheetContentProps
+  extends Omit<React.ComponentProps<typeof DialogPrimitive.Content>, 'forceMount'> {
   /** `md` for a detail, `lg` for a review with more to read. */
   size?: 'md' | 'lg';
+  /**
+   * Its content stays mounted, hidden, while the sheet is closed: a frame it holds keeps its page
+   * (the assistant's conversation). Only for a `Sheet` with `modal={false}`: a modal one would
+   * hide the page from assistive technologies even while closed. It has no overlay.
+   */
+  keepMounted?: boolean;
 }
 
 /** Full height, flush with the right edge: a `SheetHeader`, a `SheetBody`, maybe a `SheetFooter`. */
-export function SheetContent({ size = 'md', className, children, ...props }: SheetContentProps) {
+export function SheetContent({
+  size = 'md',
+  keepMounted = false,
+  className,
+  children,
+  ...props
+}: SheetContentProps) {
+  const forceMount = keepMounted ? (true as const) : undefined;
   return (
-    <DialogPrimitive.Portal>
-      <DialogOverlay />
+    <DialogPrimitive.Portal forceMount={forceMount}>
+      {!keepMounted && <DialogOverlay />}
       <DialogPrimitive.Content
         data-slot="sheet-content"
+        forceMount={forceMount}
         className={cn(
           'data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right fixed inset-y-0 right-0 z-50 flex h-svh w-full flex-col border-l bg-popover text-popover-foreground shadow-lg outline-none duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in',
           size === 'md' ? 'sm:max-w-lg' : 'sm:max-w-xl',
+          keepMounted && 'data-[state=closed]:hidden',
           className,
         )}
         {...props}

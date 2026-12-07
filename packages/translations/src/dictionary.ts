@@ -28,6 +28,20 @@ export type CorePermissionNamespace = CorePermission extends `${infer Namespace}
   ? Namespace
   : never;
 
+/**
+ * The permissions an app may request on every entity type (`*:read`): those most types have by
+ * name, and a sentence for any other.
+ */
+export interface AnyTypePermissionTranslation {
+  /** The heading they are grouped under. */
+  heading: string;
+  read: PermissionTranslation;
+  write: PermissionTranslation;
+  share: PermissionTranslation;
+  /** Any other permission, by its name (`delete-occurrence`). */
+  other: (name: string) => PermissionTranslation;
+}
+
 /** Every level a share dialog shows: the three a share grants, a custom one, and the owner. */
 export type ShareDialogLevel = ShareLevel | 'custom' | 'owner';
 
@@ -38,6 +52,8 @@ export type ShareDialogLevel = ShareLevel | 'custom' | 'owner';
 export interface Dictionary {
   entities: Record<EntityName, EntityTranslation>;
   permissions: Record<CorePermission, PermissionTranslation>;
+  /** Permissions on every entity type, as manifests request them (`*:read`). */
+  anyTypePermissions: AnyTypePermissionTranslation;
   /** Headings used when core permissions are grouped by namespace. */
   permissionNamespaces: Record<CorePermissionNamespace, string>;
   /** Levels of a share (share dialogs). */

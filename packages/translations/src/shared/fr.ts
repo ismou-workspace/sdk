@@ -77,6 +77,16 @@ export const sharedFr: Translation<SharedMessages> = {
       removeGenerated: 'Retirer le visage généré',
       another: 'Un autre',
     },
+    assistantDock: {
+      ask: (name: string) => `Demander à ${name}`,
+      label: (name: string) => `${name}, l’assistant`,
+      frameTitle: (name: string) => `${name}, l’assistant`,
+      openIn: (name: string) => `Ouvrir dans ${name}`,
+      close: 'Fermer l’assistant',
+      loading: (name: string) => `Chargement de ${name}`,
+      unreachableTitle: (name: string) => `Impossible de joindre ${name}`,
+      unreachableDescription: 'L’assistant ne répond pas. Tout le reste fonctionne comme avant.',
+    },
     attachmentChip: {
       remove: (name: string) => `Retirer ${name}`,
       uploading: (name: string) => `Envoi de ${name}`,
@@ -204,5 +214,17 @@ export const sharedFr: Translation<SharedMessages> = {
       'Un administrateur l’enrôle depuis l’administration de la plateforme, qui lit son manifeste ici. Si la plateforme ne peut pas joindre cette adresse, collez le manifeste ci-dessous sous Applications › Enrôler. Cette page continue d’elle-même une fois que c’est fait.',
     reviewEnrollment: 'L’enrôler',
     redirectingToSignIn: 'Redirection vers la connexion',
+    entityPicker: {
+      search: 'Rechercher',
+      add: 'Ajouter',
+      addCount: (count: number) => `Ajouter ${count}`,
+      noResults: 'Aucun résultat.',
+      empty: 'Rien pour l’instant.',
+      failed: 'Impossible de les charger. Réessayez dans un instant.',
+      unavailable: (names: string, count: number) =>
+        `${names} ${count === 1 ? 'est injoignable' : 'sont injoignables'} pour le moment.`,
+      selected: (title: string) => `${title}, sélectionné`,
+      untitled: 'Sans titre',
+    },
   },
 };
