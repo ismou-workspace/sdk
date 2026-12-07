@@ -38,6 +38,13 @@ export const ASSISTANT_LIMITS = {
   frameHeight: 2_000,
 } as const;
 
+/**
+ * The query parameter the dock adds to the embed's URL: the app's primary colour (its
+ * `data-primary`, a palette colour's name), which the embed draws with. The embed takes only a
+ * palette colour's name from it.
+ */
+export const ASSISTANT_EMBED_COLOR_PARAM = 'color';
+
 /** The length in bytes of a value written as JSON (UTF-8). */
 export function jsonByteLength(value: unknown): number {
   return new TextEncoder().encode(JSON.stringify(value) ?? '').length;

@@ -1,5 +1,6 @@
 export { AppAccountMenu } from './app-account-menu.tsx';
 export { useLauncherApps } from './app-launcher.tsx';
+export { assistantEmbedSrc, assistantHostColor } from './assistant/assistant-color.ts';
 export { ASSISTANT_READY_TIMEOUT_MS, AssistantDock } from './assistant/assistant-dock.tsx';
 export { canFrameAssistant } from './assistant/assistant-framing.ts';
 export {

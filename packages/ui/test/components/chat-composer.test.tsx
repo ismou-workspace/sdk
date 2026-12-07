@@ -71,22 +71,22 @@ describe('ChatComposer', () => {
     expect(onStop).toHaveBeenCalledOnce();
   });
 
-  it('lays out as one line, its icon a spinner while the answer is written', () => {
-    const { input } = renderComposer({
-      layout: 'bar',
-      icon: <svg data-testid="icon" />,
-      aside: <a href="/conversation">Open</a>,
-    });
+  it('lays out as one line, its icon kept while the answer is written', () => {
+    const { input } = renderComposer({ layout: 'bar', icon: <svg data-testid="icon" /> });
 
     const form = input.closest('form') as HTMLFormElement;
     expect(form.dataset.layout).toBe('bar');
     expect(screen.getByTestId('icon')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'Open' })).toBeTruthy();
     cleanup();
 
+    // The icon shows the answer being written itself (a thinking mascot).
     renderComposer({ layout: 'bar', icon: <svg data-testid="icon" />, running: true });
-    expect(screen.queryByTestId('icon')).toBeNull();
-    // The busy form says it; the spinner is only seen.
+    expect(screen.getByTestId('icon')).toBeTruthy();
+    expect(screen.queryByRole('status', { hidden: true })).toBeNull();
+    cleanup();
+
+    // Without an icon, a spinner stands for it; the busy form says it, the spinner is only seen.
+    renderComposer({ layout: 'bar', running: true });
     expect(screen.getByRole('status', { hidden: true })).toBeTruthy();
     expect(screen.getByPlaceholderText('Message').closest('form')?.getAttribute('aria-busy')).toBe(
       'true',

@@ -42,10 +42,11 @@ export interface ChatComposerProps {
   /** Bottom left, beside the send button: an attach button, choices for the answer. */
   tools?: React.ReactNode;
   layout?: ChatComposerLayout;
-  /** In a bar, before the text: whose composer it is. A spinner stands for it while `running`. */
+  /**
+   * In a bar, before the text: whose composer it is (a `Mascot`, thinking while `running`), seen
+   * only (`aria-hidden`) or a button. Without one, a spinner shows while `running`.
+   */
   icon?: React.ReactNode;
-  /** In a bar, between the text and the buttons: a discreet link. */
-  aside?: React.ReactNode;
   autoFocus?: boolean;
   /**
    * Each new value puts the focus in the text: what asks for it from elsewhere (the assistant's
@@ -85,7 +86,6 @@ export function ChatComposer({
   tools,
   layout = 'stacked',
   icon,
-  aside,
   autoFocus = false,
   focusRequest,
   disabled = false,
@@ -316,18 +316,12 @@ export function ChatComposer({
             {(icon || running) && (
               <span
                 data-slot="chat-composer-icon"
-                aria-hidden
                 className="flex size-8 shrink-0 items-center justify-center text-primary [&_svg]:size-5"
               >
-                {running ? <Spinner className="text-primary" /> : icon}
+                {icon ?? <Spinner aria-hidden className="text-primary" />}
               </span>
             )}
             {input}
-            {aside && (
-              <div className="flex h-8 shrink-0 items-center text-muted-foreground text-xs">
-                {aside}
-              </div>
-            )}
             {buttons}
           </div>
         )

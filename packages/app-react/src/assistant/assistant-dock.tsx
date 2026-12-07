@@ -4,6 +4,7 @@ import { type AssistantDockStatus, AssistantDock as AssistantDockView } from '@i
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAppSession } from '../use-app-session.ts';
 import { isCurrentAppEntry, useLauncher } from '../use-launcher.ts';
+import { assistantEmbedSrc } from './assistant-color.ts';
 import { canFrameAssistant } from './assistant-framing.ts';
 import { useAssistantRegistry } from './use-assistant.ts';
 import { useAssistantBridge } from './use-assistant-bridge.ts';
@@ -69,6 +70,8 @@ function ConnectedDock({
 
   const external =
     !current || !canFrameAssistant(assistant.embedUrl, window.location.href, session.coreUrl);
+  // The embed draws with this app's colour.
+  const [src] = useState(() => assistantEmbedSrc(assistant.embedUrl));
 
   // The embed says `ready` in time, or the dock says it can't be reached.
   useEffect(() => {
@@ -125,7 +128,7 @@ function ConnectedDock({
         <iframe
           key={load}
           ref={frame}
-          src={assistant.embedUrl}
+          src={src}
           title={m.frameTitle(assistant.name)}
           allow={FRAME_ALLOW}
           sandbox={FRAME_SANDBOX}

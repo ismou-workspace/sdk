@@ -43,7 +43,6 @@ import {
   LockIcon,
   PaletteIcon,
   PlusIcon,
-  SparkleIcon,
   SquaresFourIcon,
   StarIcon,
   TagIcon,
@@ -572,7 +571,14 @@ function PreviewAssistant() {
     >
       <Stack gap="sm">
         {answer && (
-          <FloatingCard title="Artemis" onClose={() => setAnswer('')}>
+          <FloatingCard
+            title={
+              <TextLink href="?app=artemis" external muted>
+                Your week
+              </TextLink>
+            }
+            onClose={() => setAnswer('')}
+          >
             <Text>{answer}</Text>
           </FloatingCard>
         )}
@@ -582,13 +588,8 @@ function PreviewAssistant() {
           onValueChange={setValue}
           onSubmit={ask}
           running={running}
-          icon={<SparkleIcon weight="fill" />}
+          icon={<Mascot size={20} thinking={running} />}
           placeholder="Ask Artemis"
-          aside={
-            <TextLink href="?app=artemis" className="font-normal text-muted-foreground">
-              Open in Artemis
-            </TextLink>
-          }
         />
       </Stack>
     </AssistantDock>

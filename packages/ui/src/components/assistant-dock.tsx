@@ -1,13 +1,13 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
-import { ArrowSquareOutIcon, PlugsIcon, SparkleIcon } from '@phosphor-icons/react';
+import { ArrowSquareOutIcon, PlugsIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 import { useAssistantShown } from '../layout/app-frame-context.ts';
 import { cn } from '../lib/cn.ts';
 import { isModShortcut } from '../lib/keyboard.ts';
+import { Mascot } from '../mascot/mascot.tsx';
 import { AssistantBar, AssistantSurface } from './assistant-bar.tsx';
 import { Button } from './button.tsx';
 import { ChatComposer } from './chat-composer.tsx';
-import { Spinner } from './spinner.tsx';
 
 /** The letter of the assistant's shortcut, with ⌘ or Ctrl: J. */
 export const ASSISTANT_DOCK_SHORTCUT = 'j';
@@ -86,7 +86,7 @@ export function AssistantDock({
         <AssistantSurface>
           <AssistantBar
             href={openUrl}
-            icon={<SparkleIcon weight="fill" />}
+            icon={<Mascot size={20} />}
             action={<ArrowSquareOutIcon aria-hidden className="mx-2 size-4 shrink-0" />}
           >
             {m.ask(name)}
@@ -115,7 +115,7 @@ export function AssistantDock({
                 onValueChange={() => {}}
                 onSubmit={() => {}}
                 canSubmit={false}
-                icon={<Spinner aria-label={m.loading(name)} className="text-primary" />}
+                icon={<Mascot size={20} label={m.loading(name)} thinking />}
                 placeholder={m.ask(name)}
                 disabled
               />

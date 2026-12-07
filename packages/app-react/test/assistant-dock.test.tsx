@@ -124,7 +124,8 @@ describe('AssistantDock', () => {
     renderDock(launcherWith(ARTEMIS));
     await findFrame();
 
-    expect(frame().getAttribute('src')).toBe(ARTEMIS.embedUrl);
+    // It tells the embed the app's colour (blue, the default).
+    expect(frame().getAttribute('src')).toBe(`${ARTEMIS.embedUrl}?color=blue`);
     expect(frame().getAttribute('allow')).toBe('microphone; clipboard-write');
     expect(frame().getAttribute('sandbox')?.split(' ')).toEqual([
       'allow-scripts',
