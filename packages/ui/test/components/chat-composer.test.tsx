@@ -35,6 +35,24 @@ describe('ChatComposer', () => {
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 
+  it('takes the focus each time it is asked for it', () => {
+    const props = {
+      value: '',
+      onValueChange: () => {},
+      onSubmit: () => {},
+      placeholder: 'Message',
+    };
+    const { rerender } = render(<ChatComposer {...props} />);
+    const input = screen.getByPlaceholderText('Message');
+    expect(document.activeElement).not.toBe(input);
+
+    rerender(<ChatComposer {...props} focusRequest={1} />);
+    expect(document.activeElement).toBe(input);
+    input.blur();
+    rerender(<ChatComposer {...props} focusRequest={2} />);
+    expect(document.activeElement).toBe(input);
+  });
+
   it('sends nothing while the text is empty', () => {
     const { onSubmit, input } = renderComposer({ value: '   ' });
 

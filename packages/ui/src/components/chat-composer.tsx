@@ -34,6 +34,11 @@ export interface ChatComposerProps {
   /** Bottom left, beside the send button: an attach button, choices for the answer. */
   tools?: React.ReactNode;
   autoFocus?: boolean;
+  /**
+   * Each new value puts the focus in the text: what asks for it from elsewhere (the assistant's
+   * dock opening) counts up. None, or 0, asks nothing.
+   */
+  focusRequest?: number;
   disabled?: boolean;
   className?: string;
 }
@@ -66,12 +71,16 @@ export function ChatComposer({
   attachments,
   tools,
   autoFocus = false,
+  focusRequest,
   disabled = false,
   className,
 }: ChatComposerProps) {
   const t = useSharedMessages().ui.chatComposer;
   const sendable = canSubmit && !running && !disabled;
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
+  React.useEffect(() => {
+    if (focusRequest) inputRef.current?.focus();
+  }, [focusRequest]);
   const recorder = useAudioRecorder();
   const [transcribing, setTranscribing] = React.useState(false);
   // Where the caret last was in the text: the bar's buttons take the focus away.
