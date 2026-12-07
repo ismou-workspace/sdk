@@ -99,7 +99,8 @@ export function TimeGrid({ columns, hourLabel }: TimeGridProps) {
           </div>
         ))}
       </div>
-      <div ref={body} className="min-h-0 flex-1 overflow-y-auto">
+      {/* The last hours scroll past the assistant's composer, when one floats over the panels. */}
+      <div ref={body} className="min-h-0 flex-1 overflow-y-auto pb-(--frame-clearance)">
         <div className="relative flex h-288">
           <div className="relative w-14 shrink-0">
             {hours.slice(1).map((hour) => (
