@@ -5,12 +5,13 @@ import {
   type AppSwitcherEntry,
   AssistantDock,
   type AssistantDockStatus,
-  appFaviconSvg,
   Badge,
+  ChatComposer,
   ColorDot,
   EmptyState,
   EntityAvatar,
   FileTypeIcon,
+  FloatingCard,
   IconMark,
   Mascot,
   PageHeader,
@@ -24,6 +25,7 @@ import {
   SidebarNavSection,
   Stack,
   Text,
+  TextLink,
 } from '@ismou-workspace/ui';
 import type { AppBrand } from '@ismou-workspace/ui/brand';
 import {
@@ -41,6 +43,7 @@ import {
   LockIcon,
   PaletteIcon,
   PlusIcon,
+  SparkleIcon,
   SquaresFourIcon,
   StarIcon,
   TagIcon,
@@ -512,62 +515,82 @@ function matches(thing: Thing, query: string): boolean {
 /** The apps offering the assistant at their bottom: not the assistant itself, nor the others. */
 const WITH_ASSISTANT: readonly PreviewApp[] = ['drive', 'contacts', 'calendar'];
 
-type AssistantPreset = 'closed' | 'open' | 'loading' | 'unreachable' | 'external';
+type AssistantPreset = 'ready' | 'answer' | 'loading' | 'unreachable' | 'external';
 
 const ASSISTANT_PRESETS: readonly AssistantPreset[] = [
-  'closed',
-  'open',
+  'ready',
+  'answer',
   'loading',
   'unreachable',
   'external',
 ];
 
+const PREVIEW_ANSWER =
+  'Your week holds three events: the design review on Tuesday, lunch with Ada on Wednesday and the release on Friday.';
+
 /**
- * The assistant's dock, its page drawn in place of Artemis's. `?assistant=open` opens it,
- * `loading` and `unreachable` hold it in those states, `external` makes the bar a link.
+ * The assistant's dock, Artemis's page drawn in place of its frame: its composer, answering
+ * a question after a moment in a closable card. `?assistant=answer` shows an answer,
+ * `loading` and `unreachable` hold the dock in those states, `external` makes it a link.
  */
 function PreviewAssistant() {
   const [preset] = useState<AssistantPreset>(() => {
     const value = new URLSearchParams(window.location.search).get('assistant');
-    return ASSISTANT_PRESETS.find((candidate) => candidate === value) ?? 'closed';
+    return ASSISTANT_PRESETS.find((candidate) => candidate === value) ?? 'ready';
   });
-  const [open, setOpen] = useState(preset !== 'closed' && preset !== 'external');
   const [status, setStatus] = useState<AssistantDockStatus>(
-    preset === 'loading' || preset === 'unreachable'
-      ? preset
-      : preset === 'open'
-        ? 'ready'
-        : 'idle',
+    preset === 'loading' || preset === 'unreachable' ? preset : 'ready',
   );
-  const [iconUrl] = useState(
-    () => `data:image/svg+xml,${encodeURIComponent(appFaviconSvg('artemis'))}`,
-  );
+  const [value, setValue] = useState('');
+  const [running, setRunning] = useState(false);
+  const [answer, setAnswer] = useState(preset === 'answer' ? PREVIEW_ANSWER : '');
 
-  // Loads on the first hover, focus or open, as the frame does, answering after a moment.
-  const load = () => {
-    if (status !== 'idle') return;
-    setStatus('loading');
-    setTimeout(() => setStatus('ready'), 800);
+  // Answers after a moment, word by word, as a stream would.
+  const ask = () => {
+    setValue('');
+    setAnswer('');
+    setRunning(true);
+    const words = PREVIEW_ANSWER.split(' ');
+    words.forEach((_, index) => {
+      setTimeout(
+        () => {
+          setAnswer(words.slice(0, index + 1).join(' '));
+          if (index === words.length - 1) setRunning(false);
+        },
+        900 + index * 60,
+      );
+    });
   };
 
   return (
     <AssistantDock
       name="Artemis"
-      iconUrl={iconUrl}
-      open={open}
-      onOpenChange={setOpen}
       openUrl="?app=artemis"
       external={preset === 'external'}
       status={status}
-      onIntent={preset === 'closed' || preset === 'open' ? load : undefined}
       onRetry={() => setStatus('ready')}
     >
-      {status === 'ready' && (
-        <Stack gap="sm" align="center" className="h-full justify-center p-6 text-center">
-          <Mascot size={48} />
-          <Text muted>Artemis's page, framed here: the conversation and its composer.</Text>
-        </Stack>
-      )}
+      <Stack gap="sm">
+        {answer && (
+          <FloatingCard title="Artemis" onClose={() => setAnswer('')}>
+            <Text>{answer}</Text>
+          </FloatingCard>
+        )}
+        <ChatComposer
+          layout="bar"
+          value={value}
+          onValueChange={setValue}
+          onSubmit={ask}
+          running={running}
+          icon={<SparkleIcon weight="fill" />}
+          placeholder="Ask Artemis…"
+          aside={
+            <TextLink href="?app=artemis" className="font-normal text-muted-foreground">
+              Open in Artemis
+            </TextLink>
+          }
+        />
+      </Stack>
     </AssistantDock>
   );
 }

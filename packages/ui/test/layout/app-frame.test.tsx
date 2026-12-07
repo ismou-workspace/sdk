@@ -1,6 +1,7 @@
 import { HouseIcon, UsersIcon } from '@phosphor-icons/react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AssistantDock } from '../../src/components/assistant-dock.tsx';
 import { AppFrame } from '../../src/layout/app-frame.tsx';
 import { SidebarNav, SidebarNavItem, SidebarNavSection } from '../../src/layout/sidebar-nav.tsx';
 
@@ -200,7 +201,7 @@ describe('AppFrame', () => {
     expect(main.firstElementChild?.textContent).toBe('Page content');
   });
 
-  it('puts the assistant under the panels, across the page', () => {
+  it('floats the assistant over the bottom of the panels', () => {
     render(
       <AppFrame appIcon={null} appName="Calendar" navigation={null} assistant={<p>Assistant</p>}>
         <p>Page content</p>
@@ -208,8 +209,26 @@ describe('AppFrame', () => {
     );
     const main = screen.getByRole('main');
     const panels = main.querySelector('[data-slot="app-frame-panels"]') as HTMLElement;
+    const layer = panels.querySelector('[data-slot="app-frame-assistant"]') as HTMLElement;
 
-    expect(panels.textContent).toBe('Page content');
-    expect(panels.nextElementSibling?.textContent).toBe('Assistant');
+    expect(panels.firstElementChild?.textContent).toBe('Page content');
+    expect(layer.textContent).toBe('Assistant');
+    expect(layer.className).toContain('pointer-events-none');
+  });
+
+  it('says when an assistant is shown, so floating elements stand above it', () => {
+    render(
+      <AppFrame
+        appIcon={null}
+        appName="Calendar"
+        navigation={null}
+        assistant={<AssistantDock name="Artemis" openUrl="https://artemis.example.com/" />}
+      >
+        <p>Page content</p>
+      </AppFrame>,
+    );
+
+    const frame = document.querySelector('[data-slot="app-frame"]') as HTMLElement;
+    expect(frame.hasAttribute('data-assistant')).toBe(true);
   });
 });

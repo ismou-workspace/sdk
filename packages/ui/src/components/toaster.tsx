@@ -7,8 +7,8 @@ import { Toaster as SonnerToaster, toast } from 'sonner';
  */
 export { toast };
 
-/** Above the assistant's bar: its height, the frame's padding and the toasts' own gap. */
-const RAISED_OFFSET = { bottom: '4.5rem' };
+/** Above the assistant's bar: its height, where it floats and the toasts' own gap. */
+const RAISED_OFFSET = { bottom: '5.5rem' };
 
 export interface ToasterProps {
   /** Toasts rise above the assistant's bar at the bottom of the frame, never covering it. */

@@ -3,7 +3,7 @@ import { LocaleProvider, useSharedMessages } from '@ismou-workspace/translations
 import { Button, FullPageMessage, RetryMessage } from '@ismou-workspace/ui';
 import { navigateToUrl } from '@ismou-workspace/web-kit';
 import { useQuery } from '@tanstack/react-query';
-import { type ReactNode, useEffect } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { fetchAppSessionState } from './app-session.api.ts';
 import { AssistantRegistryContext, useNewAssistantRegistry } from './assistant/use-assistant.ts';
 import { sessionRedirectUrl } from './session-redirect.ts';
@@ -31,14 +31,24 @@ export const SIGN_IN_POPUP_NAME = 'ismou-sign-in';
 /** Its size: the core's sign-in page fits. */
 const SIGN_IN_POPUP_FEATURES = 'popup,width=480,height=720';
 
+/** While its sign-in popup may be open, the page reads the session this often… */
+export const SIGN_IN_POLL_MS = 1500;
+
+/** …for this long at most. */
+const SIGN_IN_POLL_LIMIT_MS = 10 * 60_000;
+
 /**
  * How a signed-out person signs in. By default the browser goes to sign in, and comes back. A
  * page framed by another app can't: the core's sign-in and consent pages refuse to be framed.
  * It signs in by popup: a "Connect" button opens sign-in in a popup, which comes back to
- * `returnPath` (a page of the app closing itself), and the session is read again each time the
- * window regains focus.
+ * `returnPath` (a page of the app closing itself); the session is read again each time the
+ * window regains focus, and every little while once the popup opened (a frame may never get
+ * the focus back). `signedOut` draws what a signed-out person sees instead of the full page
+ * (a framed page shown as one line), from `connect`, which opens the popup.
  */
-export type SignInMode = { kind: 'redirect' } | { kind: 'popup'; returnPath: string };
+export type SignInMode =
+  | { kind: 'redirect' }
+  | { kind: 'popup'; returnPath: string; signedOut?: (connect: () => void) => ReactNode };
 
 export interface PlatformProviderProps {
   children: ReactNode;
@@ -90,6 +100,17 @@ function PlatformGate({ children, signIn = { kind: 'redirect' } }: PlatformProvi
     return () => window.removeEventListener('focus', check);
   }, [popup, signedOut, refetch]);
 
+  // While the popup may be open: when it opened, so the session is read until signed in.
+  const [popupOpenedAt, setPopupOpenedAt] = useState<number | null>(null);
+  useEffect(() => {
+    if (popupOpenedAt === null || !signedOut) return;
+    const timer = setInterval(() => {
+      if (Date.now() - popupOpenedAt > SIGN_IN_POLL_LIMIT_MS) setPopupOpenedAt(null);
+      else void refetch();
+    }, SIGN_IN_POLL_MS);
+    return () => clearInterval(timer);
+  }, [popupOpenedAt, signedOut, refetch]);
+
   if (session.isError) {
     return (
       <RetryMessage
@@ -107,17 +128,16 @@ function PlatformGate({ children, signIn = { kind: 'redirect' } }: PlatformProvi
       return <UnenrolledPage session={session.data} />;
     case 'unauthenticated':
       if (popup && redirectUrl) {
+        const connect = () => {
+          window.open(redirectUrl, SIGN_IN_POPUP_NAME, SIGN_IN_POPUP_FEATURES);
+          setPopupOpenedAt(Date.now());
+        };
+        if (popup.signedOut) return popup.signedOut(connect);
         return (
           <FullPageMessage
             title={t.platform.connectTitle}
             description={t.platform.connectDescription}
-            action={
-              <Button
-                onClick={() => window.open(redirectUrl, SIGN_IN_POPUP_NAME, SIGN_IN_POPUP_FEATURES)}
-              >
-                {t.platform.connect}
-              </Button>
-            }
+            action={<Button onClick={connect}>{t.platform.connect}</Button>}
           />
         );
       }

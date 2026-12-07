@@ -1,5 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { useState } from 'react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AssistantDock, type AssistantDockStatus } from '../../src/components/assistant-dock.tsx';
 
@@ -12,112 +11,70 @@ const OPEN_URL = 'https://artemis.example.com/';
 
 function Dock({
   status,
-  onIntent,
   onRetry,
+  onFocusRequest,
   external,
 }: {
   status?: AssistantDockStatus;
-  onIntent?: () => void;
   onRetry?: () => void;
+  onFocusRequest?: () => void;
   external?: boolean;
 }) {
-  const [open, setOpen] = useState(false);
   return (
     <AssistantDock
       name="Artemis"
-      iconUrl="https://artemis.example.com/icon.svg"
-      open={open}
-      onOpenChange={setOpen}
       openUrl={OPEN_URL}
       external={external}
       status={status}
-      onIntent={onIntent}
       onRetry={onRetry}
+      onFocusRequest={onFocusRequest}
     >
       <iframe title="Artemis, the assistant" />
     </AssistantDock>
   );
 }
 
-const bar = () => screen.getByRole('button', { name: /Ask Artemis/ });
-const panel = () => screen.queryByRole('region', { name: 'Artemis, the assistant' });
+const frameBox = () =>
+  screen.getByTitle('Artemis, the assistant').closest('[data-slot="assistant-dock-frame"]');
 
 describe('AssistantDock', () => {
-  it('opens a panel from its bar, keeping the frame mounted while closed', () => {
-    const onIntent = vi.fn();
-    render(<Dock onIntent={onIntent} />);
+  it('stands for the assistant with a bar while its page loads, keeping the frame', () => {
+    render(<Dock status="loading" />);
 
-    expect(bar().getAttribute('aria-expanded')).toBe('false');
-    expect(bar().getAttribute('aria-keyshortcuts')).toBe('Control+J');
-    expect(panel()).toBeNull();
-    // Closed, the frame is kept (hidden), so its page goes on as it is.
-    expect(screen.getByTitle('Artemis, the assistant', { exact: true })).toBeTruthy();
-
-    fireEvent.click(bar());
-
-    expect(onIntent).toHaveBeenCalled();
-    expect(bar().getAttribute('aria-expanded')).toBe('true');
-    const region = panel() as HTMLElement;
-    expect(bar().getAttribute('aria-controls')).toBe(region.id);
-    const openIn = within(region).getByRole('link', { name: 'Open in Artemis' });
-    expect(openIn.getAttribute('href')).toBe(OPEN_URL);
-    expect(openIn.getAttribute('target')).toBe('_blank');
-    expect(within(region).getByTitle('Artemis, the assistant')).toBeTruthy();
+    expect(screen.getByRole('region', { name: 'Artemis, the assistant' })).toBeTruthy();
+    expect(screen.getByLabelText('Loading Artemis')).toBeTruthy();
+    const input = screen.getByPlaceholderText('Ask Artemis…') as HTMLTextAreaElement;
+    expect(input.disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement).disabled).toBe(true);
+    // Loading, the frame is there, out of sight.
+    expect(frameBox()?.className).toContain('invisible');
   });
 
-  it('puts the focus in its frame when it opens', async () => {
-    render(<Dock />);
+  it('shows the frame alone once the page is ready', () => {
+    render(<Dock status="ready" />);
 
-    fireEvent.click(bar());
-
-    await waitFor(() =>
-      expect(document.activeElement).toBe(screen.getByTitle('Artemis, the assistant')),
-    );
+    expect(frameBox()?.className).not.toContain('invisible');
+    expect(screen.queryByPlaceholderText('Ask Artemis…')).toBeNull();
   });
 
-  it('closes on its button and on Escape, giving the focus back to the bar', () => {
-    render(<Dock />);
+  it('says when the assistant is not answering, with a retry', () => {
+    const onRetry = vi.fn();
+    render(<Dock status="unreachable" onRetry={onRetry} />);
 
-    fireEvent.click(bar());
-    fireEvent.click(screen.getByRole('button', { name: 'Close the assistant' }));
-    expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(bar());
-
-    fireEvent.click(bar());
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Close the assistant' }), {
-      key: 'Escape',
-    });
-    expect(panel()).toBeNull();
-    expect(document.activeElement).toBe(bar());
+    expect(screen.getByRole('alert').textContent).toContain('Unable to reach Artemis');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(onRetry).toHaveBeenCalledOnce();
   });
 
-  it('opens and closes on Ctrl J and ⌘J', () => {
-    const onIntent = vi.fn();
-    render(<Dock onIntent={onIntent} />);
+  it('asks for the focus on Ctrl J and ⌘J', () => {
+    const onFocusRequest = vi.fn();
+    render(<Dock status="ready" onFocusRequest={onFocusRequest} />);
 
     fireEvent.keyDown(window, { key: 'j', ctrlKey: true });
-    expect(panel()).not.toBeNull();
-    expect(onIntent).toHaveBeenCalledTimes(1);
-
     fireEvent.keyDown(window, { key: 'J', metaKey: true });
-    expect(panel()).toBeNull();
+    fireEvent.keyDown(window, { key: 'j' });
 
-    // Another letter, or Shift, is left to the page.
-    fireEvent.keyDown(window, { key: 'j', ctrlKey: true, shiftKey: true });
-    fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-    expect(panel()).toBeNull();
-  });
-
-  it('shows the page loading, then failing, with a retry', () => {
-    const onRetry = vi.fn();
-    const { rerender } = render(<Dock status="loading" />);
-    fireEvent.click(bar());
-    expect(screen.getByLabelText('Loading Artemis')).toBeTruthy();
-
-    rerender(<Dock status="unreachable" onRetry={onRetry} />);
-    expect(screen.getByText('Unable to reach Artemis')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(onRetry).toHaveBeenCalled();
+    expect(onFocusRequest).toHaveBeenCalledTimes(2);
   });
 
   it('is a link to a new tab when the assistant cannot be framed', () => {
@@ -128,27 +85,9 @@ describe('AssistantDock', () => {
     const link = screen.getByRole('link', { name: /Ask Artemis/ });
     expect(link.getAttribute('href')).toBe(OPEN_URL);
     expect(link.getAttribute('target')).toBe('_blank');
-    expect(screen.queryByRole('button', { name: /Ask Artemis/ })).toBeNull();
     expect(screen.queryByTitle('Artemis, the assistant')).toBeNull();
 
     fireEvent.keyDown(window, { key: 'j', ctrlKey: true });
     expect(open).toHaveBeenCalledWith(OPEN_URL, '_blank', 'noopener');
-  });
-
-  it('is a sheet on small screens, which leaves the page usable', () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({
-      matches: false,
-      media: query,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }));
-    render(<Dock />);
-
-    fireEvent.click(bar());
-    const sheet = screen.getByRole('dialog', { name: 'Artemis' });
-    expect(within(sheet).getByRole('link', { name: 'Open in Artemis' })).toBeTruthy();
-    expect(within(sheet).getByTitle('Artemis, the assistant')).toBeTruthy();
-    // Not modal: the bar stays reachable.
-    expect(bar().closest('[aria-hidden="true"]')).toBeNull();
   });
 });

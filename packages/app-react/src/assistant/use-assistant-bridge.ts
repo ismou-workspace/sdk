@@ -23,19 +23,24 @@ export interface AssistantBridgeOptions {
   registry: AssistantRegistry | null;
   /** Each load of the frame: the embed says `ready` again. */
   load: number;
-  open: boolean;
+  /**
+   * Each new value asks the embed to focus its composer (the assistant's shortcut, on the page):
+   * at once, or as soon as it is ready. None, or 0, asks nothing.
+   */
+  focusRequest?: number;
   /** The embed said `ready`. */
   onReady: () => void;
-  /** Escape pressed inside the frame. */
+  /** The embed's height, in CSS pixels: the frame takes it. */
+  onSize: (height: number) => void;
+  /** Escape, or the assistant's shortcut, inside the frame: the focus goes back to the page. */
   onClose: () => void;
-  /** The dock's shortcut pressed inside the frame. */
-  onToggle: () => void;
 }
 
 /**
  * The host's side of the assistant bridge (see `docs/architecture/assistant.md`): answers the
  * embed's `ready` with `hello`, sends what the page shows on each change, runs the actions the
- * embed asks for, and trusts only its frame, from the embed's origin.
+ * embed asks for, sizes its frame as the embed says, and trusts only its frame, from the
+ * embed's origin.
  */
 export function useAssistantBridge({
   frame,
@@ -43,14 +48,16 @@ export function useAssistantBridge({
   host,
   registry,
   load,
-  open,
+  focusRequest = 0,
   onReady,
+  onSize,
   onClose,
-  onToggle,
 }: AssistantBridgeOptions): void {
   const ready = useRef(false);
-  const latest = useRef({ host, registry, onReady, onClose, onToggle, open });
-  latest.current = { host, registry, onReady, onClose, onToggle, open };
+  // A focus asked for before the embed was ready: sent once it is.
+  const focusPending = useRef(false);
+  const latest = useRef({ host, registry, onReady, onSize, onClose });
+  latest.current = { host, registry, onReady, onSize, onClose };
 
   useEffect(() => {
     const origin = originOf(embedUrl);
@@ -102,17 +109,18 @@ export function useAssistantBridge({
           ready.current = true;
           post(assistantMessage({ type: 'hello', host: current.host, title: document.title }));
           sendContext();
-          if (current.open) post(assistantMessage({ type: 'focus' }));
+          if (focusPending.current) post(assistantMessage({ type: 'focus' }));
+          focusPending.current = false;
           current.onReady();
+          return;
+        case 'size':
+          current.onSize(message.height);
           return;
         case 'run-action':
           if (ready.current) void runAction(message);
           return;
         case 'close':
           current.onClose();
-          return;
-        case 'toggle':
-          current.onToggle();
           return;
       }
     };
@@ -125,11 +133,14 @@ export function useAssistantBridge({
     };
   }, [frame, embedUrl, load]);
 
-  // Opened, the embed puts the focus in its composer.
+  // Asked for, the embed puts the focus in its composer.
   useEffect(() => {
-    if (!open || !ready.current) return;
+    if (!focusRequest) return;
     const origin = originOf(embedUrl);
-    if (origin)
-      frame.current?.contentWindow?.postMessage(assistantMessage({ type: 'focus' }), origin);
-  }, [open, frame, embedUrl]);
+    if (!ready.current || !origin) {
+      focusPending.current = true;
+      return;
+    }
+    frame.current?.contentWindow?.postMessage(assistantMessage({ type: 'focus' }), origin);
+  }, [focusRequest, frame, embedUrl]);
 }

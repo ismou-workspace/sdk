@@ -79,13 +79,12 @@ export const sharedFr: Translation<SharedMessages> = {
     },
     assistantDock: {
       ask: (name: string) => `Demander à ${name}`,
+      placeholder: (name: string) => `Demander à ${name}…`,
       label: (name: string) => `${name}, l’assistant`,
       frameTitle: (name: string) => `${name}, l’assistant`,
       openIn: (name: string) => `Ouvrir dans ${name}`,
-      close: 'Fermer l’assistant',
       loading: (name: string) => `Chargement de ${name}`,
-      unreachableTitle: (name: string) => `Impossible de joindre ${name}`,
-      unreachableDescription: 'L’assistant ne répond pas. Tout le reste fonctionne comme avant.',
+      unreachable: (name: string) => `Impossible de joindre ${name}`,
     },
     attachmentChip: {
       remove: (name: string) => `Retirer ${name}`,

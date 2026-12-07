@@ -81,17 +81,17 @@ export const sharedEn = {
       another: 'Another one',
     },
     assistantDock: {
-      /** The bar, collapsed: "Ask Artemis". */
+      /** The link to the assistant, when it can't be framed: "Ask Artemis". */
       ask: (name: string) => `Ask ${name}`,
-      /** The panel, as a region of the page. */
+      /** What its composer invites to write: "Ask Artemis…". */
+      placeholder: (name: string) => `Ask ${name}…`,
+      /** The dock, as a region of the page. */
       label: (name: string) => `${name}, the assistant`,
       /** The title of the frame holding the assistant's page. */
       frameTitle: (name: string) => `${name}, the assistant`,
       openIn: (name: string) => `Open in ${name}`,
-      close: 'Close the assistant',
       loading: (name: string) => `Loading ${name}`,
-      unreachableTitle: (name: string) => `Unable to reach ${name}`,
-      unreachableDescription: 'The assistant is not answering. Everything else works as before.',
+      unreachable: (name: string) => `Unable to reach ${name}`,
     },
     attachmentChip: {
       remove: (name: string) => `Remove ${name}`,

@@ -92,6 +92,7 @@ function renderDock(launcher: Launcher, onOpenFolder?: (id: string) => void) {
     <QueryClientProvider client={queryClient}>
       <PlatformProvider>
         <p>Signed in</p>
+        <button type="button">Before</button>
         <Page onOpenFolder={onOpenFolder} />
       </PlatformProvider>
     </QueryClientProvider>,
@@ -104,7 +105,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const findBar = () => screen.findByRole('button', { name: /Ask Artemis/ });
+const findFrame = () => screen.findByTitle('Artemis, the assistant');
 const frame = () => screen.getByTitle('Artemis, the assistant') as HTMLIFrameElement;
 
 /** The embed posts a message to the page, from `source`. */
@@ -119,12 +120,9 @@ function fromEmbed(
 }
 
 describe('AssistantDock', () => {
-  it('loads the frame on the bar’s first hover or focus, sandboxed', async () => {
+  it('loads the frame with the app, sandboxed, a bar standing for it meanwhile', async () => {
     renderDock(launcherWith(ARTEMIS));
-    const bar = await findBar();
-    expect(screen.queryByTitle('Artemis, the assistant')).toBeNull();
-
-    fireEvent.focus(bar);
+    await findFrame();
 
     expect(frame().getAttribute('src')).toBe(ARTEMIS.embedUrl);
     expect(frame().getAttribute('allow')).toBe('microphone; clipboard-write');
@@ -137,11 +135,12 @@ describe('AssistantDock', () => {
       'allow-downloads',
     ]);
     expect(screen.getByLabelText('Loading Artemis')).toBeTruthy();
+    expect(screen.getByPlaceholderText('Ask Artemis…')).toBeTruthy();
   });
 
   it('answers the embed’s ready with this app and what the page shows', async () => {
     renderDock(launcherWith(ARTEMIS));
-    fireEvent.focus(await findBar());
+    await findFrame();
     const post = vi.spyOn(frame().contentWindow as Window, 'postMessage');
 
     fromEmbed(assistantMessage({ type: 'ready' }));
@@ -183,7 +182,7 @@ describe('AssistantDock', () => {
   it('runs the page’s actions for the embed, its input checked', async () => {
     const onOpenFolder = vi.fn();
     renderDock(launcherWith(ARTEMIS), onOpenFolder);
-    fireEvent.focus(await findBar());
+    await findFrame();
     const post = vi.spyOn(frame().contentWindow as Window, 'postMessage');
     fromEmbed(assistantMessage({ type: 'ready' }));
 
@@ -226,7 +225,7 @@ describe('AssistantDock', () => {
 
   it('trusts its frame only, from the embed’s origin', async () => {
     renderDock(launcherWith(ARTEMIS));
-    fireEvent.focus(await findBar());
+    await findFrame();
     const post = vi.spyOn(frame().contentWindow as Window, 'postMessage');
 
     fromEmbed(assistantMessage({ type: 'ready' }), window);
@@ -235,22 +234,41 @@ describe('AssistantDock', () => {
     expect(post).not.toHaveBeenCalled();
   });
 
-  it('opens and closes as the embed asks', async () => {
+  it('sizes its frame as the embed says', async () => {
     renderDock(launcherWith(ARTEMIS));
-    const bar = await findBar();
-    fireEvent.focus(bar);
+    await findFrame();
+    fromEmbed(assistantMessage({ type: 'ready' }));
 
-    fromEmbed(assistantMessage({ type: 'toggle' }));
-    expect(bar.getAttribute('aria-expanded')).toBe('true');
+    fromEmbed(assistantMessage({ type: 'size', height: 220 }));
+
+    expect(frame().style.height).toBe('220px');
+  });
+
+  it('gives the embed the focus on Ctrl J, and takes it back when the embed is done', async () => {
+    renderDock(launcherWith(ARTEMIS));
+    await findFrame();
+    const post = vi.spyOn(frame().contentWindow as Window, 'postMessage');
+    const before = screen.getByRole('button', { name: 'Before' });
+    before.focus();
+
+    // Asked for before the embed is ready, the focus is sent once it is.
+    fireEvent.keyDown(window, { key: 'j', ctrlKey: true });
+    expect(post).not.toHaveBeenCalled();
+    fromEmbed(assistantMessage({ type: 'ready' }));
+    expect(post).toHaveBeenLastCalledWith(assistantMessage({ type: 'focus' }), ORIGIN);
+
+    fireEvent.keyDown(window, { key: 'j', ctrlKey: true });
+    expect(post).toHaveBeenCalledTimes(4);
+    expect(post).toHaveBeenLastCalledWith(assistantMessage({ type: 'focus' }), ORIGIN);
+
     fromEmbed(assistantMessage({ type: 'close' }));
-    expect(bar.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(before);
   });
 
   it('says the assistant can’t be reached when it isn’t ready in time, with a retry', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     renderDock(launcherWith(ARTEMIS));
-    const bar = await findBar();
-    vi.useFakeTimers();
-    fireEvent.click(bar);
+    await findFrame();
     const first = frame();
 
     act(() => vi.advanceTimersByTime(10_000));
@@ -273,13 +291,13 @@ describe('AssistantDock', () => {
     const { unmount } = renderDock(launcherWith(null));
     expect(await screen.findByText('Signed in')).toBeTruthy();
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(screen.queryByRole('button', { name: /Ask Artemis/ })).toBeNull();
+    expect(screen.queryByTitle('Artemis, the assistant')).toBeNull();
     unmount();
 
     renderDock(launcherWith(ARTEMIS, 'artemis'));
     expect(await screen.findByText('Signed in')).toBeTruthy();
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(screen.queryByRole('button', { name: /Ask Artemis/ })).toBeNull();
+    expect(screen.queryByTitle('Artemis, the assistant')).toBeNull();
   });
 });
 

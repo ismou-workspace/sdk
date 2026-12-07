@@ -19,11 +19,12 @@ const FRAME_SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads';
 
 /**
- * The platform's assistant at the bottom of the app: pass it as `AppFrame`'s `assistant`. It
+ * The platform's assistant over the bottom of the app: pass it as `AppFrame`'s `assistant`. It
  * shows the assistant the launcher names, unless this app is the assistant, framing its embed
- * when both are one site (a link opening it in a new tab otherwise). The frame loads on the
- * bar's first hover, focus or open, and stays loaded while the app navigates. Renders nothing
- * without an assistant.
+ * when both are one site (a link opening it in a new tab otherwise). The embed draws its
+ * composer and its answers in a transparent frame, as tall as they are; the frame loads with
+ * the app and stays loaded while the app navigates. ⌘J / Ctrl J puts the focus in it; Escape
+ * there gives it back. Renders nothing without an assistant.
  */
 export function AssistantDock() {
   const launcher = useLauncher();
@@ -59,24 +60,37 @@ function ConnectedDock({
   const session = useAppSession();
   const registry = useAssistantRegistry();
   const frame = useRef<HTMLIFrameElement>(null);
-  const [open, setOpen] = useState(false);
-  const [load, setLoad] = useState(0);
-  const [status, setStatus] = useState<AssistantDockStatus>('idle');
+  const [load, setLoad] = useState(1);
+  const [status, setStatus] = useState<AssistantDockStatus>('loading');
+  const [height, setHeight] = useState(0);
+  const [focusRequest, setFocusRequest] = useState(0);
+  // Where the focus was on the page when the assistant took it: it goes back there.
+  const returnFocus = useRef<HTMLElement | null>(null);
 
   const external =
     !current || !canFrameAssistant(assistant.embedUrl, window.location.href, session.coreUrl);
 
-  const start = useCallback(() => {
-    setStatus((previous) => (previous === 'idle' ? 'loading' : previous));
-    setLoad((previous) => (previous === 0 ? 1 : previous));
-  }, []);
-
   // The embed says `ready` in time, or the dock says it can't be reached.
   useEffect(() => {
-    if (status !== 'loading') return;
+    if (status !== 'loading' || external) return;
     const timer = setTimeout(() => setStatus('unreachable'), ASSISTANT_READY_TIMEOUT_MS);
     return () => clearTimeout(timer);
-  }, [status]);
+  }, [status, external]);
+
+  const takeFocus = useCallback(() => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== frame.current && active !== document.body)
+      returnFocus.current = active;
+    frame.current?.focus();
+    setFocusRequest((previous) => previous + 1);
+  }, []);
+
+  const giveFocusBack = useCallback(() => {
+    const target = returnFocus.current;
+    returnFocus.current = null;
+    if (target?.isConnected) target.focus();
+    else frame.current?.blur();
+  }, []);
 
   useAssistantBridge({
     frame,
@@ -88,28 +102,26 @@ function ConnectedDock({
     },
     registry,
     load,
-    open,
+    focusRequest,
     onReady: () => setStatus('ready'),
-    onClose: () => setOpen(false),
-    onToggle: () => setOpen((previous) => !previous),
+    onSize: setHeight,
+    onClose: giveFocusBack,
   });
 
   return (
     <AssistantDockView
       name={assistant.name}
-      iconUrl={assistant.iconUrl}
-      open={open}
-      onOpenChange={setOpen}
       openUrl={openUrl}
       external={external}
-      onIntent={start}
       status={status}
+      onFocusRequest={takeFocus}
       onRetry={() => {
         setStatus('loading');
+        setHeight(0);
         setLoad((previous) => previous + 1);
       }}
     >
-      {load > 0 && !external && (
+      {!external && (
         <iframe
           key={load}
           ref={frame}
@@ -117,6 +129,8 @@ function ConnectedDock({
           title={m.frameTitle(assistant.name)}
           allow={FRAME_ALLOW}
           sandbox={FRAME_SANDBOX}
+          // As tall as the embed says; transparent around what it shows.
+          style={{ height }}
           onError={() => setStatus('unreachable')}
         />
       )}

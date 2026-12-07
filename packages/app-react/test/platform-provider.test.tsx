@@ -8,7 +8,7 @@ import { stubFetch } from '@ismou-workspace/web-kit/testing';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PlatformProvider, type SignInMode } from '../src/platform-provider.tsx';
+import { PlatformProvider, SIGN_IN_POLL_MS, type SignInMode } from '../src/platform-provider.tsx';
 import { useAppSession, useHasPermission } from '../src/use-app-session.ts';
 
 vi.mock('@ismou-workspace/web-kit', async (importOriginal) => ({
@@ -114,6 +114,48 @@ describe('PlatformProvider', () => {
     };
     fireEvent.focus(window);
     expect(await screen.findByText('Ada Lovelace read only')).toBeDefined();
+    open.mockRestore();
+  });
+
+  it('draws its own signed-out view, and reads the session until the popup signed in', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null);
+    let session: AppSessionState = {
+      status: 'unauthenticated',
+      signInUrl: APP_PROTOCOL_PATHS.signIn,
+    };
+    renderWithSession(() => session, {
+      kind: 'popup',
+      returnPath: '/embed/signed-in',
+      signedOut: (connect) => (
+        <button type="button" onClick={connect}>
+          Sign in to ask
+        </button>
+      ),
+    });
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Sign in to ask' }));
+    expect(open).toHaveBeenCalledOnce();
+
+    session = {
+      status: 'authenticated',
+      appId: 'contacts',
+      account: {
+        id: '1f0c6a52-8a39-4c43-9d55-0f6c1b0e2a11',
+        email: 'ada@example.com',
+        name: 'Ada Lovelace',
+        avatar: { kind: 'generated', seed: '7b6e2d1c-3f4a-4b5c-8d9e-0a1b2c3d4e5f' },
+      },
+      permissions: ['account:read'],
+      preferences: { locale: 'en' },
+      administrator: false,
+      coreUrl: 'http://core.test/',
+    };
+    // No focus comes back: the session is read again all the same.
+    expect(
+      await screen.findByText('Ada Lovelace read only', undefined, {
+        timeout: SIGN_IN_POLL_MS * 3,
+      }),
+    ).toBeDefined();
     open.mockRestore();
   });
 

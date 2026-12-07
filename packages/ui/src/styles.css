@@ -242,14 +242,23 @@
   @media (width >= 64rem) {
     --frame-gutter: 2.5rem;
   }
+
+  /*
+   * What stays clear at the bottom of the panels. `--frame-floor`: where floating elements
+   * stand (a `Fab`, a `SelectionBar`), the gutter. `--frame-clearance`: the room a scrolling
+   * panel leaves after its content (`pb-(--frame-clearance)`), none.
+   */
+  --frame-floor: var(--frame-gutter);
+  --frame-clearance: 0rem;
 }
 
 /*
- * The assistant's panel, rising from its bar: tall enough for a conversation, never more than
- * most of the screen. `AssistantDock` reads it; apps never set it.
+ * The assistant's bar floats over the bottom of the panels (`AssistantDock`): floating elements
+ * stand above it, and scrolling content ends past it.
  */
-[data-slot="assistant-dock"] {
-  --assistant-panel-height: min(70vh, 40rem);
+[data-slot="app-frame"][data-assistant] {
+  --frame-floor: 5rem;
+  --frame-clearance: 5rem;
 }
 
 @theme inline {
@@ -387,6 +396,15 @@
 
   body {
     @apply bg-background font-sans text-foreground antialiased;
+  }
+
+  /*
+   * A page framed over another app (an assistant's embed): only what it draws shows, the app
+   * around it seen through.
+   */
+  html[data-frame="transparent"],
+  html[data-frame="transparent"] body {
+    background: transparent;
   }
 }
 

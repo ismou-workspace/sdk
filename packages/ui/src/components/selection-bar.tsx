@@ -29,7 +29,7 @@ export function SelectionBar({ count, label, onClear, children, className }: Sel
       aria-label={t.label}
       data-slot="selection-bar"
       className={cn(
-        'fade-in-0 slide-in-from-bottom-2 absolute bottom-(--frame-gutter) left-1/2 z-30 flex max-w-11/12 -translate-x-1/2 animate-in items-center gap-1 rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-lg duration-150',
+        'fade-in-0 slide-in-from-bottom-2 absolute bottom-(--frame-floor) left-1/2 z-30 flex max-w-11/12 -translate-x-1/2 animate-in items-center gap-1 rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-lg duration-150',
         className,
       )}
     >

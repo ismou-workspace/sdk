@@ -5,6 +5,7 @@ import { cn } from '../lib/cn.ts';
 import { useAudioRecorder } from '../lib/use-audio-recorder.ts';
 import { Button } from './button.tsx';
 import { RecordingWaveform } from './recording-waveform.tsx';
+import { Spinner } from './spinner.tsx';
 
 /** Dictation: what the person says, recorded, then written where the caret was. */
 export interface ChatComposerDictation {
@@ -13,6 +14,13 @@ export interface ChatComposerDictation {
   /** The microphone was refused, or the recording could not be transcribed. */
   onError?: (error: unknown) => void;
 }
+
+/**
+ * How the composer is laid out: `stacked`, the text above a row of tools and buttons (a
+ * conversation's page); `bar`, one line, an icon before the text and the buttons after it (an
+ * assistant floating over another page).
+ */
+export type ChatComposerLayout = 'stacked' | 'bar';
 
 export interface ChatComposerProps {
   value: string;
@@ -33,6 +41,11 @@ export interface ChatComposerProps {
   attachments?: React.ReactNode;
   /** Bottom left, beside the send button: an attach button, choices for the answer. */
   tools?: React.ReactNode;
+  layout?: ChatComposerLayout;
+  /** In a bar, before the text: whose composer it is. A spinner stands for it while `running`. */
+  icon?: React.ReactNode;
+  /** In a bar, between the text and the buttons: a discreet link. */
+  aside?: React.ReactNode;
   autoFocus?: boolean;
   /**
    * Each new value puts the focus in the text: what asks for it from elsewhere (the assistant's
@@ -70,6 +83,9 @@ export function ChatComposer({
   placeholder,
   attachments,
   tools,
+  layout = 'stacked',
+  icon,
+  aside,
   autoFocus = false,
   focusRequest,
   disabled = false,
@@ -166,124 +182,171 @@ export function ChatComposer({
     onPasteFiles(files);
   };
 
+  const input = (
+    <textarea
+      ref={inputRef}
+      data-slot="chat-composer-input"
+      value={value}
+      onChange={(event) => {
+        onValueChange(event.target.value);
+        caret.current = event.target.selectionStart;
+      }}
+      onSelect={rememberCaret}
+      onKeyDown={onKeyDown}
+      onPaste={onPaste}
+      placeholder={placeholder}
+      // biome-ignore lint/a11y/noAutofocus: opening a conversation is opening its composer.
+      autoFocus={autoFocus}
+      disabled={disabled}
+      rows={1}
+      className={cn(
+        'field-sizing-content w-full resize-none bg-transparent px-2 py-1.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm',
+        layout === 'bar' ? 'max-h-40 min-h-8 min-w-0 flex-1 py-1' : 'max-h-60 min-h-10',
+      )}
+    />
+  );
+
+  const dictationControls = (
+    <>
+      <Button
+        type="button"
+        size="icon-sm"
+        variant="ghost"
+        aria-label={t.cancelDictation}
+        title={t.cancelDictation}
+        onClick={cancelDictation}
+      >
+        <XIcon />
+      </Button>
+      <RecordingWaveform
+        analyser={recorder.analyser}
+        seconds={recorder.seconds}
+        paused={transcribing}
+        label={transcribing ? t.transcribing : t.recording}
+      />
+      <div className="flex items-center gap-1">
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="secondary"
+          aria-label={t.stopDictation}
+          title={t.stopDictation}
+          disabled={transcribing || recorder.state !== 'recording'}
+          onClick={() => endDictation(false)}
+        >
+          <StopIcon weight="fill" />
+        </Button>
+        <Button
+          type="button"
+          size="icon-sm"
+          aria-label={t.sendDictation}
+          title={t.sendDictation}
+          loading={transcribing}
+          disabled={running || recorder.state !== 'recording'}
+          onClick={() => endDictation(true)}
+        >
+          <ArrowUpIcon />
+        </Button>
+      </div>
+    </>
+  );
+
+  const buttons = (
+    <div className="flex shrink-0 items-center gap-1">
+      {dictation && (
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost"
+          aria-label={t.dictate}
+          title={t.dictate}
+          disabled={disabled}
+          onClick={startDictation}
+        >
+          <MicrophoneIcon />
+        </Button>
+      )}
+      {running ? (
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="secondary"
+          aria-label={t.stop}
+          title={t.stop}
+          onClick={onStop}
+          disabled={!onStop}
+        >
+          <StopIcon weight="fill" />
+        </Button>
+      ) : (
+        <Button
+          type="submit"
+          size="icon-sm"
+          aria-label={t.send}
+          title={t.send}
+          disabled={!sendable}
+        >
+          <ArrowUpIcon />
+        </Button>
+      )}
+    </div>
+  );
+
   return (
     <form
       data-slot="chat-composer"
+      data-layout={layout}
+      aria-busy={running || undefined}
       onSubmit={submit}
       className={cn(
         'flex flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
-        disabled && 'opacity-50',
+        layout === 'bar' && 'p-2 shadow-lg',
+        // A bar floats over the page: it stays opaque, its controls saying it is disabled.
+        disabled && layout !== 'bar' && 'opacity-50',
         className,
       )}
     >
       {attachments && <div className="flex flex-wrap gap-2">{attachments}</div>}
-      <textarea
-        ref={inputRef}
-        data-slot="chat-composer-input"
-        value={value}
-        onChange={(event) => {
-          onValueChange(event.target.value);
-          caret.current = event.target.selectionStart;
-        }}
-        onSelect={rememberCaret}
-        onKeyDown={onKeyDown}
-        onPaste={onPaste}
-        placeholder={placeholder}
-        // biome-ignore lint/a11y/noAutofocus: opening a conversation is opening its composer.
-        autoFocus={autoFocus}
-        disabled={disabled}
-        rows={1}
-        className="field-sizing-content max-h-60 min-h-10 w-full resize-none bg-transparent px-2 py-1.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm"
-      />
-      {/*
-        Its buttons sit in its corners, round: its corner (`rounded-xl`) is theirs (16px) plus its
-        padding and border, so the curves run side by side.
-      */}
-      {dictating ? (
-        <div className="flex items-center justify-between gap-2">
-          <Button
-            type="button"
-            size="icon-sm"
-            variant="ghost"
-            aria-label={t.cancelDictation}
-            title={t.cancelDictation}
-            onClick={cancelDictation}
-          >
-            <XIcon />
-          </Button>
-          <RecordingWaveform
-            analyser={recorder.analyser}
-            seconds={recorder.seconds}
-            paused={transcribing}
-            label={transcribing ? t.transcribing : t.recording}
-          />
-          <div className="flex items-center gap-1">
-            <Button
-              type="button"
-              size="icon-sm"
-              variant="secondary"
-              aria-label={t.stopDictation}
-              title={t.stopDictation}
-              disabled={transcribing || recorder.state !== 'recording'}
-              onClick={() => endDictation(false)}
-            >
-              <StopIcon weight="fill" />
-            </Button>
-            <Button
-              type="button"
-              size="icon-sm"
-              aria-label={t.sendDictation}
-              title={t.sendDictation}
-              loading={transcribing}
-              disabled={running || recorder.state !== 'recording'}
-              onClick={() => endDictation(true)}
-            >
-              <ArrowUpIcon />
-            </Button>
+      {layout === 'bar' ? (
+        dictating ? (
+          <div className="flex items-center justify-between gap-2">{dictationControls}</div>
+        ) : (
+          // Its buttons stay on the last line as the text grows.
+          <div className="flex items-end gap-2">
+            {(icon || running) && (
+              <span
+                data-slot="chat-composer-icon"
+                aria-hidden
+                className="flex size-8 shrink-0 items-center justify-center text-primary [&_svg]:size-5"
+              >
+                {running ? <Spinner className="text-primary" /> : icon}
+              </span>
+            )}
+            {input}
+            {aside && (
+              <div className="flex h-8 shrink-0 items-center text-muted-foreground text-xs">
+                {aside}
+              </div>
+            )}
+            {buttons}
           </div>
-        </div>
+        )
       ) : (
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1">{tools}</div>
-          <div className="flex items-center gap-1">
-            {dictation && (
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="ghost"
-                aria-label={t.dictate}
-                title={t.dictate}
-                disabled={disabled}
-                onClick={startDictation}
-              >
-                <MicrophoneIcon />
-              </Button>
-            )}
-            {running ? (
-              <Button
-                type="button"
-                size="icon-sm"
-                variant="secondary"
-                aria-label={t.stop}
-                title={t.stop}
-                onClick={onStop}
-                disabled={!onStop}
-              >
-                <StopIcon weight="fill" />
-              </Button>
-            ) : (
-              <Button
-                type="submit"
-                size="icon-sm"
-                aria-label={t.send}
-                title={t.send}
-                disabled={!sendable}
-              >
-                <ArrowUpIcon />
-              </Button>
-            )}
-          </div>
-        </div>
+        <>
+          {input}
+          {/*
+            Its buttons sit in its corners, round: its corner (`rounded-xl`) is theirs (16px)
+            plus its padding and border, so the curves run side by side.
+          */}
+          {dictating ? (
+            <div className="flex items-center justify-between gap-2">{dictationControls}</div>
+          ) : (
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-1">{tools}</div>
+              {buttons}
+            </div>
+          )}
+        </>
       )}
     </form>
   );

@@ -80,6 +80,16 @@ describe('bridge messages', () => {
     const run = assistantMessage({ type: 'run-action', callId: 'c', action: 'a', input: large });
     expect(parseEmbedMessage(run)).toBeUndefined();
   });
+
+  it('say how tall the embed is, within the frame limit', () => {
+    const size = assistantMessage({ type: 'size', height: 56 });
+    expect(parseEmbedMessage(size)).toEqual(size);
+    expect(parseEmbedMessage({ ...size, height: -1 })).toBeUndefined();
+    expect(parseEmbedMessage({ ...size, height: 12.5 })).toBeUndefined();
+    expect(
+      parseEmbedMessage({ ...size, height: ASSISTANT_LIMITS.frameHeight + 1 }),
+    ).toBeUndefined();
+  });
 });
 
 describe('page context', () => {

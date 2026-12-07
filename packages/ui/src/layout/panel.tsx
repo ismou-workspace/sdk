@@ -34,7 +34,12 @@ export function Panel({
       )}
       {...props}
     >
-      {scroll ? <div className="h-full overflow-y-auto">{children}</div> : children}
+      {scroll ? (
+        // Its content ends past the assistant's bar, when one floats over the panels.
+        <div className="h-full overflow-y-auto pb-(--frame-clearance)">{children}</div>
+      ) : (
+        children
+      )}
     </div>
   );
 }

@@ -71,6 +71,29 @@ describe('ChatComposer', () => {
     expect(onStop).toHaveBeenCalledOnce();
   });
 
+  it('lays out as one line, its icon a spinner while the answer is written', () => {
+    const { input } = renderComposer({
+      layout: 'bar',
+      icon: <svg data-testid="icon" />,
+      aside: <a href="/conversation">Open</a>,
+    });
+
+    const form = input.closest('form') as HTMLFormElement;
+    expect(form.dataset.layout).toBe('bar');
+    expect(screen.getByTestId('icon')).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Open' })).toBeTruthy();
+    cleanup();
+
+    renderComposer({ layout: 'bar', icon: <svg data-testid="icon" />, running: true });
+    expect(screen.queryByTestId('icon')).toBeNull();
+    // The busy form says it; the spinner is only seen.
+    expect(screen.getByRole('status', { hidden: true })).toBeTruthy();
+    expect(screen.getByPlaceholderText('Message').closest('form')?.getAttribute('aria-busy')).toBe(
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
+  });
+
   it('hands pasted files over instead of pasting them as text', () => {
     const onPasteFiles = vi.fn();
     const { input } = renderComposer({ onPasteFiles });

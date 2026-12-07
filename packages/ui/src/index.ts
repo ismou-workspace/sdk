@@ -91,6 +91,7 @@ export {
 export {
   ChatComposer,
   type ChatComposerDictation,
+  type ChatComposerLayout,
   type ChatComposerProps,
 } from './components/chat-composer.tsx';
 export {
@@ -183,6 +184,7 @@ export {
   type FileTypeIconProps,
   fileCategoryOf,
 } from './components/file-type-icon.tsx';
+export { FloatingCard, type FloatingCardProps } from './components/floating-card.tsx';
 export { IconImage, type IconImageProps } from './components/icon-image.tsx';
 export { IconMark, type IconMarkProps } from './components/icon-mark.tsx';
 export {

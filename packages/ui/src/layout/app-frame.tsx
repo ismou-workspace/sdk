@@ -41,9 +41,9 @@ export interface AppFrameProps {
   /** The last line of the sidebar, typically an `AccountMenu`. */
   account?: React.ReactNode;
   /**
-   * The platform's assistant, at the bottom of the canvas under the panels: an
-   * `AssistantDock`. The panels give it its height, so it covers nothing of theirs (a `Fab`, a
-   * `SelectionBar`), and toasts rise above it.
+   * The platform's assistant, floating over the bottom of the panels, centred: an
+   * `AssistantDock`. Floating elements of the panels (a `Fab`, a `SelectionBar`) and toasts
+   * stand above it, and a scrolling panel's content ends past it (`--frame-clearance`).
    */
   assistant?: React.ReactNode;
   /**
@@ -160,6 +160,7 @@ export function AppFrame({
       <DragDropProvider>
         <div
           data-slot="app-frame"
+          data-assistant={assistantShown || undefined}
           className="grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[3.5rem_minmax(0,1fr)] canvas-wash md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
         >
           {docked ? (
@@ -241,7 +242,10 @@ export function AppFrame({
             data-slot="app-frame-main"
             className="flex min-h-0 min-w-0 flex-col gap-2 p-2 md:pl-0"
           >
-            <div data-slot="app-frame-panels" className="flex min-h-0 min-w-0 flex-1 gap-2">
+            <div
+              data-slot="app-frame-panels"
+              className="relative flex min-h-0 min-w-0 flex-1 gap-2"
+            >
               {layout === 'panel' ? (
                 <Panel scroll className="flex-1">
                   <div className="w-full max-w-6xl px-(--frame-gutter) py-8">{children}</div>
@@ -249,8 +253,18 @@ export function AppFrame({
               ) : (
                 children
               )}
+              {assistant && (
+                // Over the panels, letting the pointer through around the assistant.
+                <div
+                  data-slot="app-frame-assistant"
+                  className="pointer-events-none absolute inset-x-0 bottom-4 z-40 flex justify-center px-4 *:pointer-events-auto"
+                >
+                  <AppFrameSlotsContext.Provider value={slots}>
+                    {assistant}
+                  </AppFrameSlotsContext.Provider>
+                </div>
+              )}
             </div>
-            <AppFrameSlotsContext.Provider value={slots}>{assistant}</AppFrameSlotsContext.Provider>
           </main>
         </div>
         <Toaster raised={assistantShown} />

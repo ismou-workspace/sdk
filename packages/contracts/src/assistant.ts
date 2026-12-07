@@ -34,6 +34,8 @@ export const ASSISTANT_LIMITS = {
   valueBytes: 16_000,
   /** Why an action failed. */
   errorLength: 500,
+  /** The height the embed asks for, in CSS pixels. */
+  frameHeight: 2_000,
 } as const;
 
 /** The length in bytes of a value written as JSON (UTF-8). */
@@ -146,7 +148,7 @@ export const AssistantHostMessageSchema = z.discriminatedUnion('type', [
   /** What the page shows, sent again (debounced) whenever it changes. */
   z.object({ ...envelope, type: z.literal('context'), context: PageContextSchema }),
   ActionResultMessageSchema,
-  /** The dock opened: the embed puts the focus in its composer. */
+  /** The person asked for the assistant (its shortcut): the embed focuses its composer. */
   z.object({ ...envelope, type: z.literal('focus') }),
 ]);
 
@@ -164,10 +166,17 @@ export const AssistantEmbedMessageSchema = z.discriminatedUnion('type', [
     action: PageActionNameSchema,
     input: AssistantValueSchema,
   }),
-  /** Escape pressed inside the frame: the dock closes. */
+  /**
+   * How tall the embed's content is: the dock sizes its frame to it, so it covers nothing more
+   * of the page. Sent again on each change.
+   */
+  z.object({
+    ...envelope,
+    type: z.literal('size'),
+    height: z.int().min(0).max(ASSISTANT_LIMITS.frameHeight),
+  }),
+  /** Escape, or the assistant's shortcut, inside the frame: the focus goes back to the page. */
   z.object({ ...envelope, type: z.literal('close') }),
-  /** The dock's shortcut pressed inside the frame. */
-  z.object({ ...envelope, type: z.literal('toggle') }),
 ]);
 
 export type AssistantEmbedMessage = z.infer<typeof AssistantEmbedMessageSchema>;
