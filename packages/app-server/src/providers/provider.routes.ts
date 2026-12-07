@@ -79,6 +79,14 @@ export interface TypeProvider {
    * leave it out.
    */
   contains?(call: ProviderCall, ancestor: EntityPointer, entityId: string): Promise<boolean>;
+  /**
+   * Whether the provider offers the owner anything of this type now (true when left out). A
+   * bridge whose account isn't linked, or whose owner turned the service off, answers `false`:
+   * the owner's lists are then empty without calling `list`, and consumers stop showing it as a
+   * place of theirs (`ProviderSummary.active`). Reads and writes stay the provider's to refuse:
+   * with a 409, never a 404, which would drop the entities' shares.
+   */
+  active?(call: ProviderCall): boolean | Promise<boolean>;
 }
 
 /** What an app provides, by entity type id. */
@@ -242,6 +250,10 @@ export function createProviderRoutes({ types, providers, oidcClient }: ProviderR
       .get(entities, requireCore('list'), async (context) => {
         const { [ENTITY_PARAMS.parent]: _parent, ...params } = context.req.query();
         const call = context.get('call');
+        // The owner's own list, from a provider offering them nothing now: none, and it says so.
+        if (!call.within && provider.active && !(await provider.active(call))) {
+          return context.json({ entities: [], active: false } satisfies ProviderEntityList);
+        }
         try {
           const list = await provider.list(call, params);
           return context.json({ entities: list } satisfies ProviderEntityList);

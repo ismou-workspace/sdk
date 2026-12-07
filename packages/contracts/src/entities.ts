@@ -56,6 +56,11 @@ export type ProviderEntity = z.infer<typeof ProviderEntitySchema>;
 
 export const ProviderEntityListSchema = z.object({
   entities: z.array(ProviderEntitySchema),
+  /**
+   * `false`: the provider offers the owner nothing of the type now (a bridge not linked, a
+   * service its owner turned off). Left out: it does.
+   */
+  active: z.boolean().optional(),
 });
 
 export type ProviderEntityList = z.infer<typeof ProviderEntityListSchema>;
@@ -79,9 +84,23 @@ export const ProviderSummarySchema = z.object({
    * provider only holding entities shared with the account is `false`.
    */
   consented: z.boolean(),
+  /**
+   * `false` when the provider said it offers the account nothing of the type now (a bridge not
+   * linked, a service turned off): consumers show it as no place of the account's, as if it
+   * weren't consented. Left out (by a core that doesn't tell): `true`.
+   */
+  active: z.boolean().optional(),
 });
 
 export type ProviderSummary = z.infer<typeof ProviderSummarySchema>;
+
+/**
+ * Whether a provider is a place of the account's own (a drive, a group of calendars): it stores
+ * the account's entities (`consented`) and offers them now (`active`).
+ */
+export function isOwnProvider(provider: Pick<ProviderSummary, 'consented' | 'active'>): boolean {
+  return provider.consented && provider.active !== false;
+}
 
 /** The envelope of an entity whose data follows `data`. */
 export function entitySchema<Data extends z.ZodType>(data: Data) {

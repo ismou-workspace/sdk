@@ -121,6 +121,21 @@ describe('provider routes', () => {
     });
   });
 
+  it('list nothing, and say so, while the provider offers the owner nothing', async () => {
+    const { call, calls, providers } = await createProviderTest();
+    const active: ProviderCall[] = [];
+    (providers['notes.note'] as { active?: (call: ProviderCall) => boolean }).active = (call) => {
+      active.push(call);
+      return false;
+    };
+
+    const response = await call('GET', notesPath, { permission: 'notes.note:read' });
+
+    expect(await response.json()).toEqual({ entities: [], active: false });
+    expect(calls).toEqual([]);
+    expect(active[0]?.ownerId).toBe(testAccount.id);
+  });
+
   it('refuse a token without the operation’s permission, or none', async () => {
     const { app, call, notes } = await createProviderTest();
 

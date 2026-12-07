@@ -3,6 +3,7 @@ import {
   AppPackageSchema,
   InvalidRepositoryUrlError,
   installedAppUrl,
+  isPatchRelease,
   repositoryFilesUrl,
   repositoryFileUrl,
   supportsSubdomainApps,
@@ -95,5 +96,17 @@ describe('AppPackageSchema', () => {
     { image: 'ghcr.io/acme/notes:1.0.0' },
   ])('refuses %o', (change) => {
     expect(AppPackageSchema.safeParse({ ...valid, ...change }).success).toBe(false);
+  });
+});
+
+describe('isPatchRelease', () => {
+  it('takes a higher patch of the same major and minor only', () => {
+    expect(isPatchRelease('0.7.0', '0.7.1')).toBe(true);
+    expect(isPatchRelease('1.2.9', '1.2.10')).toBe(true);
+    expect(isPatchRelease('0.7.1', '0.7.1')).toBe(false);
+    expect(isPatchRelease('0.7.2', '0.7.1')).toBe(false);
+    expect(isPatchRelease('0.7.1', '0.8.0')).toBe(false);
+    expect(isPatchRelease('0.7.1', '1.7.2')).toBe(false);
+    expect(isPatchRelease('0.7.1', '0.7.2-beta.1')).toBe(false);
   });
 });

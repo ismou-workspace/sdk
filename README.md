@@ -26,14 +26,17 @@ pnpm build   # each package's dist/, what npm gets
 
 ## Release
 
-The packages are released together, at one version:
+Each package is released on its own: raise the version of those that changed, then push.
 
 ```sh
-pnpm version:set 0.2.0
-git commit -am "Release 0.2.0" && git tag v0.2.0 && git push && git push --tags
+pnpm bump ui patch                     # @ismou-workspace/ui 0.5.0 → 0.5.1
+pnpm bump contracts app-server minor   # several at once
+git commit -am "Release ui 0.5.1" && git push
 ```
 
-The tag's workflow (`.github/workflows/release.yml`) checks, builds and publishes every package with npm trusted publishing.
+A package depending on a raised one gets a patch release too when the new version falls out of the range it was published with (`0.6.0` is out of `^0.5.0`): `pnpm bump` says so.
+
+Each push to `main` runs `.github/workflows/release.yml`: it checks and builds everything, then publishes, with npm trusted publishing, every package whose version npm doesn't have yet (dependencies first), and tags each one (`ui@0.5.1`). A push raising nothing publishes nothing. The apps and the core take a patch or minor release within their ranges by themselves (their `sdk-refresh` workflow).
 
 ## License
 

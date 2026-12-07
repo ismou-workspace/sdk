@@ -1,8 +1,7 @@
 name: CI
 
+# Pushes to main are checked by the release workflow, before it publishes.
 on:
-  push:
-    branches: [main]
   pull_request:
 
 permissions:

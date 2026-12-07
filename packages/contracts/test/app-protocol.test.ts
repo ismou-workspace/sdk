@@ -124,6 +124,16 @@ describe('AppManifestSchema', () => {
     );
   });
 
+  it('names and pictures a provided type its own way, and only a provided type', () => {
+    const valid = (providers: AppManifest['providers']) =>
+      AppManifestSchema.safeParse({ ...manifest, providers }).success;
+    expect(valid({ 'notes.note': { name: 'Google Notes', icon: '/icons/notes.svg' } })).toBe(true);
+    expect(valid({ 'notes.note': { name: 'Google Notes' } })).toBe(true);
+    expect(valid({ 'notes.note': {} })).toBe(false);
+    expect(valid({ 'notes.note': { icon: '//elsewhere/notes.svg' } })).toBe(false);
+    expect(valid({ 'drive.item': { name: 'Google Drive' } })).toBe(false);
+  });
+
   it('refuses a private key, so none is ever published', () => {
     const [key] = manifest.jwks.keys;
     const withPrivateKey = { ...manifest, jwks: { keys: [{ ...key, d: 'secret' }] } };

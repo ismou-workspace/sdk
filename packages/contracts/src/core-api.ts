@@ -4,6 +4,7 @@ import {
   AppIdSchema,
   AppManifestSchema,
   ProvidedTypeSchema,
+  ProviderPresentationSchema,
   SupportedKindSchema,
 } from './app-protocol.ts';
 import { AccountSchema, AccountWithPermissionsSchema } from './entities/account.entity.ts';
@@ -15,12 +16,16 @@ import {
   DelegablePermissionSchema,
 } from './permissions.ts';
 import { AccountPreferencesSchema } from './preferences.ts';
+import { InvitationTokenSchema } from './sign-up.ts';
 import { WebUrlSchema } from './web-url.ts';
 
 /* Contract between the core web client and the core API. */
 
 /** Core web page the API redirects to when a browser must sign in (with `RETURN_TO_PARAM`). */
 export const CORE_SIGN_IN_PAGE_PATH = '/sign-in';
+
+/** Core web page creating an account: the first one, or with an invitation (`INVITATION_PARAM`). */
+export const CORE_REGISTER_PAGE_PATH = '/register';
 
 /** Home of the core's Account interface (the signed-in account managing itself). */
 export const CORE_ACCOUNT_PAGE_PATH = '/account';
@@ -59,8 +64,25 @@ export const CORE_RELAYED_PATHS = [
 
 /** Route patterns of the core API. Fill `:params` with `fillPath`. */
 export const CORE_API_PATHS = {
-  /** POST `RegistrationInput` → `CurrentAccountResponse` (and signs in). */
+  /**
+   * POST `RegistrationInput` → `CurrentAccountResponse` (and signs in): the first account, any
+   * account while sign-up is open, or one with a valid invitation (403 otherwise).
+   */
   registrations: '/api/registrations',
+  /**
+   * GET `RegistrationPolicyQuery` → `RegistrationPolicy`: public, what the sign-up page offers
+   * (setting up the first account, open sign-up, or invitations only).
+   */
+  registrationPolicy: '/api/registrations/policy',
+  /** GET → `SignUpSetting` (`admin:accounts:read`); PUT `SignUpSetting` (`admin:accounts:write`). */
+  signUpSetting: '/api/settings/sign-up',
+  /**
+   * GET → `InvitationList` (`admin:accounts:read`); POST `InvitationInput` → `CreatedInvitation`
+   * (`admin:accounts:write`): its link, shown this once.
+   */
+  invitations: '/api/invitations',
+  /** DELETE → 204: revokes an invitation not used yet (`admin:accounts:write`). */
+  invitation: '/api/invitations/:invitationId',
   /** POST `SignInInput` → `CurrentAccountResponse`. */
   sessions: '/api/sessions',
   /** GET → `CurrentAccountResponse`; DELETE signs out. */
@@ -206,6 +228,8 @@ export const RegistrationInputSchema = z.object({
   email: emailAddress,
   name: z.string().trim().min(1).max(120),
   password: z.string().min(PASSWORD_MIN_LENGTH).max(256),
+  /** The token of a sign-up invitation (`INVITATION_PARAM`): needed while sign-up is closed. */
+  invitation: InvitationTokenSchema.optional(),
 });
 
 export type RegistrationInput = z.input<typeof RegistrationInputSchema>;
@@ -324,6 +348,8 @@ export const AppCapabilitiesSchema = z.object({
   listed: z.boolean(),
   /** It offers itself as the platform's assistant: the page every app's dock frames. */
   assistant: AppAssistantSchema.nullable(),
+  /** By type it provides: the name and icon it shows as its provider (`ProviderPresentation`). */
+  providers: z.record(EntityTypeIdSchema, ProviderPresentationSchema).default({}),
 });
 
 export type AppCapabilities = z.infer<typeof AppCapabilitiesSchema>;
@@ -530,8 +556,14 @@ export const AppOriginsSchema = z.object({
 
 export type AppOrigins = z.infer<typeof AppOriginsSchema>;
 
-/** An app providing a type, as consumers offer it: no call made to it, so no `available`. */
-export const EntityTypeProviderSchema = ProviderSummarySchema.omit({ available: true });
+/**
+ * An app providing a type, as consumers offer it: no call made to it, so no `available` nor
+ * `active`.
+ */
+export const EntityTypeProviderSchema = ProviderSummarySchema.omit({
+  available: true,
+  active: true,
+});
 
 export type EntityTypeProvider = z.infer<typeof EntityTypeProviderSchema>;
 

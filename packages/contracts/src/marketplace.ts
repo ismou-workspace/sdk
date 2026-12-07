@@ -252,4 +252,29 @@ export const MARKETPLACE_API_PATHS = {
    * host reached it (DNS record, certificate and proxy in place).
    */
   addressingProbe: '/api/marketplace/addressing/probe',
+  /**
+   * GET → `AppUpdatePolicy` (`admin:apps:read`); PUT `AppUpdatePolicy` → `AppUpdatePolicy`
+   * (`admin:apps:write`): whether the core installs apps' patch releases by itself.
+   */
+  updatePolicy: '/api/marketplace/update-policy',
 } as const;
+
+/**
+ * Whether the core installs the patch releases of the apps it runs by itself (`0.7.0` →
+ * `0.7.1`: fixes, the platform's packages refreshed), checking their repositories every few
+ * minutes. Other releases wait for an administrator; so does any manifest widening an app's
+ * trust, as with every update.
+ */
+export const AppUpdatePolicySchema = z.object({
+  automatic: z.boolean(),
+});
+
+export type AppUpdatePolicy = z.infer<typeof AppUpdatePolicySchema>;
+
+/** Whether `next` is a patch release of `current` (same major and minor, a higher patch). */
+export function isPatchRelease(current: string, next: string): boolean {
+  const parse = (version: string) => /^(\d+)\.(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number);
+  const [from, to] = [parse(current), parse(next)];
+  if (!from || !to) return false;
+  return from[0] === to[0] && from[1] === to[1] && (to[2] ?? 0) > (from[2] ?? 0);
+}

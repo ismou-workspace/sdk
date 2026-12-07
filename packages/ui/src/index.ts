@@ -290,6 +290,7 @@ export { ShortcutHint, type ShortcutHintProps } from './components/shortcut-hint
 export { Skeleton } from './components/skeleton.tsx';
 export { SourceBadge, type SourceBadgeProps } from './components/source-badge.tsx';
 export { Spinner } from './components/spinner.tsx';
+export { Switch, SwitchField, type SwitchFieldProps } from './components/switch.tsx';
 export {
   TabNav,
   TabNavItem,

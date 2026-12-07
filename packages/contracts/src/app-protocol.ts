@@ -138,6 +138,22 @@ export const AppAssistantSchema = z.strictObject({
 
 export type AppAssistant = z.infer<typeof AppAssistantSchema>;
 
+/**
+ * How an app shows where it is the provider of a type (a drive's space, a group of calendars):
+ * its own `name` and `icon` (a path from its root) there, instead of the app's. The Google
+ * bridge is "Google Drive" with Drive's logo in Drive, "Google Calendar" in Calendar.
+ */
+export const ProviderPresentationSchema = z
+  .strictObject({
+    name: z.string().trim().min(1).max(60).optional(),
+    icon: AppPathSchema.optional(),
+  })
+  .refine((presentation) => presentation.name !== undefined || presentation.icon !== undefined, {
+    message: 'Expected a name, an icon or both',
+  });
+
+export type ProviderPresentation = z.infer<typeof ProviderPresentationSchema>;
+
 /** What an app declares about itself in code; the platform completes it into its `AppManifest`. */
 export const AppManifestDeclarationSchema = z.object({
   id: AppIdSchema,
@@ -173,6 +189,12 @@ export const AppManifestDeclarationSchema = z.object({
    * its root) every app's assistant dock frames (see `assistant.ts`).
    */
   assistant: AppAssistantSchema.optional(),
+  /**
+   * By type it provides: the name and icon it shows as that type's provider (see
+   * `ProviderPresentationSchema`). The app's own (`name`, its icon) where left out: in the app
+   * switcher and Admin, the app's always are.
+   */
+  providers: z.record(EntityTypeIdSchema, ProviderPresentationSchema).optional(),
 });
 
 export type AppManifestDeclaration = z.infer<typeof AppManifestDeclarationSchema>;
@@ -208,6 +230,7 @@ export function manifestProblems(manifest: {
   provides: Record<string, ProvidedType>;
   kinds?: Record<string, readonly SupportedKind[]>;
   handles?: Record<string, Record<string, readonly string[]>>;
+  providers?: Record<string, ProviderPresentation>;
 }): string[] {
   const problems: string[] = [];
   const types = new Map(manifest.types.map((type) => [type.id, type]));
@@ -282,6 +305,11 @@ export function manifestProblems(manifest: {
     }
     if (type.parent && !(type.parent in manifest.provides)) {
       problems.push(`Providing \`${typeId}\` is providing \`${type.parent}\` too.`);
+    }
+  }
+  for (const typeId of Object.keys(manifest.providers ?? {})) {
+    if (!(typeId in manifest.provides)) {
+      problems.push(`\`${typeId}\` has a provider name or icon but is not provided.`);
     }
   }
   return problems;

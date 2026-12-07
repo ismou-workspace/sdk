@@ -1,14 +1,20 @@
 name: Release
 
-# A version tag (v0.2.0, after `pnpm version:set 0.2.0` committed) publishes every package at that
-# version on npm, with npm trusted publishing: no token, GitHub's OIDC identity of this workflow.
+# Each push to main publishes, with npm trusted publishing (no token, GitHub's OIDC identity of
+# this workflow), every package whose version npm doesn't have yet: the ones `pnpm bump` raised.
+# Each is released on its own, and tagged `<package>@<version>` (`ui@0.5.1`).
 on:
   push:
-    tags: ["v*"]
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   publish:
@@ -30,16 +36,23 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      - name: Check the tag names the packages' version
-        run: |
-          for manifest in packages/*/package.json; do
-            version=$(node -p "require('./$manifest').version")
-            test "v$version" = "$GITHUB_REF_NAME" || { echo "$manifest is $version, not $GITHUB_REF_NAME"; exit 1; }
-          done
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
-      # pnpm packs (workspace and catalog versions resolved, `publishConfig` applied); npm publishes.
-      - run: pnpm --recursive --filter "./packages/**" exec pnpm pack --pack-destination "$RUNNER_TEMP/packages"
-      - run: for tarball in "$RUNNER_TEMP"/packages/*.tgz; do npm publish "$tarball" --access public; done
+      - name: Find the versions npm doesn't have
+        id: unpublished
+        run: node scripts/unpublished.mjs >> "$GITHUB_OUTPUT"
+      # pnpm packs (workspace and catalog versions resolved, `publishConfig` applied); npm
+      # publishes, dependencies first.
+      - name: Publish them
+        if: steps.unpublished.outputs.packages != ''
+        run: |
+          for folder in ${{ steps.unpublished.outputs.packages }}; do
+            (cd "packages/$folder" && pnpm pack --pack-destination "$RUNNER_TEMP/$folder")
+            npm publish "$RUNNER_TEMP/$folder"/*.tgz --access public
+            tag="$folder@$(node -p "require('./packages/$folder/package.json').version")"
+            git tag "$tag"
+            git push --quiet origin "refs/tags/$tag"
+            echo "Published $tag"
+          done
