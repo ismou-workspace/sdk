@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import {
   closePermissions,
   EntityTypeDefinitionSchema,
+  entityFileOf,
+  entityTitleOf,
   entityTypeProblems,
+  expandPermissions,
   grantableLevels,
   levelPermissions,
   operationPermission,
@@ -55,5 +58,66 @@ describe('share levels', () => {
 
   it('are offered up to what one holds', () => {
     expect(grantableLevels(noteType, ['read', 'comment', 'write'])).toEqual(['reader', 'writer']);
+  });
+});
+
+describe('entities that are files', () => {
+  const file = {
+    operation: 'comment',
+    nameField: 'text',
+    contentTypeField: 'type',
+    sizeField: 'size',
+  };
+
+  it('name an operation of the type', () => {
+    expect(entityTypeProblems({ ...noteType, file })).toEqual([]);
+    expect(entityTypeProblems({ ...noteType, file: { ...file, operation: 'content' } })).toEqual([
+      'Its files are read by `content`, which is not an operation.',
+    ]);
+    expect(EntityTypeDefinitionSchema.safeParse({ ...noteType, file }).success).toBe(true);
+  });
+
+  it('are files only when their content type is a string', () => {
+    const typed = { ...noteType, file };
+    expect(entityFileOf(typed, { text: 'Plan.pdf', type: 'application/pdf', size: 120 })).toEqual({
+      name: 'Plan.pdf',
+      contentType: 'application/pdf',
+      size: 120,
+    });
+    expect(entityFileOf(typed, { text: 'Folder', type: null, size: null })).toBeUndefined();
+    expect(entityFileOf(noteType, { text: 'Plan.pdf', type: 'application/pdf' })).toBeUndefined();
+  });
+});
+
+describe('entity titles', () => {
+  it('join the title fields holding text', () => {
+    const person = { ...noteType, titleFields: ['first', 'last'] };
+    expect(entityTitleOf(person, { first: 'Ada', last: 'Lovelace' })).toBe('Ada Lovelace');
+    expect(entityTitleOf(person, { first: 'Ada', last: 3 })).toBe('Ada');
+    expect(entityTitleOf(person, null)).toBe('');
+  });
+});
+
+describe('expandPermissions', () => {
+  const types: { id: string; permissions: Record<string, string | null> }[] = [
+    { id: 'calendar.event', permissions: { read: null, write: 'read', share: 'read' } },
+    { id: 'notes.note', permissions: { read: null, comment: 'read', share: 'read' } },
+  ];
+
+  it('expands `*:<name>` over the types declaring it, in their order', () => {
+    expect(expandPermissions(['account:read', '*:read', '*:comment'], types)).toEqual([
+      'account:read',
+      'calendar.event:read',
+      'notes.note:read',
+      'notes.note:comment',
+    ]);
+  });
+
+  it('keeps concrete permissions, once, and expands to nothing without types', () => {
+    expect(expandPermissions(['calendar.event:read', '*:read'], types)).toEqual([
+      'calendar.event:read',
+      'notes.note:read',
+    ]);
+    expect(expandPermissions(['*:write'], [])).toEqual([]);
   });
 });

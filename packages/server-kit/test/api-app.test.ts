@@ -76,3 +76,52 @@ describe('createApiApp under a base path', () => {
     expect((await post('Basic dXNlcjpwYXNz')).status).toBe(403);
   });
 });
+
+describe('createApiApp embeddable pages', () => {
+  const framed = createApiApp({
+    publicUrl: 'http://gateway.test/apps/assistant',
+    routes: [
+      new Hono()
+        .get('/embed', (context) => context.html('<p>embed</p>'))
+        .get('/embed/signed-in', (context) => context.html('<p>signed in</p>'))
+        .get('/embedded', (context) => context.html('<p>not embeddable</p>'))
+        .get('/', (context) => context.html('<p>home</p>')),
+    ],
+    embeddable: {
+      paths: ['/embed'],
+      ancestors: async () => [
+        'http://gateway.test',
+        'https://calendar.example.com',
+        "https://evil.test 'unsafe-inline'",
+      ],
+    },
+  });
+
+  it('lets the apps frame the pages under its paths', async () => {
+    for (const path of ['/apps/assistant/embed', '/apps/assistant/embed/signed-in']) {
+      const response = await framed.request(path);
+      expect(response.headers.get('x-frame-options')).toBeNull();
+      expect(response.headers.get('content-security-policy')).toBe(
+        "frame-ancestors 'self' http://gateway.test https://calendar.example.com",
+      );
+    }
+  });
+
+  it('keeps every other page from being framed', async () => {
+    for (const path of ['/apps/assistant/', '/apps/assistant/embedded']) {
+      const response = await framed.request(path);
+      expect(response.headers.get('x-frame-options')).toBe('SAMEORIGIN');
+      expect(response.headers.get('content-security-policy')).toBeNull();
+    }
+  });
+
+  it('frames on its own origin only while the ancestors are unknown', async () => {
+    const alone = createApiApp({
+      publicUrl: 'http://app.test',
+      routes: [new Hono().get('/embed', (context) => context.html('<p>embed</p>'))],
+      embeddable: { paths: ['/embed'], ancestors: () => Promise.reject(new Error('down')) },
+    });
+    const response = await alone.request('/embed');
+    expect(response.headers.get('content-security-policy')).toBe("frame-ancestors 'self'");
+  });
+});

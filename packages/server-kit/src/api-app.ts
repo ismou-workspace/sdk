@@ -34,6 +34,13 @@ export interface ApiAppOptions {
    */
   csrfExemptPrefixes?: readonly string[];
   /**
+   * Pages other origins may frame (an assistant's page, framed by every app): responses under
+   * `paths` drop `X-Frame-Options` and allow `frame-ancestors 'self'` and the origins
+   * `ancestors` gives (read at each response: the app caches them). Every other response keeps
+   * its headers: no other page can be framed.
+   */
+  embeddable?: { paths: readonly string[]; ancestors: () => Promise<readonly string[]> };
+  /**
    * The server's logger: every request gets one line, unexpected errors get their stack.
    * Without one (tests), requests are not logged.
    */
@@ -44,6 +51,15 @@ const sameOriginHeaders = secureHeaders();
 /** An `Authorization: Bearer` header: browsers never send one on their own (Basic, they may). */
 const BEARER_PATTERN = /^Bearer\s+\S+$/i;
 const crossOriginHeaders = secureHeaders({ crossOriginResourcePolicy: 'cross-origin' });
+
+/** An origin fit for a `frame-ancestors` source: nothing that could end the directive. */
+const FRAME_ANCESTOR_PATTERN = /^https?:\/\/[A-Za-z0-9.\-[\]:]+$/;
+
+/** `frame-ancestors 'self'` and the origins given, those that are origins. */
+export function frameAncestorsDirective(origins: readonly string[]): string {
+  const sources = [...new Set(origins.filter((origin) => FRAME_ANCESTOR_PATTERN.test(origin)))];
+  return ["frame-ancestors 'self'", ...sources].join(' ');
+}
 
 /**
  * The HTTP stack every API shares: request logging, secure headers, CSRF protection of
@@ -56,6 +72,7 @@ export function createApiApp<AppEnv extends Env = Env>({
   webClient,
   crossOriginResources = [],
   csrfExemptPrefixes = [],
+  embeddable,
   logger,
 }: ApiAppOptions) {
   const basePath = appBasePath(publicUrl);
@@ -67,6 +84,26 @@ export function createApiApp<AppEnv extends Env = Env>({
 
   const app = new Hono<AppEnv>();
   if (logger) app.use(...createRequestLogging(logger));
+  if (embeddable) {
+    const isEmbeddable = (path: string) =>
+      embeddable.paths.some((page) => {
+        const own = pathOf(path);
+        return own === page || own.startsWith(`${page}/`);
+      });
+    // Around the secure headers: it changes what they set on the response.
+    app.use(async (context, next) => {
+      await next();
+      if (!isEmbeddable(context.req.path)) return;
+      const ancestors = await embeddable.ancestors().catch(() => []);
+      const directive = frameAncestorsDirective(ancestors);
+      const policy = context.res.headers.get('content-security-policy');
+      context.res.headers.delete('x-frame-options');
+      context.res.headers.set(
+        'content-security-policy',
+        policy ? `${policy}; ${directive}` : directive,
+      );
+    });
+  }
   app.use((context, next) =>
     isCrossOriginResource(context.req.path)
       ? crossOriginHeaders(context, next)

@@ -1,13 +1,19 @@
 import { z } from 'zod';
 import {
+  AppAssistantSchema,
   AppIdSchema,
   AppManifestSchema,
   ProvidedTypeSchema,
   SupportedKindSchema,
 } from './app-protocol.ts';
 import { AccountSchema, AccountWithPermissionsSchema } from './entities/account.entity.ts';
+import { ProviderSummarySchema } from './entities.ts';
 import { EntityTypeDefinitionSchema, EntityTypeIdSchema } from './entity-types.ts';
-import { AdminPermissionSchema, DelegablePermissionSchema } from './permissions.ts';
+import {
+  AdminPermissionSchema,
+  DeclarablePermissionSchema,
+  DelegablePermissionSchema,
+} from './permissions.ts';
 import { AccountPreferencesSchema } from './preferences.ts';
 import { WebUrlSchema } from './web-url.ts';
 
@@ -110,6 +116,11 @@ export const CORE_API_PATHS = {
    */
   appOrder: '/api/apps/order',
   /**
+   * GET → `AppOrigins`: the origins of the core and of every enrolled app, for an app as itself
+   * (`client_credentials`): the pages that may frame its embeddable pages (`frame-ancestors`).
+   */
+  appOrigins: '/api/apps/origins',
+  /**
    * GET → `EnrolledNativeClientList` (`admin:apps:read`); POST `NativeClientEnrollment` →
    * `EnrolledNativeClient`: enrolls a native client from its pasted manifest (`admin:apps:write`).
    */
@@ -128,6 +139,11 @@ export const CORE_API_PATHS = {
   appManifest: '/api/app-manifest',
   /** GET → `EntityTypeList`: every entity type the enrolled apps declare, merged by version. */
   entityTypes: '/api/entity-types',
+  /**
+   * GET → `EntityProviderList`: by type the caller may list, every enrolled app providing it, in
+   * the apps' order, without asking them anything. Type ids hold a dot: `providers` is none.
+   */
+  entityProviders: '/api/entity-types/providers',
   /** GET → `EntityHandlerList`: the apps handling actions on entities of the type, and how. */
   entityHandlers: '/api/entity-types/:type/handlers',
   /** GET → `EntityKindList`: the kinds the enrolled apps support for the type, and their icons. */
@@ -246,8 +262,25 @@ export const LauncherEntrySchema = z.object({
 
 export type LauncherEntry = z.infer<typeof LauncherEntrySchema>;
 
+/**
+ * The platform's assistant, which every app's dock frames: the first app, in the apps' order,
+ * declaring `assistant` in its manifest in force.
+ */
+export const LauncherAssistantSchema = z.object({
+  appId: AppIdSchema,
+  name: z.string(),
+  /** Absolute URL of its icon (`APP_PROTOCOL_PATHS.icon`). */
+  iconUrl: z.url(),
+  /** Absolute URL of its embeddable page (its manifest's `assistant.embed`). */
+  embedUrl: z.url(),
+});
+
+export type LauncherAssistant = z.infer<typeof LauncherAssistantSchema>;
+
 export const LauncherSchema = z.object({
   entries: z.array(LauncherEntrySchema),
+  /** `null` without an assistant: no dock is shown. A core that predates it says nothing. */
+  assistant: LauncherAssistantSchema.nullable().default(null),
 });
 
 export type Launcher = z.infer<typeof LauncherSchema>;
@@ -278,7 +311,8 @@ export const AppCapabilitiesSchema = z.object({
   name: z.string(),
   description: z.string().nullable(),
   url: z.url(),
-  permissions: z.array(DelegablePermissionSchema),
+  /** As its manifest requests them: `*:<name>` stays as it is (see `expandPermissions`). */
+  permissions: z.array(DeclarablePermissionSchema),
   /** The entity types it declares (uses or provides). */
   types: z.array(EntityTypeDefinitionSchema),
   provides: z.record(EntityTypeIdSchema, ProvidedTypeSchema),
@@ -288,6 +322,8 @@ export const AppCapabilitiesSchema = z.object({
   handles: z.record(EntityTypeIdSchema, z.record(z.string(), z.array(z.string()))),
   /** Whether it shows in the app switcher. */
   listed: z.boolean(),
+  /** It offers itself as the platform's assistant: the page every app's dock frames. */
+  assistant: AppAssistantSchema.nullable(),
 });
 
 export type AppCapabilities = z.infer<typeof AppCapabilitiesSchema>;
@@ -337,6 +373,9 @@ export const ENROLLMENT_WARNING_CODES = [
   // The app lives on the core's origin (under `/apps/`): its pages can act as whoever is signed
   // in to the core, administrators included.
   'shares_core_origin',
+  // It asks for permissions on every entity type (`*:read`): those of every app, enrolled now or
+  // later.
+  'any_type_permissions',
 ] as const;
 
 export const EnrollmentWarningCodeSchema = z.enum(ENROLLMENT_WARNING_CODES);
@@ -483,3 +522,25 @@ export const EntityKindListSchema = z.object({
 });
 
 export type EntityKindList = z.infer<typeof EntityKindListSchema>;
+
+/** The origins of the core and of every enrolled app: who may frame an app's embeddable pages. */
+export const AppOriginsSchema = z.object({
+  origins: z.array(z.string()),
+});
+
+export type AppOrigins = z.infer<typeof AppOriginsSchema>;
+
+/** An app providing a type, as consumers offer it: no call made to it, so no `available`. */
+export const EntityTypeProviderSchema = ProviderSummarySchema.omit({ available: true });
+
+export type EntityTypeProvider = z.infer<typeof EntityTypeProviderSchema>;
+
+/**
+ * Who provides which type: one entry per type and providing app, for the types the caller may
+ * list. A consumer offers a type when one of its providers is `consented`.
+ */
+export const EntityProviderListSchema = z.object({
+  providers: z.array(z.object({ type: EntityTypeIdSchema, provider: EntityTypeProviderSchema })),
+});
+
+export type EntityProviderList = z.infer<typeof EntityProviderListSchema>;

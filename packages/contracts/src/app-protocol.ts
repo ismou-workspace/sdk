@@ -5,7 +5,8 @@ import {
   REQUIRED_OPERATIONS,
 } from './entity-types.ts';
 import {
-  DelegablePermissionSchema,
+  DeclarablePermissionSchema,
+  isCoveredBy,
   isTypePermission,
   parseTypePermission,
   typePermission,
@@ -130,13 +131,23 @@ export const SupportedKindSchema = z.strictObject({
 
 export type SupportedKind = z.infer<typeof SupportedKindSchema>;
 
+/** What an app offering itself as the assistant declares: the page the dock frames. */
+export const AppAssistantSchema = z.strictObject({
+  embed: AppPathSchema,
+});
+
+export type AppAssistant = z.infer<typeof AppAssistantSchema>;
+
 /** What an app declares about itself in code; the platform completes it into its `AppManifest`. */
 export const AppManifestDeclarationSchema = z.object({
   id: AppIdSchema,
   name: z.string().trim().min(1).max(60),
   description: z.string().trim().max(280).optional(),
-  /** The most the app may ever ask an account for: core permissions and type permissions. */
-  permissions: z.array(DelegablePermissionSchema).min(1),
+  /**
+   * The most the app may ever ask an account for: core permissions and type permissions, maybe
+   * on every type (`*:read`, expanded by the core over the types enrolled).
+   */
+  permissions: z.array(DeclarablePermissionSchema).min(1),
   /** Every entity type the app uses or provides, as its type packages define them. */
   types: z.array(EntityTypeDefinitionSchema).max(50),
   /**
@@ -157,6 +168,11 @@ export const AppManifestDeclarationSchema = z.object({
       z.record(z.string().min(1).max(40), z.array(z.string().min(1).max(40)).min(1).max(50)),
     )
     .optional(),
+  /**
+   * The app offers itself as the platform's assistant: the page of its own (`embed`, a path from
+   * its root) every app's assistant dock frames (see `assistant.ts`).
+   */
+  assistant: AppAssistantSchema.optional(),
 });
 
 export type AppManifestDeclaration = z.infer<typeof AppManifestDeclarationSchema>;
@@ -236,7 +252,7 @@ export function manifestProblems(manifest: {
         problems.push(`\`${action}\` is not an action of \`${typeId}\`.`);
         continue;
       }
-      if (!manifest.permissions.includes(typePermission(typeId, permission))) {
+      if (!isCoveredBy(typePermission(typeId, permission), manifest.permissions)) {
         problems.push(`Handling \`${action}\` on \`${typeId}\` needs \`${typeId}:${permission}\`.`);
       }
       for (const kind of handlers) {

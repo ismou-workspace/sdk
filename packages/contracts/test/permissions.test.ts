@@ -1,15 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import {
   CORE_PERMISSIONS,
+  coveredPermissions,
   DELEGABLE_CORE_PERMISSIONS,
+  DeclarablePermissionSchema,
   DelegablePermissionSchema,
   formatScope,
   hasPermissions,
   intersectPermissions,
   isAdminPermission,
+  isAnyTypePermission,
+  isCoveredBy,
   isTypePermission,
   parseScope,
   parseTypePermission,
+  permissionCovers,
   permissionNamespace,
 } from '../src/permissions.ts';
 
@@ -71,5 +76,39 @@ describe('scopes', () => {
     expect(intersectPermissions(['account:read', 'account:write'], ['account:write'])).toEqual([
       'account:write',
     ]);
+  });
+});
+
+describe('permissions on every type', () => {
+  it('are `*:<permission>`, declarable but never delegated', () => {
+    expect(isAnyTypePermission('*:read')).toBe(true);
+    expect(isAnyTypePermission('*:delete-occurrence')).toBe(true);
+    expect(isAnyTypePermission('*:Read')).toBe(false);
+    expect(isAnyTypePermission('*.event:read')).toBe(false);
+    expect(DeclarablePermissionSchema.safeParse('*:write').success).toBe(true);
+    expect(DeclarablePermissionSchema.safeParse('*:admin:apps').success).toBe(false);
+    expect(DelegablePermissionSchema.safeParse('*:read').success).toBe(false);
+  });
+
+  it('cover the permission of that name on any type, and only it', () => {
+    expect(permissionCovers('*:read', 'calendar.event:read')).toBe(true);
+    expect(permissionCovers('*:read', 'calendar.event:write')).toBe(false);
+    expect(permissionCovers('*:read', 'account:read')).toBe(false);
+    expect(permissionCovers('calendar.event:read', 'calendar.event:read')).toBe(true);
+    expect(permissionCovers('drive.item:read', 'calendar.event:read')).toBe(false);
+    expect(isCoveredBy('drive.item:write', ['account:read', '*:write'])).toBe(true);
+  });
+
+  it('keep of a scope what a manifest declares', () => {
+    expect(
+      coveredPermissions(
+        ['account:read', 'calendar.event:read', 'calendar.event:write', 'directory:read'],
+        ['account:read', '*:read'],
+      ),
+    ).toEqual(['account:read', 'calendar.event:read']);
+  });
+
+  it('never stay in a scope', () => {
+    expect(parseScope('*:read calendar.event:read')).toEqual(['calendar.event:read']);
   });
 });

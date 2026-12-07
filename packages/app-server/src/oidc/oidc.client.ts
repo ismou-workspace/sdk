@@ -3,11 +3,12 @@ import {
   APP_ADMINISTRATOR_CLAIM,
   appRedirectUri,
   coreIssuerUrl,
+  coveredPermissions,
   DEFAULT_LOCALE,
   ENTITY_GRANT,
   type EntityGrantTarget,
   formatScope,
-  intersectPermissions,
+  isDelegablePermission,
   OPENID_SCOPE,
   parseScope,
 } from '@ismou-workspace/contracts';
@@ -92,6 +93,7 @@ export function createOidcClient({ config, appKey }: OidcClientOptions) {
   const { appUrl, coreUrl, manifest } = config;
   const issuer = new URL(coreIssuerUrl(coreUrl));
   const redirectUri = appRedirectUri(appUrl);
+  // `*:read` goes as it is: the core expands it over the types enrolled.
   const scope = `${OPENID_SCOPE} ${formatScope(manifest.permissions)}`;
   let cached: Promise<Configuration> | undefined;
   let coreKeys: ReturnType<typeof createRemoteJWKSet> | undefined;
@@ -159,7 +161,12 @@ export function createOidcClient({ config, appKey }: OidcClientOptions) {
       permissions:
         tokens.scope === undefined
           ? (previous?.permissions ?? [])
-          : intersectPermissions(manifest.permissions, parseScope(tokens.scope)),
+          : // What the manifest declares, `*:read` covering every type's `read`: the core
+            // expanded it into the scope, which holds concrete permissions only.
+            coveredPermissions(
+              parseScope(tokens.scope).filter(isDelegablePermission),
+              manifest.permissions,
+            ),
       accessToken: tokens.access_token,
       refreshToken: tokens.refresh_token ?? previous?.refreshToken ?? null,
       accessTokenExpiresAt: new Date(Date.now() + (tokens.expiresIn() ?? 0) * 1000),

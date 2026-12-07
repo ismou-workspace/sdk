@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import {
+  ANY_TYPE,
+  type DeclarablePermission,
+  type DelegablePermission,
   ENTITY_TYPE_ID_PATTERN,
   ENTITY_TYPE_NAME_PATTERN,
+  isAnyTypePermission,
   type TypePermission,
   typePermission,
 } from './permissions.ts';
@@ -63,6 +67,26 @@ export type EntityTypeMessages = z.infer<typeof EntityTypeMessagesSchema>;
 
 const LocaleKeySchema = z.enum(LOCALES);
 
+/** A field of an entity's data, named in its definition. */
+const DataFieldSchema = z
+  .string()
+  .regex(/^[a-zA-Z][a-zA-Z0-9]*$/)
+  .max(40);
+
+/**
+ * How an entity of the type that is a file gives its bytes: the type's own operation answering
+ * them (`GET`), and the data fields naming it. An entity is a file when its `contentTypeField`
+ * holds a string (a drive's folder has none: it is no file).
+ */
+export const EntityFileSchema = z.strictObject({
+  operation: NameSchema,
+  nameField: DataFieldSchema,
+  contentTypeField: DataFieldSchema,
+  sizeField: DataFieldSchema,
+});
+
+export type EntityFile = z.infer<typeof EntityFileSchema>;
+
 export const EntityTypeDefinitionSchema = z
   .strictObject({
     id: EntityTypeIdSchema,
@@ -71,15 +95,7 @@ export const EntityTypeDefinitionSchema = z
     /** The type of an entity's parent: the same provider and owner always hold both. */
     parent: EntityTypeIdSchema.nullable(),
     /** The data fields naming an entity, joined by spaces (share dialogs, logs). */
-    titleFields: z
-      .array(
-        z
-          .string()
-          .regex(/^[a-zA-Z][a-zA-Z0-9]*$/)
-          .max(40),
-      )
-      .min(1)
-      .max(4),
+    titleFields: z.array(DataFieldSchema).min(1).max(4),
     /** The JSON Schema of an entity's data, for people to read: the core never validates data. */
     schema: z.record(z.string(), z.json()),
     /** Each permission → the one it builds on (`null` for `read` only). */
@@ -103,6 +119,8 @@ export const EntityTypeDefinitionSchema = z
         z.strictObject({ permission: NameSchema, target: z.enum(['page', 'server']) }),
       )
       .default({}),
+    /** Whether its entities may be files, and how their bytes are read (see `EntityFileSchema`). */
+    file: EntityFileSchema.optional(),
     /** English at least. */
     messages: z
       .partialRecord(LocaleKeySchema, EntityTypeMessagesSchema)
@@ -125,10 +143,14 @@ export function entityTypeProblems(definition: {
   operations: Record<string, string>;
   kinds?: readonly string[];
   actions?: Record<string, EntityAction>;
+  file?: EntityFile;
   messages: Partial<Record<string, Partial<EntityTypeMessages>>>;
 }): string[] {
   const problems: string[] = [];
-  const { permissions, operations, kinds = [], actions = {} } = definition;
+  const { permissions, operations, kinds = [], actions = {}, file } = definition;
+  if (file && !Object.hasOwn(operations, file.operation)) {
+    problems.push(`Its files are read by \`${file.operation}\`, which is not an operation.`);
+  }
   if (permissions[READ_PERMISSION] !== null) {
     problems.push('`read` must be a permission building on nothing.');
   }
@@ -258,6 +280,73 @@ export function typePermissionsOf(definition: EntityTypeDefinition): TypePermiss
   return allPermissions(definition).map((permission) => typePermission(definition.id, permission));
 }
 
+/**
+ * A manifest's permissions with each `*:<name>` expanded over the types: the permission `<name>`
+ * of every type declaring it, in the types' order (`*:read` → `calendar.event:read`,
+ * `drive.item:read`...). Concrete permissions stay as they are; duplicates go.
+ */
+export function expandPermissions(
+  declared: readonly DeclarablePermission[],
+  types: readonly Pick<EntityTypeDefinition, 'id' | 'permissions'>[],
+): DelegablePermission[] {
+  const expanded = declared.flatMap((permission): DelegablePermission[] => {
+    if (!isAnyTypePermission(permission)) return [permission];
+    const name = permission.slice(ANY_TYPE.length + 1);
+    return types
+      .filter((type) => Object.hasOwn(type.permissions, name))
+      .map((type) => typePermission(type.id, name));
+  });
+  return [...new Set(expanded)];
+}
+
+/** What an entity that is a file says of itself; `undefined` for the rest (a folder). */
+export interface EntityFileDescription {
+  name: string;
+  contentType: string;
+  /** In bytes; `null` when its data says none. */
+  size: number | null;
+}
+
+/**
+ * Whether an entity of the type is a file, and which: its name, type and size, read from the
+ * fields its definition's `file` names. `undefined` when the type has no files, or this entity
+ * has no content type.
+ */
+export function entityFileOf(
+  definition: Pick<EntityTypeDefinition, 'file'>,
+  data: unknown,
+): EntityFileDescription | undefined {
+  const file = definition.file;
+  if (!file || typeof data !== 'object' || data === null) return undefined;
+  const fields = data as Record<string, unknown>;
+  const contentType = fields[file.contentTypeField];
+  if (typeof contentType !== 'string') return undefined;
+  const name = fields[file.nameField];
+  const size = fields[file.sizeField];
+  return {
+    name: typeof name === 'string' ? name : '',
+    contentType,
+    size: typeof size === 'number' && Number.isFinite(size) ? size : null,
+  };
+}
+
+/**
+ * An entity's title, from the data fields its type names (`titleFields`), joined by spaces;
+ * `''` when none holds text.
+ */
+export function entityTitleOf(
+  definition: Pick<EntityTypeDefinition, 'titleFields'>,
+  data: unknown,
+): string {
+  if (typeof data !== 'object' || data === null) return '';
+  const fields = data as Record<string, unknown>;
+  return definition.titleFields
+    .map((field) => fields[field])
+    .filter((value): value is string => typeof value === 'string' && value.trim() !== '')
+    .join(' ')
+    .trim();
+}
+
 /** The messages of a type in a locale, English when it has none. */
 export function entityTypeMessages(
   definition: Pick<EntityTypeDefinition, 'messages'>,
@@ -337,6 +426,7 @@ export interface EntityTypeDeclaration {
   operations: Record<string, string>;
   kinds?: string[];
   actions?: Record<string, EntityAction>;
+  file?: EntityFile;
   messages: z.input<typeof EntityTypeDefinitionSchema>['messages'];
 }
 

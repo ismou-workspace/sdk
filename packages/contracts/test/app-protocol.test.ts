@@ -133,4 +133,37 @@ describe('AppManifestSchema', () => {
   it('refuses unknown fields', () => {
     expect(AppManifestSchema.safeParse({ ...manifest, extra: true }).success).toBe(false);
   });
+
+  it('accepts permissions on every type, with no type declared', () => {
+    const anyType = { ...manifest, permissions: ['account:read', '*:read', '*:write'], types: [] };
+    expect(AppManifestSchema.safeParse({ ...anyType, provides: {} }).success).toBe(true);
+  });
+
+  it('lets a permission on every type cover what a handled action needs', () => {
+    const handling = {
+      ...manifest,
+      permissions: ['*:read'],
+      kinds: { 'notes.note': [{ kind: 'memo', icon: '/memo.svg' }] },
+      handles: { 'notes.note': { open: ['memo'] } },
+      types: [
+        {
+          ...noteType,
+          kinds: ['memo'],
+          actions: { open: { permission: 'read', target: 'page' as const } },
+          messages: {
+            en: { ...noteType.messages.en, kinds: { memo: 'Memo' }, actions: { open: 'Open' } },
+          },
+        },
+      ],
+    };
+    expect(AppManifestSchema.safeParse(handling).success).toBe(true);
+  });
+
+  it('offers an assistant page on the app itself', () => {
+    const valid = (embed: string) =>
+      AppManifestSchema.safeParse({ ...manifest, assistant: { embed } }).success;
+    expect(valid('/embed')).toBe(true);
+    expect(valid('//elsewhere.test/embed')).toBe(false);
+    expect(valid('https://elsewhere.test/embed')).toBe(false);
+  });
 });

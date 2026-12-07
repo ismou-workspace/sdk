@@ -54,6 +54,7 @@ const LAUNCHER: Launcher = {
       iconUrl: `http://notes.test${APP_PROTOCOL_PATHS.icon}`,
     },
   ],
+  assistant: null,
 };
 
 function LauncherSwitcher() {

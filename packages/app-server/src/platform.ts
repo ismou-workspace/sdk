@@ -12,6 +12,7 @@ import {
   createAccountDeletionService,
 } from './account-deletion/account-deletion.service.ts';
 import { createCoreActivityClient } from './activity/core-activity.client.ts';
+import { createAppOriginsClient } from './assistant/app-origins.client.ts';
 import { createCoreApiClient } from './core-api/core-api.client.ts';
 import { createEnrollmentService } from './enrollment/enrollment.service.ts';
 import { createEntityGrantService } from './entity-grants/entity-grant.service.ts';
@@ -137,6 +138,7 @@ export function createPlatform({
     sessionCookie: cookies.session,
     oidcClient,
   });
+  const appOrigins = createAppOriginsClient({ coreApi, logger });
   const accountDeletionService = createAccountDeletionService({
     sessions,
     onAccountDeleted,
@@ -188,6 +190,11 @@ export function createPlatform({
      * (its token renewed once when refused), or with an entity grant.
      */
     core: { asApp: coreApi.asApp, forAccount: coreApi.forAccount, withToken: coreApi.withToken },
+    /**
+     * The origins that may frame the app's embeddable pages (the core's and every enrolled
+     * app's), read from the core at most once a minute: give it to `createApiApp`'s `embeddable`.
+     */
+    frameAncestors: appOrigins.frameAncestors,
   };
 }
 

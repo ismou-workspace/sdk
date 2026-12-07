@@ -6,6 +6,8 @@ import { z } from 'zod';
  *   (accounts, administration, the directory), listed below;
  * - type permissions, `<type>:<permission>` (`calendar.event:write`): declared by the entity
  *   types apps bring (see `entity-types.ts`), unknown to the core until an app declares them.
+ * A manifest may also request a type permission on every type (`*:read`, `AnyTypePermission`),
+ * which the core expands into type permissions: no token or consent ever holds one.
  *
  * Non-admin permissions are relative to the connected account. They never name one entity:
  * which entities of others an account reaches is decided by sharing.
@@ -43,6 +45,20 @@ export type DelegablePermission = DelegableCorePermission | TypePermission;
 
 export type Permission = CorePermission | TypePermission;
 
+/**
+ * A permission a manifest may request on every entity type declaring it: `*:read` is
+ * `calendar.event:read`, `drive.item:read`... The core expands it against the types enrolled when
+ * it reads the manifest's permissions for scopes (`expandPermissions`): tokens and consents only
+ * ever hold concrete type permissions.
+ */
+export type AnyTypePermission = `*:${string}`;
+
+/** What a manifest may request: delegable permissions, and permissions on every type. */
+export type DeclarablePermission = DelegablePermission | AnyTypePermission;
+
+/** The type part of an `AnyTypePermission`: every entity type. */
+export const ANY_TYPE = '*';
+
 const SEGMENT = '[a-z][a-z0-9-]*';
 
 /** `<namespace>.<name>`: an entity type id. */
@@ -50,6 +66,7 @@ export const ENTITY_TYPE_ID_PATTERN = new RegExp(`^${SEGMENT}\\.${SEGMENT}$`);
 /** A permission or operation name within a type. */
 export const ENTITY_TYPE_NAME_PATTERN = new RegExp(`^${SEGMENT}$`);
 const TYPE_PERMISSION_PATTERN = new RegExp(`^${SEGMENT}\\.${SEGMENT}:${SEGMENT}$`);
+const ANY_TYPE_PERMISSION_PATTERN = new RegExp(`^\\*:${SEGMENT}$`);
 
 export function isAdminPermission(permission: string): permission is AdminPermission {
   return permission.startsWith(`${ADMIN_NAMESPACE}:`);
@@ -71,6 +88,14 @@ export function isDelegablePermission(value: string): value is DelegablePermissi
   return isPermission(value) && !isAdminPermission(value);
 }
 
+export function isAnyTypePermission(value: string): value is AnyTypePermission {
+  return value.length <= 60 && ANY_TYPE_PERMISSION_PATTERN.test(value);
+}
+
+export function isDeclarablePermission(value: string): value is DeclarablePermission {
+  return isDelegablePermission(value) || isAnyTypePermission(value);
+}
+
 export const TypePermissionSchema = z.string().refine(isTypePermission, {
   message: 'Expected `<namespace>.<name>:<permission>` in lowercase kebab-case',
 }) as unknown as z.ZodType<TypePermission, string>;
@@ -84,6 +109,10 @@ export const DELEGABLE_CORE_PERMISSIONS: readonly DelegableCorePermission[] =
 export const DelegablePermissionSchema = z.string().refine(isDelegablePermission, {
   message: 'Expected a delegable core permission or a type permission',
 }) as unknown as z.ZodType<DelegablePermission, string>;
+
+export const DeclarablePermissionSchema = z.string().refine(isDeclarablePermission, {
+  message: 'Expected a delegable core permission, a type permission or `*:<permission>`',
+}) as unknown as z.ZodType<DeclarablePermission, string>;
 
 export const PermissionSchema = z.string().refine(isPermission, {
   message: 'Expected a core permission or a type permission',
@@ -151,4 +180,30 @@ export function intersectPermissions<T extends string>(
   right: readonly string[],
 ): T[] {
   return left.filter((permission) => right.includes(permission));
+}
+
+/**
+ * Whether a permission a manifest declares covers one granted: itself, or, for `*:<name>`, the
+ * permission `<name>` of any type (`*:read` covers `calendar.event:read`).
+ */
+export function permissionCovers(declared: string, granted: string): boolean {
+  if (declared === granted) return true;
+  return (
+    isAnyTypePermission(declared) &&
+    isTypePermission(granted) &&
+    parseTypePermission(granted).permission === declared.slice(ANY_TYPE.length + 1)
+  );
+}
+
+/** Whether one of the declared permissions covers `granted`. */
+export function isCoveredBy(granted: string, declared: readonly string[]): boolean {
+  return declared.some((permission) => permissionCovers(permission, granted));
+}
+
+/** The granted permissions the declared ones cover: what a manifest lets an app keep of a scope. */
+export function coveredPermissions<T extends string>(
+  granted: readonly T[],
+  declared: readonly string[],
+): T[] {
+  return granted.filter((permission) => isCoveredBy(permission, declared));
 }
