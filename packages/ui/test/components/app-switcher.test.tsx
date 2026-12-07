@@ -6,7 +6,7 @@ import { AppSwitcher } from '../../src/components/app-switcher.tsx';
 afterEach(cleanup);
 
 describe('AppSwitcher', () => {
-  it('opens a grid of app links from the dots button', async () => {
+  it('opens a grid of app links from the dots button, under the platform’s name', async () => {
     render(
       <AppSwitcher
         apps={[
@@ -29,6 +29,7 @@ describe('AppSwitcher', () => {
     const contacts = screen.getByRole('menuitem', { name: 'Contacts' });
     expect(contacts.getAttribute('aria-current')).toBe('page');
     expect(contacts.querySelector('[data-slot="app-icon"]')).not.toBeNull();
+    expect(screen.getByText('Ismou Workspace')).toBeTruthy();
   });
 
   it('keeps the apps seldom opened under a "Show more", in their order', async () => {

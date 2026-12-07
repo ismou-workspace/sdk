@@ -26,6 +26,7 @@ The Git Bash shell can't run pnpm (its PATH points at the wrong Node): use it fo
 - `pnpm install`
 - `pnpm typecheck` / `pnpm test` / `pnpm lint` / `pnpm format`
 - `pnpm build`: each package's `dist/` (compiled JavaScript and declarations), what npm gets
+- `pnpm --filter @ismou-workspace/playground dev`: the frame and the search palette of every app on sample data (http://localhost:5199; `?app=drive&search=widget&filter=documents` opens a given state). Private: never published
 - `pnpm version:set <version>`: the version of every package (they are released together)
 
 ## Good to know

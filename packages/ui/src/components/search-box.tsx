@@ -19,7 +19,10 @@ export interface SearchBoxProps {
   onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
   /** Accessible name of the input. Defaults to "Search". */
   label?: string;
-  /** Focuses the box on ⌘K (macOS) / Ctrl K anywhere on the page, and shows the hint. Defaults to true. */
+  /**
+   * Focuses the box on ⌘K (macOS) / Ctrl K anywhere on the page, and shows the hint. Off by
+   * default: in an app, that shortcut opens its `SearchPalette`.
+   */
   shortcut?: boolean;
   id?: string;
   className?: string;
@@ -30,8 +33,9 @@ function isApplePlatform(): boolean {
 }
 
 /**
- * The topbar search: a quiet, controlled input with a leading icon, a clear button when it has
- * a value, and a keyboard shortcut hint (⌘K / Ctrl K) that focuses it from anywhere.
+ * A search inside a page (filtering one list): a quiet, controlled input with a leading icon, a
+ * clear button when it has a value, and optionally a keyboard shortcut (⌘K / Ctrl K) that
+ * focuses it from anywhere. The search across an app is its `SearchPalette`.
  * Escape clears the value, or leaves the box when it is already empty.
  */
 export function SearchBox({
@@ -41,7 +45,7 @@ export function SearchBox({
   onKeyDown,
   placeholder: placeholderProp,
   label: labelProp,
-  shortcut = true,
+  shortcut = false,
   id,
   className,
 }: SearchBoxProps) {

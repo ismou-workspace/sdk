@@ -42,8 +42,7 @@ export const sharedEn = {
       signOut: 'Sign out',
     },
     appFrame: {
-      credit: 'by Ismou',
-      /** The credit once the platform's version is known. */
+      /** The platform's version, at the bottom of the sidebar. */
       release: (version: string) => `Ismou ${version}`,
       navigation: 'Navigation',
       openNavigation: 'Open navigation',
@@ -51,6 +50,10 @@ export const sharedEn = {
     },
     appSwitcher: {
       label: 'Apps',
+      /** The platform's name, at the top of the app switcher. */
+      platform: 'Ismou Workspace',
+      /** The app's name in the sidebar, which opens the switcher. */
+      switchFrom: (appName: string) => `${appName}, switch app`,
       showMore: 'Show more',
       showLess: 'Show less',
     },
@@ -134,6 +137,19 @@ export const sharedEn = {
     },
     searchBox: {
       clear: 'Clear search',
+    },
+    searchPalette: {
+      /** The sidebar's button opening the search, and the search's input. */
+      search: 'Search',
+      close: 'Close search',
+      clear: 'Clear search',
+      filters: 'Show results of',
+      all: 'All',
+      results: 'Results',
+      searching: 'Searching',
+      noResults: (query: string) => `No results for “${query}”`,
+      seeAll: (query: string) => `See all results for “${query}”`,
+      failed: 'The search failed. Try again in a moment.',
     },
     searchableOptions: {
       noMatch: 'No match.',

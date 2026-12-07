@@ -26,6 +26,7 @@ function renderFrame(layout: 'panel' | 'panels' = 'panel') {
       }
       search={<input aria-label="Search" />}
       account={<button type="button">Account</button>}
+      sidebarFooter={<p>Read only</p>}
       layout={layout}
     >
       <p>Page content</p>
@@ -34,19 +35,58 @@ function renderFrame(layout: 'panel' | 'panels' = 'panel') {
 }
 
 describe('AppFrame', () => {
-  it('renders the brand cell, the sidebar, the topbar slots and the content', () => {
+  it('holds the brand, the search, the navigation and the account in the sidebar, without a topbar', () => {
     const { container } = renderFrame();
 
+    const sidebar = container.querySelector('[data-slot="app-frame-sidebar"]') as HTMLElement;
     const brand = container.querySelector('[data-slot="app-frame-brand"]') as HTMLElement;
+    expect(sidebar.contains(brand)).toBe(true);
     const brandLink = within(brand).getByRole('link', { name: 'Contacts' });
     expect(brandLink.getAttribute('href')).toBe('/');
     expect(within(brand).getByTestId('app-icon')).toBeTruthy();
 
-    const topbar = screen.getByRole('banner');
-    expect(within(topbar).getByRole('textbox', { name: 'Search' })).toBeTruthy();
-    expect(within(topbar).getByRole('button', { name: 'Account' })).toBeTruthy();
+    // From the top: the brand, the search, the navigation, the footer, the account.
+    const order = [
+      brand,
+      within(sidebar).getByRole('textbox', { name: 'Search' }),
+      within(sidebar).getByRole('navigation', { name: 'Main' }),
+      within(sidebar).getByText('Read only'),
+      within(sidebar).getByRole('button', { name: 'Account' }),
+    ];
+    for (let index = 1; index < order.length; index++) {
+      const previous = order[index - 1] as HTMLElement;
+      expect(
+        previous.compareDocumentPosition(order[index] as HTMLElement) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    }
 
+    expect(screen.queryByRole('banner')).toBeNull();
     expect(within(screen.getByRole('main')).getByText('Page content')).toBeTruthy();
+  });
+
+  it('opens the app switcher from the app name when it has the apps', async () => {
+    render(
+      <AppFrame
+        appIcon={null}
+        appName="Contacts"
+        brandLink={<a href="/" />}
+        apps={[
+          { id: 'drive', name: 'Drive', href: 'http://drive.test/', icon: null },
+          { id: 'contacts', name: 'Contacts', href: '/', icon: null, current: true },
+        ]}
+        navigation={null}
+      >
+        <p>Page content</p>
+      </AppFrame>,
+    );
+
+    expect(screen.queryByRole('link', { name: 'Contacts' })).toBeNull();
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Contacts, switch app' }), {
+      key: 'Enter',
+    });
+    const drive = await screen.findByRole('menuitem', { name: 'Drive' });
+    expect(drive.getAttribute('href')).toBe('http://drive.test/');
   });
 
   it('marks the active navigation item as the current page', () => {
@@ -91,13 +131,13 @@ describe('AppFrame', () => {
     expect(within(companies).getByTitle('5 companies').textContent).toBe('5');
   });
 
-  it('draws no line nor surface around the brand, the sidebar and the topbar', () => {
+  it('draws no line nor surface around the brand and the sidebar', () => {
     const { container } = renderFrame();
 
     const brand = container.querySelector('[data-slot="app-frame-brand"]') as HTMLElement;
     const sidebar = container.querySelector('[data-slot="app-frame-sidebar"]') as HTMLElement;
-    for (const element of [brand, sidebar, screen.getByRole('banner')]) {
-      expect(element.className).not.toMatch(/\bborder-|\bbg-/);
+    for (const element of [brand, sidebar]) {
+      expect(element.className).not.toMatch(/bborder-|bbg-/);
     }
   });
 
@@ -110,10 +150,15 @@ describe('AppFrame', () => {
     }));
     try {
       renderFrame();
-      fireEvent.click(screen.getByRole('button', { name: 'Open navigation' }));
+      // On a small screen, a slim bar holds the navigation's button and the search.
+      const bar = screen.getByRole('banner');
+      expect(within(bar).getByRole('textbox', { name: 'Search' })).toBeTruthy();
+      expect(bar.className).not.toMatch(/bborder-|bbg-/);
+      fireEvent.click(within(bar).getByRole('button', { name: 'Open navigation' }));
 
       const sheet = screen.getByRole('dialog', { name: 'Navigation' });
       expect(within(sheet).getByRole('link', { name: 'Contacts' })).toBeTruthy();
+      expect(within(sheet).getByRole('button', { name: 'Account' })).toBeTruthy();
       for (const element of sheet.querySelectorAll('*')) {
         expect(element.getAttribute('class') ?? '').not.toMatch(/\bborder-[bt]\b/);
       }
@@ -122,14 +167,14 @@ describe('AppFrame', () => {
     }
   });
 
-  it('credits Ismou, naming its version when given one', () => {
+  it('names the platform’s version only when given one', () => {
     const { container, rerender } = render(
       <AppFrame appIcon={null} appName="Admin" navigation={null}>
         <p>Page content</p>
       </AppFrame>,
     );
     const credit = () => container.querySelector('[data-slot="app-frame-credit"]')?.textContent;
-    expect(credit()).toBe('by Ismou');
+    expect(credit()).toBeUndefined();
 
     rerender(
       <AppFrame appIcon={null} appName="Admin" navigation={null} version="0.5.3">

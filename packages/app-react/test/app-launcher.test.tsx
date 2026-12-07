@@ -4,12 +4,13 @@ import {
   CORE_API_PATHS,
   type Launcher,
 } from '@ismou-workspace/contracts';
+import { AppSwitcher } from '@ismou-workspace/ui';
 import { createQueryClient } from '@ismou-workspace/web-kit';
 import { stubFetch } from '@ismou-workspace/web-kit/testing';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AppLauncher } from '../src/app-launcher.tsx';
+import { useLauncherApps } from '../src/app-launcher.tsx';
 import { relayed } from '../src/entities/entities.api.ts';
 import { PlatformProvider } from '../src/platform-provider.tsx';
 
@@ -55,6 +56,11 @@ const LAUNCHER: Launcher = {
   ],
 };
 
+function LauncherSwitcher() {
+  const apps = useLauncherApps();
+  return apps ? <AppSwitcher apps={apps} /> : null;
+}
+
 function renderLauncher(launcher: () => Response) {
   stubFetch({
     [`GET ${APP_PROTOCOL_PATHS.session}`]: () => Response.json(SESSION),
@@ -66,7 +72,7 @@ function renderLauncher(launcher: () => Response) {
     <QueryClientProvider client={queryClient}>
       <PlatformProvider>
         <p>Signed in</p>
-        <AppLauncher />
+        <LauncherSwitcher />
       </PlatformProvider>
     </QueryClientProvider>,
   );
@@ -77,7 +83,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe('AppLauncher', () => {
+describe('useLauncherApps', () => {
   it('lists what the account can open, this app marked as current', async () => {
     renderLauncher(() => Response.json(LAUNCHER));
 

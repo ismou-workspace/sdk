@@ -42,7 +42,6 @@ export const sharedFr: Translation<SharedMessages> = {
       signOut: 'Se déconnecter',
     },
     appFrame: {
-      credit: 'par Ismou',
       release: (version: string) => `Ismou ${version}`,
       navigation: 'Navigation',
       openNavigation: 'Ouvrir la navigation',
@@ -50,6 +49,9 @@ export const sharedFr: Translation<SharedMessages> = {
     },
     appSwitcher: {
       label: 'Applications',
+      /** The platform's name, at the top of the app switcher. */
+      platform: 'Ismou Workspace',
+      switchFrom: (appName: string) => `${appName}, changer d’application`,
       showMore: 'Afficher plus',
       showLess: 'Afficher moins',
     },
@@ -130,6 +132,18 @@ export const sharedFr: Translation<SharedMessages> = {
     },
     searchBox: {
       clear: 'Effacer la recherche',
+    },
+    searchPalette: {
+      search: 'Rechercher',
+      close: 'Fermer la recherche',
+      clear: 'Effacer la recherche',
+      filters: 'Afficher les résultats de',
+      all: 'Tout',
+      results: 'Résultats',
+      searching: 'Recherche en cours',
+      noResults: (query: string) => `Aucun résultat pour « ${query} »`,
+      seeAll: (query: string) => `Voir tous les résultats pour « ${query} »`,
+      failed: 'La recherche a échoué. Réessayez dans un instant.',
     },
     searchableOptions: {
       noMatch: 'Aucun résultat.',

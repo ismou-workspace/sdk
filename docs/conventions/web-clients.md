@@ -19,6 +19,16 @@ A web client hosting several interfaces (the core: Account, Admin, sign-in) give
 - Avatars (`EntityAvatar`, `AccountMenu`) are always seeded by the entity's id, never its name: they stay stable across renames and unique per entity.
 - Texts: every text a person reads is translated (see below); none is written in a component.
 
+## Search across the app
+
+Every app holding things people look for gives its `AppFrame` a `search`: a `SearchPalette` (see the [design system](../design-system.md)), in a component of `features/search/` with its data in `use-*.ts` hooks.
+
+- **Where results come from**: entities as every entity read, through the relay (`listEntities` / `useEntities` with the list operation's `search` parameter; a provider whose list lacks one adds it). What is not an entity (an app's own records, the core's administration) comes from a route of the app's own server, `GET /api/search?q=…&kind=…` (its path in the app's contract), answering `{ groups: [{ kind, total, items }] }`: each kind's first results and how many match in all.
+- **What it searches**: names first, then what helps find a thing (an email, a place, a message's text), lower case and without accents, as the lists already do. A few results per kind (5) while the palette shows every kind; more (up to 50) once a chip narrows it to one. With no query, the recent items (or the next events).
+- **Typing**: the query reaches the server once typing settles (250 ms, `use-debounce`), and the results shown stay the last ones until the next arrive (`placeholderData: keepPreviousData`), `loading` meanwhile.
+- **Opening a result** goes where the app shows that thing (its route), never a page of the search's own. The app's page listing every result of a query, when it has one, is the palette's `onSeeAll`.
+- **Texts**: the placeholder names the app ("Search in Drive"); the kinds' labels are the app's own.
+
 ## Texts and translations
 
 Every text people read (titles, labels, buttons, descriptions, placeholders, `aria-label`s, toasts, empty states, errors the client writes) comes from messages, never from a literal in a component. The account picks its language in Account › Appearance; English is the default and the fallback.

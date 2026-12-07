@@ -5,7 +5,7 @@ import { cn } from '../lib/cn.ts';
 
 // Shared with `EntityMenu`, so a context menu and a dropdown look the same.
 export const MENU_CONTENT_CLASS_NAME =
-  'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 min-w-32 overflow-y-auto overflow-x-hidden rounded-xl border bg-popover p-1.5 text-popover-foreground shadow-md data-[state=closed]:animate-out data-[state=open]:animate-in';
+  'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 z-50 min-w-32 overflow-y-auto overflow-x-hidden rounded-lg border bg-popover p-1.5 text-popover-foreground shadow-md data-[state=closed]:animate-out data-[state=open]:animate-in';
 export const MENU_ITEM_CLASS_NAME =
   "relative flex cursor-pointer select-none items-center gap-2 rounded-md px-2 py-1.5 text-sm outline-hidden focus:bg-accent focus:text-accent-foreground data-[state=open]:bg-accent data-[disabled]:pointer-events-none data-[inset]:pl-8 data-[variant=destructive]:text-danger-foreground data-[disabled]:opacity-50 data-[variant=destructive]:focus:bg-danger-soft data-[variant=destructive]:focus:text-danger-foreground [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0";
 export const MENU_CHECKABLE_ITEM_CLASS_NAME =

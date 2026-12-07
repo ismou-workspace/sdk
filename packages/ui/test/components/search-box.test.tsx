@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 function ControlledSearch({ onSubmit }: { onSubmit?: (value: string) => void }) {
   const [value, setValue] = useState('');
-  return <SearchBox value={value} onValueChange={setValue} onSubmit={onSubmit} />;
+  return <SearchBox value={value} onValueChange={setValue} onSubmit={onSubmit} shortcut />;
 }
 
 describe('SearchBox', () => {
@@ -33,8 +33,8 @@ describe('SearchBox', () => {
     expect(document.activeElement).toBe(input);
   });
 
-  it('ignores the shortcut when disabled', () => {
-    render(<SearchBox value="" onValueChange={() => {}} shortcut={false} />);
+  it('leaves the shortcut to the search palette by default', () => {
+    render(<SearchBox value="" onValueChange={() => {}} />);
 
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
 

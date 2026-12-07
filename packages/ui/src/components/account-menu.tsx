@@ -5,8 +5,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from './dropdown-menu.tsx';
 import { EntityAvatar } from './entity-avatar.tsx';
@@ -27,7 +25,10 @@ export interface AccountMenuProps {
   manageAccountLink?: React.ReactElement<{ children?: React.ReactNode }>;
 }
 
-/** Avatar button opening the signed-in account's menu (the topbar's `account` slot). */
+/**
+ * The signed-in account, as the last line of the sidebar (`AppFrame`'s `account`): its avatar,
+ * name and email, opening its menu above it.
+ */
 export function AccountMenu({
   avatarSeed,
   avatarUrl,
@@ -38,23 +39,30 @@ export function AccountMenu({
   manageAccountLink,
 }: AccountMenuProps) {
   const t = useSharedMessages().ui.accountMenu;
+  const descriptionId = React.useId();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={t.label}
-        className="inline-flex size-8 items-center justify-center rounded-full outline-none transition-shadow hover:ring-4 hover:ring-muted focus-ring data-[state=open]:ring-4 data-[state=open]:ring-muted"
+        data-slot="account-menu-trigger"
+        aria-describedby={descriptionId}
+        className="flex h-12 w-full min-w-0 items-center gap-2.5 rounded-full px-2 text-left outline-none transition-colors hover:bg-panel/60 focus-ring data-[state=open]:bg-panel/60"
       >
         <EntityAvatar name={avatarSeed} imageUrl={avatarUrl} size={32} />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="truncate font-medium text-foreground text-sm">{name}</span>
+          <span className="truncate text-muted-foreground text-xs">{email}</span>
+        </span>
+        <span id={descriptionId} hidden>
+          {t.label}
+        </span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel className="flex items-center gap-3 py-2">
-          <EntityAvatar name={avatarSeed} imageUrl={avatarUrl} size={36} />
-          <span className="flex min-w-0 flex-col gap-0.5">
-            <span className="truncate">{name}</span>
-            <span className="truncate font-normal text-muted-foreground text-xs">{email}</span>
-          </span>
-        </DropdownMenuLabel>
-        <DropdownMenuSeparator />
+      <DropdownMenuContent
+        aria-label={t.label}
+        side="top"
+        align="start"
+        sideOffset={6}
+        className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
+      >
         {manageAccountLink && (
           <DropdownMenuItem asChild>
             {React.cloneElement(manageAccountLink, {

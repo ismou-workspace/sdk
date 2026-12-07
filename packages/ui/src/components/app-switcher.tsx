@@ -7,6 +7,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuTrigger,
 } from './dropdown-menu.tsx';
 
@@ -27,6 +28,11 @@ export interface AppSwitcherProps {
   apps: readonly AppSwitcherEntry[];
   /** Accessible name of the trigger and of the menu (not displayed). Defaults to "Apps". */
   label?: string;
+  /**
+   * What opens it, in place of the dots button: the app's brand at the top of the sidebar
+   * (`AppFrame`). The menu then opens under it, from its start.
+   */
+  trigger?: React.ReactElement;
 }
 
 function AppTile({ app }: { app: AppSwitcherEntry }) {
@@ -61,12 +67,12 @@ function AppGrid({ apps }: { apps: readonly AppSwitcherEntry[] }) {
 }
 
 /**
- * The topbar's app launcher, placed next to the account avatar: a dots button opening a grid of
- * the apps (icon above name), each a link. The apps seldom opened (`more`) wait under a centred
+ * The app launcher: a button (the dots, or the app's brand in the sidebar) opening a grid of
+ * the apps (icon above name), each a link, under the platform's name. The apps seldom opened (`more`) wait under a centred
  * "Show more" at its foot, open from the start when the current app is one of them. A menu: arrow
  * keys move between apps and "Show more", Enter opens one.
  */
-export function AppSwitcher({ apps, label: labelProp }: AppSwitcherProps) {
+export function AppSwitcher({ apps, label: labelProp, trigger }: AppSwitcherProps) {
   const t = useSharedMessages();
   const label = labelProp ?? t.ui.appSwitcher.label;
   const main = apps.filter((app) => !app.more);
@@ -76,17 +82,32 @@ export function AppSwitcher({ apps, label: labelProp }: AppSwitcherProps) {
   return (
     <DropdownMenu onOpenChange={(open) => open || setExpanded(false)}>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={label}
-          className="data-[state=open]:bg-accent"
-        >
-          <DotsNineIcon weight="bold" className="size-6" />
-        </Button>
+        {trigger ?? (
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={label}
+            className="data-[state=open]:bg-accent"
+          >
+            <DotsNineIcon weight="bold" className="size-6" />
+          </Button>
+        )}
       </DropdownMenuTrigger>
-      <DropdownMenuContent aria-label={label} align="end" sideOffset={8} className="w-80">
+      <DropdownMenuContent
+        aria-label={label}
+        align={trigger ? 'start' : 'end'}
+        sideOffset={8}
+        // Tall tiles keep their `rounded-md` corner (20px): concentric, the menu's is wider.
+        className="w-80 rounded-xl"
+      >
         <div className="flex flex-col gap-1">
+          {/* The platform's quiet name, as tall as "Show more" at the foot: the grid sits between. */}
+          <DropdownMenuLabel
+            data-slot="app-switcher-platform"
+            className="flex h-6 items-center justify-center py-0 font-normal text-muted-foreground text-xs"
+          >
+            {t.ui.appSwitcher.platform}
+          </DropdownMenuLabel>
           <AppGrid apps={main} />
           {more.length > 0 && (
             <>

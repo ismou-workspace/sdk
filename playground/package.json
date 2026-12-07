@@ -1,0 +1,27 @@
+{
+  "name": "@ismou-workspace/playground",
+  "private": true,
+  "description": "A local preview of the design system's frame and search palette, with sample data: never published.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --project tsconfig.json"
+  },
+  "dependencies": {
+    "@ismou-workspace/translations": "workspace:^",
+    "@ismou-workspace/ui": "workspace:^",
+    "@phosphor-icons/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@ismou-workspace/tsconfig": "workspace:^",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "6.3.1",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:"
+  }
+}

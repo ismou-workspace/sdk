@@ -36,7 +36,7 @@ function renderMenu(session: AppSessionState) {
       </PlatformProvider>
     </QueryClientProvider>,
   );
-  return screen.findByRole('button', { name: 'Account menu' });
+  return screen.findByRole('button', { description: 'Account menu' });
 }
 
 /** The avatar's markup without its generated element ids, which differ between renders. */

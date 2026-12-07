@@ -16,6 +16,11 @@ export interface ChatMessageProps extends React.ComponentProps<'article'> {
    * text never shifts when the avatar moves on.
    */
   avatar?: React.ReactNode;
+  /**
+   * The message people came to (a search's result): ringed in the primary for a moment, once
+   * scrolled into view.
+   */
+  highlighted?: boolean;
 }
 
 /** One message of a `ChatThread`. */
@@ -23,6 +28,7 @@ export function ChatMessage({
   author,
   footer,
   avatar,
+  highlighted = false,
   className,
   children,
   ...props
@@ -31,8 +37,10 @@ export function ChatMessage({
     <article
       data-slot="chat-message"
       data-author={author}
+      data-highlighted={highlighted || undefined}
       className={cn(
-        'group/message flex min-w-0 flex-col gap-2',
+        'group/message flex min-w-0 flex-col gap-2 rounded-xl outline-2 outline-transparent outline-offset-8 transition-[outline-color] duration-500',
+        'data-[highlighted]:outline-ring/50',
         author === 'person' && 'items-end',
         className,
       )}

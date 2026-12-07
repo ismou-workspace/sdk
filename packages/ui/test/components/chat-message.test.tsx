@@ -42,3 +42,21 @@ describe('ChatMessage', () => {
     expect(container.querySelector('[data-slot="chat-message-avatar"]')).toBeNull();
   });
 });
+
+describe('ChatMessage highlighted', () => {
+  it('rings the message people came to, and only that one', () => {
+    const { container } = render(
+      <>
+        <ChatMessage author="person" highlighted>
+          Found
+        </ChatMessage>
+        <ChatMessage author="assistant">Other</ChatMessage>
+      </>,
+    );
+
+    const [found, other] = container.querySelectorAll('[data-slot="chat-message"]');
+    expect(found?.getAttribute('data-highlighted')).toBe('true');
+    expect(found?.className).toContain('data-[highlighted]:outline-ring/50');
+    expect(other?.hasAttribute('data-highlighted')).toBe(false);
+  });
+});

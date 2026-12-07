@@ -1,15 +1,15 @@
-import { AppSwitcher, type AppSwitcherEntry } from '@ismou-workspace/ui';
+import type { AppSwitcherEntry } from '@ismou-workspace/ui';
 import { isCurrentAppEntry, useLauncher } from './use-launcher.ts';
 
 /**
- * The topbar's app switcher of an app (next to `AppAccountMenu`): what the account can open on
- * the platform, this app marked as current. Hidden until the core answers.
+ * The apps of an app's switcher (`AppFrame`'s `apps`): what the account can open on the
+ * platform, this app marked as current. None until the core answers, and none when it can't
+ * be reached: the app's name is then a link home.
  */
-export function AppLauncher() {
+export function useLauncherApps(): AppSwitcherEntry[] | undefined {
   const launcher = useLauncher();
-  if (!launcher.data?.entries.length) return null;
-
-  const apps = launcher.data.entries.map(
+  if (!launcher.data?.entries.length) return undefined;
+  return launcher.data.entries.map(
     (entry): AppSwitcherEntry => ({
       id: entry.id,
       name: entry.name,
@@ -19,5 +19,4 @@ export function AppLauncher() {
       more: entry.more,
     }),
   );
-  return <AppSwitcher apps={apps} />;
 }

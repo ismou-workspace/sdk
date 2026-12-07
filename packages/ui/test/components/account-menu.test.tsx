@@ -5,10 +5,27 @@ import { AccountMenu } from '../../src/components/account-menu.tsx';
 afterEach(cleanup);
 
 function open() {
-  fireEvent.keyDown(screen.getByRole('button', { name: 'Account menu' }), { key: 'Enter' });
+  fireEvent.keyDown(screen.getByRole('button', { description: 'Account menu' }), {
+    key: 'Enter',
+  });
 }
 
 describe('AccountMenu', () => {
+  it('is a line naming the account', () => {
+    render(
+      <AccountMenu
+        avatarSeed="acc-1"
+        name="Ada Lovelace"
+        email="ada@example.com"
+        onSignOut={() => {}}
+      />,
+    );
+
+    const trigger = screen.getByRole('button', { description: 'Account menu' });
+    expect(trigger.textContent).toContain('Ada Lovelace');
+    expect(trigger.textContent).toContain('ada@example.com');
+  });
+
   it('offers "Manage account" and "Sign out"', async () => {
     const onSignOut = vi.fn();
     render(

@@ -1,5 +1,5 @@
 export { AppAccountMenu } from './app-account-menu.tsx';
-export { AppLauncher } from './app-launcher.tsx';
+export { useLauncherApps } from './app-launcher.tsx';
 export {
   callEntityOperation,
   callEntityOperationJson,
