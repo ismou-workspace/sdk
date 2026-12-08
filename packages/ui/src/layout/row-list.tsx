@@ -241,8 +241,9 @@ export function RowListGroup({ headingId, label, count, children }: RowListGroup
 
 /**
  * The actions at the end of a row, beside its content (never inside its link or button): they
- * take no room until the row is hovered or focused, or its menu is open (always shown on small
- * screens). Hidden, they stay out of the tab order: focusing the row shows them, next in it.
+ * show when the row is hovered or focused, or its menu is open (always on small screens). Hidden,
+ * they keep their room, so the row's columns never move, and stay out of the tab order: focusing
+ * the row shows them, next in it.
  */
 export function RowAction({ className, ...props }: React.ComponentProps<'div'>) {
   return (
@@ -252,7 +253,9 @@ export function RowAction({ className, ...props }: React.ComponentProps<'div'>) 
         'flex shrink-0 items-center gap-1 pr-2 text-muted-foreground',
         // A row with a `RowSubline`: beside its first line.
         'group-has-data-[slot=row-subline]/row:self-start group-has-data-[slot=row-subline]/row:pt-3.5',
-        'sm:hidden sm:group-focus-within/row:flex sm:group-hover/row:flex sm:group-data-[state=open]/row:flex sm:group-has-data-[state=open]/row:flex',
+        'transition-[opacity,visibility] sm:invisible sm:opacity-0',
+        'sm:group-focus-within/row:visible sm:group-hover/row:visible sm:group-data-[state=open]/row:visible sm:group-has-data-[state=open]/row:visible',
+        'sm:group-focus-within/row:opacity-100 sm:group-hover/row:opacity-100 sm:group-data-[state=open]/row:opacity-100 sm:group-has-data-[state=open]/row:opacity-100',
         className,
       )}
       {...props}
