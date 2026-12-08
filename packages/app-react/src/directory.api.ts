@@ -6,6 +6,9 @@ import {
 import { fetchJson } from '@ismou-workspace/web-kit';
 import { relayed } from './entities/entities.api.ts';
 
+/** The root of the directory's queries: accounts change with their profiles. */
+export const DIRECTORY_QUERY_KEY = ['directory'] as const;
+
 const directoryPath = relayed(CORE_API_PATHS.directory);
 
 /** Accounts matching a name or an email, from the core's directory through the app's relay. */

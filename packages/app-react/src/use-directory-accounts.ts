@@ -1,6 +1,6 @@
 import { type Account, DIRECTORY_MAX_IDS } from '@ismou-workspace/contracts';
 import { useQuery } from '@tanstack/react-query';
-import { lookupDirectory } from './directory.api.ts';
+import { DIRECTORY_QUERY_KEY, lookupDirectory } from './directory.api.ts';
 import { useHasPermission } from './use-app-session.ts';
 
 /**
@@ -11,7 +11,7 @@ export function useDirectoryAccounts(ids: readonly string[]): ReadonlyMap<string
   const canRead = useHasPermission('directory:read');
   const sorted = [...new Set(ids)].sort().slice(0, DIRECTORY_MAX_IDS);
   const query = useQuery({
-    queryKey: ['directory', { ids: sorted }],
+    queryKey: [...DIRECTORY_QUERY_KEY, { ids: sorted }],
     queryFn: ({ signal }) => lookupDirectory(sorted, signal),
     enabled: canRead && sorted.length > 0,
     // Names change rarely: one lookup per screen is enough.

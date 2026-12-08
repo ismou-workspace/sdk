@@ -19,6 +19,14 @@ A web client hosting several interfaces (the core: Account, Admin, sign-in) give
 - Avatars (`EntityAvatar`, `AccountMenu`) are always seeded by the entity's id, never its name: they stay stable across renames and unique per entity.
 - Texts: every text a person reads is translated (see below); none is written in a component.
 
+## Live updates
+
+Queries stay fresh by themselves while the page is open (see [Live updates](../architecture/live-updates.md)), through their keys:
+
+- A query whose data comes from entities of type T has a key under `['entities', T, …]` (`entityQueryKeys`), its operations' answers included (`['entities', 'mail.mailbox', 'folders', …]`).
+- A query of the app's own data has a key whose root is a topic the app's contracts declare (`['labels', …]`), which its server reports when that data changes.
+- A page still invalidates what its own changes touched, at once: the stream only tells the others.
+
 ## Search across the app
 
 Every app holding things people look for gives its `AppFrame` a `search`: a `SearchPalette` (see the [design system](../design-system.md)), in a component of `features/search/` with its data in `use-*.ts` hooks.

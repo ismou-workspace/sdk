@@ -130,4 +130,41 @@ describe('core relay', () => {
     expect(response.status).toBe(401);
     expect(core.calls).toEqual([]);
   });
+
+  it('streams the changes, resuming after the last event, until the page leaves', async () => {
+    const seen = { lastEventId: undefined as string | undefined, aborted: false };
+    const core = new Hono()
+      .get('/api/changes', (context) => {
+        seen.lastEventId = context.req.header('last-event-id');
+        context.req.raw.signal.addEventListener('abort', () => {
+          seen.aborted = true;
+        });
+        const body = new ReadableStream<Uint8Array>({
+          start: (controller) => controller.enqueue(new TextEncoder().encode(': ping\n\n')),
+        });
+        return new Response(body, { headers: { 'content-type': 'text/event-stream' } });
+      })
+      .post('/api/change-reports', (context) => context.body(null, 202));
+    const { app, signIn } = await createTestPlatform({ routes: core });
+    const cookie = signIn();
+    const page = new AbortController();
+
+    const response = await app.request(`${relay}/changes`, {
+      headers: { cookie, 'last-event-id': 'boot.7' },
+      signal: page.signal,
+    });
+    const reader = response.body?.getReader();
+    const first = await reader?.read();
+    page.abort();
+    const reports = await app.request(`${relay}/change-reports`, {
+      method: 'POST',
+      headers: { cookie },
+    });
+
+    expect(response.headers.get('content-type')).toBe('text/event-stream');
+    expect(new TextDecoder().decode(first?.value)).toBe(': ping\n\n');
+    expect(seen.lastEventId).toBe('boot.7');
+    await expect.poll(() => seen.aborted).toBe(true);
+    expect(reports.status).toBe(404);
+  });
 });

@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/app-server",
-  "version": "0.6.1",
+  "version": "0.6.2",
   "description": "What makes a server an app of Ismou: enrollment, sign-in, the relay to the core, providers of entities.",
   "license": "MIT",
   "type": "module",

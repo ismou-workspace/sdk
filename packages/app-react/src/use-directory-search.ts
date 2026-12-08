@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useDebounce } from 'use-debounce';
-import { searchDirectory } from './directory.api.ts';
+import { DIRECTORY_QUERY_KEY, searchDirectory } from './directory.api.ts';
 
 const DIRECTORY_SEARCH_DEBOUNCE_MS = 250;
 
@@ -8,7 +8,7 @@ const DIRECTORY_SEARCH_DEBOUNCE_MS = 250;
 export function useDirectorySearch(search: string) {
   const [settled] = useDebounce(search.trim(), DIRECTORY_SEARCH_DEBOUNCE_MS);
   const query = useQuery({
-    queryKey: ['directory', { search: settled }],
+    queryKey: [...DIRECTORY_QUERY_KEY, { search: settled }],
     queryFn: ({ signal }) => searchDirectory(settled, signal),
     enabled: settled.length > 0,
   });

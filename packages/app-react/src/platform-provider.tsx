@@ -2,15 +2,14 @@ import { detectLocale } from '@ismou-workspace/translations';
 import { LocaleProvider, useSharedMessages } from '@ismou-workspace/translations/react';
 import { Button, FullPageMessage, RetryMessage } from '@ismou-workspace/ui';
 import { navigateToUrl } from '@ismou-workspace/web-kit';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
-import { fetchAppSessionState } from './app-session.api.ts';
+import { APP_SESSION_QUERY_KEY, fetchAppSessionState } from './app-session.api.ts';
 import { AssistantRegistryContext, useNewAssistantRegistry } from './assistant/use-assistant.ts';
+import { startLiveUpdates } from './live/live-updates.ts';
 import { sessionRedirectUrl } from './session-redirect.ts';
 import { UnenrolledPage } from './unenrolled-page.tsx';
 import { AppSessionContext } from './use-app-session.ts';
-
-const APP_SESSION_QUERY_KEY = ['app-session'] as const;
 
 /** While unenrolled, the page asks this often whether an administrator enrolled the app. */
 const ENROLLMENT_POLL_MS = 5000;
@@ -57,15 +56,29 @@ export interface PlatformProviderProps {
   children: ReactNode;
   /** How a signed-out person signs in: the browser goes there by default. */
   signIn?: SignInMode;
+  /**
+   * Whether the page keeps its queries fresh as what they show changes, on another device, in
+   * another app or on a server (live updates: on by default). A page showing nothing that
+   * changes (a picture viewer) may turn it off.
+   */
+  live?: boolean;
+}
+
+/** While mounted, the page's queries follow the changes the core streams. */
+function LiveUpdates() {
+  const queryClient = useQueryClient();
+  useEffect(() => startLiveUpdates({ queryClient }), [queryClient]);
+  return null;
 }
 
 /**
  * Makes a web client an app of the platform: shows its manifest until an administrator enrolls
  * it, sends the browser to sign in when needed, and renders `children` only for a signed-in account, in the account's language
- * (the browser's until it is known). Holds what the page tells the platform's assistant
- * (`useAssistantContext`, `useAssistantAction`). Must be rendered inside a `QueryClientProvider`.
+ * (the browser's until it is known). Keeps the page's queries fresh while signed in (`live`).
+ * Holds what the page tells the platform's assistant (`useAssistantContext`,
+ * `useAssistantAction`). Must be rendered inside a `QueryClientProvider`.
  */
-export function PlatformProvider({ children, signIn }: PlatformProviderProps) {
+export function PlatformProvider({ children, signIn, live = true }: PlatformProviderProps) {
   const session = useAppSessionState();
   const assistant = useNewAssistantRegistry();
   const locale =
@@ -75,13 +88,15 @@ export function PlatformProvider({ children, signIn }: PlatformProviderProps) {
   return (
     <LocaleProvider locale={locale}>
       <AssistantRegistryContext.Provider value={assistant}>
-        <PlatformGate signIn={signIn}>{children}</PlatformGate>
+        <PlatformGate signIn={signIn} live={live}>
+          {children}
+        </PlatformGate>
       </AssistantRegistryContext.Provider>
     </LocaleProvider>
   );
 }
 
-function PlatformGate({ children, signIn = { kind: 'redirect' } }: PlatformProviderProps) {
+function PlatformGate({ children, signIn = { kind: 'redirect' }, live }: PlatformProviderProps) {
   const session = useAppSessionState();
   const t = useSharedMessages();
   const popup = signIn.kind === 'popup' ? signIn : undefined;
@@ -147,7 +162,10 @@ function PlatformGate({ children, signIn = { kind: 'redirect' } }: PlatformProvi
       return <FullPageMessage loading title={t.platform.redirectingToSignIn} />;
     case 'authenticated':
       return (
-        <AppSessionContext.Provider value={session.data}>{children}</AppSessionContext.Provider>
+        <AppSessionContext.Provider value={session.data}>
+          {live && <LiveUpdates />}
+          {children}
+        </AppSessionContext.Provider>
       );
   }
 }

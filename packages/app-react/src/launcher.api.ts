@@ -6,3 +6,6 @@ import { relayed } from './entities/entities.api.ts';
 export function fetchLauncher(signal?: AbortSignal) {
   return fetchJson(relayed(CORE_API_PATHS.launcher), LauncherSchema, { signal });
 }
+
+/** The query of the launcher: what the account can open. */
+export const LAUNCHER_QUERY_KEY = ['launcher'] as const;

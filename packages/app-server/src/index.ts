@@ -4,6 +4,10 @@ export {
   createCoreActivityClient,
 } from './activity/core-activity.client.ts';
 export type {
+  CoreChangesClient,
+  EntityChangeInput,
+} from './changes/core-changes.client.ts';
+export type {
   ActionHandler,
   HandledAction,
   Handlers,

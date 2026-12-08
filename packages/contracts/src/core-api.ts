@@ -17,9 +17,11 @@ export const ENROLL_PARAM = 'enroll';
 
 /**
  * The core API paths an app's relay forwards for its web client (`APP_PROTOCOL_PATHS.coreRelay`):
- * entities, entity types, the directory, the launcher. Nothing else reaches the core that way.
+ * entities, entity types, the directory, the launcher, and the stream of live updates
+ * (`CORE_CHANGE_PATHS.stream`). Nothing else reaches the core that way.
  */
 export const CORE_RELAYED_PATHS = [
+  '/api/changes',
   '/api/entities',
   '/api/entity-types',
   '/api/directory',

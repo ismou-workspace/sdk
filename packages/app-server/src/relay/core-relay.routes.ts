@@ -18,8 +18,8 @@ export interface CoreRelayRoutesOptions {
   sessionCookie: HttpOnlyCookie;
 }
 
-/** Request headers the core reads, passed on as they are. */
-const FORWARDED_REQUEST_HEADERS = ['accept', 'content-type'];
+/** Request headers the core reads, passed on as they are (`last-event-id`: a stream resuming). */
+const FORWARDED_REQUEST_HEADERS = ['accept', 'content-type', 'last-event-id'];
 
 /** Answer headers the web client needs: what the answer is, and how to treat it. */
 const FORWARDED_RESPONSE_HEADERS = [
@@ -37,10 +37,10 @@ const BODYLESS_METHODS = ['GET', 'HEAD'];
 
 /**
  * The relay: the app's web client reaches the core's API (entities, entity types, directory,
- * launcher: `CORE_RELAYED_PATHS`) at `APP_PROTOCOL_PATHS.coreRelay`, its server adding the
+ * launcher, the stream of changes: `CORE_RELAYED_PATHS`) at `APP_PROTOCOL_PATHS.coreRelay`, its server adding the
  * session's access token (a browser's session, or a native client's). The browser never holds a
  * core token, and the core needs no CORS.
- * Requests and answers pass through as they are; nothing is read or rewritten.
+ * Requests and answers pass through as they are, answers streamed; nothing is read or rewritten.
  */
 export function createCoreRelayRoutes({
   basePath,
@@ -72,10 +72,12 @@ export function createCoreRelayRoutes({
       const method = context.req.method;
       // Buffered: a refused token is renewed and the request sent again, body included.
       const body = BODYLESS_METHODS.includes(method) ? undefined : await context.req.arrayBuffer();
+      // The client leaving ends the request to the core: a stream of changes stops with its page.
       const response = await coreApi.forAccount(session, `${path}${url.search}`, {
         method,
         headers,
         body,
+        signal: context.req.raw.signal,
       });
 
       const answer = new Headers();

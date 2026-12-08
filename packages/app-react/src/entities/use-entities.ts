@@ -34,6 +34,9 @@ export const entityQueryKeys = {
   /** Every list of a type, whatever its options. */
   lists: (type: string) => ['entities', type] as const,
   list: (type: string, options: EntityListOptions) => ['entities', type, options] as const,
+  /** Every entity's list of shares. */
+  allSharing: ['entity-sharing'] as const,
+  sharing: (type: string, key: string) => ['entity-sharing', type, key] as const,
 };
 
 /** Refetches every list of these types (after a creation, a change, a move). */

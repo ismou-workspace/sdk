@@ -81,6 +81,9 @@ catalogs:
     esbuild:
       specifier: 0.28.2
       version: 0.28.2
+    eventsource-parser:
+      specifier: 4.1.3
+      version: 4.1.3
     hono:
       specifier: 4.13.23
       version: 4.13.23
@@ -197,6 +200,9 @@ importers:
       '@phosphor-icons/react':
         specifier: 'catalog:'
         version: 2.1.10(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      eventsource-parser:
+        specifier: 'catalog:'
+        version: 4.1.3
       use-debounce:
         specifier: 'catalog:'
         version: 10.1.1(react@19.3.1)
@@ -3224,6 +3230,10 @@ packages:
 
   eventemitter3@5.0.4:
     resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
+
+  eventsource-parser@4.1.3:
+    resolution: {integrity: sha512-jZVIVilXZfAx6H20ZKKEj5dabbpD9ETmMj3uHsjMmgBzBHB6tsHrmdWB4mAiy3amtN6MOoVkfXRQu4wf1n88Rw==}
+    engines: {node: '>=22.12'}
 
   expect-type@1.4.0:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
@@ -6400,6 +6410,8 @@ snapshots:
       '@types/estree': 1.0.11
 
   eventemitter3@5.0.4: {}
+
+  eventsource-parser@4.1.3: {}
 
   expect-type@1.4.0: {}
 

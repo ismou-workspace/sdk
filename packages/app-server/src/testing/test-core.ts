@@ -2,7 +2,9 @@ import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import {
   type AccountClaims,
   type AppManifest,
+  type ChangeReport,
   CORE_API_PATHS,
+  CORE_CHANGE_PATHS,
   coreIssuerUrl,
   ENTITY_GRANT,
   type EntityPointer,
@@ -17,6 +19,9 @@ import {
 } from '@ismou-workspace/contracts';
 import { Hono } from 'hono';
 import { type JWTPayload, SignJWT } from 'jose';
+
+/** Longer than the platform's batching of change reports, and what resolving them takes. */
+const CHANGE_REPORT_SETTLE_MS = 150;
 
 /** A provider token, as the core mints it for one call. */
 export interface ProviderTokenOptions {
@@ -98,6 +103,8 @@ export function createTestCore({
     exchanges: [] as URLSearchParams[],
     /** The session codes the app redeemed, or tried to (token exchange). */
     sessionCodeExchanges: [] as URLSearchParams[],
+    /** What the app reported changed (live updates), report by report. */
+    changeReports: [] as ChangeReport[],
   };
   /** The session codes issued and not yet redeemed. */
   const sessionCodes = new Map<string, NativeSessionCodeOptions>();
@@ -192,6 +199,10 @@ export function createTestCore({
     .put(CORE_API_PATHS.appManifest, async (context) => {
       state.manifests.push((await context.req.json()) as AppManifest);
       return context.body(null, 204);
+    })
+    .post(CORE_CHANGE_PATHS.reports, async (context) => {
+      state.changeReports.push((await context.req.json()) as ChangeReport);
+      return context.body(null, 202);
     });
 
   return {
@@ -203,6 +214,14 @@ export function createTestCore({
         throw new Error(`Unexpected request to ${request.url}.`);
       return core.fetch(request);
     }) as typeof fetch,
+    /**
+     * Every change the app reported, in order, once the reports made so far reached this core
+     * (they leave in batches, a few milliseconds after the change).
+     */
+    async changes(): Promise<ChangeReport['changes']> {
+      await new Promise((settle) => setTimeout(settle, CHANGE_REPORT_SETTLE_MS));
+      return state.changeReports.flatMap((report) => report.changes);
+    },
     enroll: () => {
       state.enrolled = true;
     },

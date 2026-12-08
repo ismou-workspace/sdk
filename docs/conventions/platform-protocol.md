@@ -10,8 +10,8 @@ How apps and the core trust each other (see `docs/architecture/enrollment.md`, `
 
   | From → to                  | Authenticated with                                                                                                                                                                                 |
   | -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-  | app → core, as itself      | its `client_credentials` access token (storage, activity, its manifest, a provider's `server` actions on its own entities)                                                                         |
-  | app → core, for an account | the account's access token (the relay: entities, entity types, directory, launcher), or an entity grant (that one entity's calls only)                                                             |
+  | app → core, as itself      | its `client_credentials` access token (storage, activity, change reports, its manifest, a provider's `server` actions on its own entities)                                                         |
+  | app → core, for an account | the account's access token (the relay: entities, entity types, directory, launcher, the stream of changes), or an entity grant (that one entity's calls only)                                      |
   | app → core, token exchange | an account's access token the app holds, exchanged for an entity grant; a native client's session code, redeemed for a grant of the app's own (RFC 8693, `private_key_jwt` as every token request) |
   | core → app                 | a JWT the core signs (`jose`), checked against the core's JWKS: security events (`secevent+jwt`), provider calls (`at+jwt`), `server` actions (`HANDLER_TOKEN_TYPE`), back-channel logout tokens   |
   | native client → core       | the account's access token, issued to a public client (see [Native clients](../architecture/authentication.md#native-clients)): entities, entity types, directory                                  |

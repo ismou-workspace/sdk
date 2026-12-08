@@ -31,6 +31,7 @@ Every server's public URL is `PUBLIC_URL` (an app's may carry a base path: `appU
 
 - A provider answers for the call's `ownerId` only, and for what lies `within` the call's shared entity (`contains`). A handler answers `404` for what the owner doesn't have; the platform turns it into `410` when the entity itself is missing (see `docs/architecture/entities/operations.md`). It never reads shares, and records the acting account (`actorId`) and app (`appId`) as the creators.
 - Data is validated with the type package's input schemas: an invalid input is a `400`.
+- **Live updates** (see [Live updates](../architecture/live-updates.md)): the provider routes report what they write. The app reports every other change of what it serves, right after it is stored, with `platform.changes`: its jobs, its inbound paths, its own routes, and what an operation changes besides its entity. Many entities at once are one change with `id: null` within their nearest common parent, never hundreds of ids. A change of the app's own data (not entities) reports its topic for the account it concerns.
 
 **Repositories and absence**
 

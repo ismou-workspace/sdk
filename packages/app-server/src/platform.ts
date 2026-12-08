@@ -13,6 +13,7 @@ import {
 } from './account-deletion/account-deletion.service.ts';
 import { createCoreActivityClient } from './activity/core-activity.client.ts';
 import { createAppOriginsClient } from './assistant/app-origins.client.ts';
+import { createCoreChangesClient } from './changes/core-changes.client.ts';
 import { createCoreApiClient } from './core-api/core-api.client.ts';
 import { createEnrollmentService } from './enrollment/enrollment.service.ts';
 import { createEntityGrantService } from './entity-grants/entity-grant.service.ts';
@@ -137,6 +138,13 @@ export function createPlatform({
     sessionCookie: cookies.session,
   });
   const appOrigins = createAppOriginsClient({ coreApi, logger });
+  const changes = createCoreChangesClient({
+    appId: config.manifest.id,
+    types,
+    providers,
+    coreApi,
+    logger,
+  });
   const accountDeletionService = createAccountDeletionService({
     sessions,
     onAccountDeleted,
@@ -169,7 +177,7 @@ export function createPlatform({
         sessionCookie: cookies.session,
       }),
     )
-    .route('/', createProviderRoutes({ types, providers, oidcClient }))
+    .route('/', createProviderRoutes({ types, providers, oidcClient, changes }))
     .route('/', createHandlerRoutes({ manifest: config.manifest, handlers, oidcClient }));
 
   return {
@@ -182,6 +190,11 @@ export function createPlatform({
     storage: createCoreStorageClient({ coreUrl: config.coreUrl, coreApi }),
     /** The app's events, reported to the core's activity log (fire and forget). */
     activity: createCoreActivityClient({ coreApi, logger }),
+    /**
+     * What changed in the app outside the provider routes, reported to the core for live updates
+     * (fire and forget): an entity (`entity`), a topic of its own data (`topic`).
+     */
+    changes,
     /** Grants of one entity, for work that outlives the account's session. */
     entityGrants: createEntityGrantService({ oidcClient, sessionService }),
     /**

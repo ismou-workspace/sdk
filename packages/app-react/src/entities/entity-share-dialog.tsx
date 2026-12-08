@@ -18,7 +18,7 @@ import { useState } from 'react';
 import { useAppSession } from '../use-app-session.ts';
 import { useDirectorySearch } from '../use-directory-search.ts';
 import { deleteEntityShare, fetchEntitySharing, updateEntityShare } from './entities.api.ts';
-import { entityKey, entityTarget, useEntityTypes } from './use-entities.ts';
+import { entityKey, entityQueryKeys, entityTarget, useEntityTypes } from './use-entities.ts';
 
 function toPerson(account: Account): SharePerson {
   return {
@@ -66,7 +66,7 @@ function ShareDialogBody({
   const [search, setSearch] = useState('');
   const directory = useDirectorySearch(search);
   const target = entityTarget(entity);
-  const queryKey = ['entity-sharing', entity.type, entityKey(entity)] as const;
+  const queryKey = entityQueryKeys.sharing(entity.type, entityKey(entity));
 
   const sharing = useQuery({
     queryKey,

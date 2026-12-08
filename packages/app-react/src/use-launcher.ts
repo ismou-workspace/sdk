@@ -1,9 +1,8 @@
 import type { LauncherEntry } from '@ismou-workspace/contracts';
 import { appBasePath } from '@ismou-workspace/web-kit';
 import { useQuery } from '@tanstack/react-query';
-import { fetchLauncher } from './launcher.api.ts';
+import { fetchLauncher, LAUNCHER_QUERY_KEY } from './launcher.api.ts';
 
-const LAUNCHER_QUERY_KEY = ['launcher'] as const;
 /** Apps are enrolled or revoked rarely: the launcher is refetched at most every few minutes. */
 const LAUNCHER_STALE_TIME_MS = 5 * 60 * 1000;
 

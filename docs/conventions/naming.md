@@ -35,6 +35,7 @@
 - **Entity types:** `<namespace>.<name>` (`calendar.event`); their permissions `<type>:<permission>` (`calendar.event:write`), lowercase kebab-case, never naming an instance: per-entity access is sharing, kept by the core (see `docs/architecture/`).
 - **Share levels**, not "roles": `reader`, `writer`, `manager`, and only in web clients. Servers, types and providers speak permissions.
 - **Activity actions:** `<namespace>:<event>`, lowercase kebab-case, the event in the past tense and naming its object when the namespace holds several (`account:signed-in`, `app:enrolled`, `contacts:contact-created`); a failure says so (`account:sign-in-failed`, level `warn`). The core's namespaces are `account`, `admin`, `app`, `directory`, `entity`, `storage`; an app reports only in the namespaces of the types it provides (`contacts:*` for `contacts.contact`). Known actions are listed in `ACTIVITY_ACTIONS` (contracts) and translated in `@ismou-workspace/translations`; an unknown one is shown raw.
+- **Live updates:** a provider **reports** a change (`platform.changes`, `ChangeReport`), the core **streams** notices (`EntityNotice`, `TopicNotice`, `PlatformNotice`). Topics are lowercase kebab-case nouns (`labels`, `preferences`), the root of their query keys.
 - **Durations:** `*_TTL_MS` constants, always milliseconds.
 - **Cookies:** always `createHttpOnlyCookie({ owner, purpose })`, which produces `ismou_<owner>_<purpose>`.
 - **Exports:** no default exports, except where a tool requires them (config files).

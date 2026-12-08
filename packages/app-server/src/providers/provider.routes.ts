@@ -12,11 +12,13 @@ import {
   ProviderTokenClaimsSchema,
   parseScope,
   REQUIRED_OPERATIONS,
+  type ReportedEntityChange,
   typePermission,
 } from '@ismou-workspace/contracts';
 import { type Context, Hono } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import { HTTPException } from 'hono/http-exception';
+import type { CoreChangesClient } from '../changes/core-changes.client.ts';
 import type { OidcClient } from '../oidc/oidc.client.ts';
 
 /**
@@ -79,6 +81,13 @@ export interface TypeProvider {
    * leave it out.
    */
   contains?(call: ProviderCall, ancestor: EntityPointer, entityId: string): Promise<boolean>;
+  /**
+   * The entities the owner's entity `entityId` lies within, nearest first (its parent, of the
+   * type's parent type, then the parent's own...): who holds a share on one of them hears of its
+   * changes. Left out, the platform reads them parent by parent: a provider answering in one
+   * query (a folder tree), or whose reads are dear (a bridge), implements it.
+   */
+  ancestors?(call: ProviderCall, entityId: string): Promise<EntityPointer[]>;
   /**
    * Whether the provider offers the owner anything of this type now (true when left out). A
    * bridge whose account isn't linked, or whose owner turned the service off, answers `false`:
@@ -150,14 +159,22 @@ export interface ProviderRoutesOptions {
   types: readonly EntityTypeDefinition[];
   providers: Providers;
   oidcClient: Pick<OidcClient, 'verifyCoreToken'>;
+  changes: Pick<CoreChangesClient, 'entity'>;
 }
 
 /**
  * The routes the core calls on what the app provides (`APP_PROTOCOL_PATHS.providedEntit…`),
  * each with a token the core minted for that one call: its scope holds the permission the
- * operation needs, its `sub` the owner, its `within` the shared entity the call stays in.
+ * operation needs, its `sub` the owner, its `within` the shared entity the call stays in. Each
+ * write that succeeds is reported to the core (live updates): the app reports only what changes
+ * otherwise.
  */
-export function createProviderRoutes({ types, providers, oidcClient }: ProviderRoutesOptions) {
+export function createProviderRoutes({
+  types,
+  providers,
+  oidcClient,
+  changes,
+}: ProviderRoutesOptions) {
   const routes = new Hono<ProviderEnv>();
 
   for (const [typeId, provider] of Object.entries(providers)) {
@@ -234,6 +251,25 @@ export function createProviderRoutes({ types, providers, oidcClient }: ProviderR
       }
     }
 
+    /** Where the entity lies now, before a write moves or removes it; `undefined` if unreadable. */
+    async function parentIdOf(call: ProviderCall, entityId: string) {
+      try {
+        return (await provider.read(call, entityId)).parentId;
+      } catch {
+        return undefined;
+      }
+    }
+
+    /** Reports a write that succeeded (never awaited: the answer doesn't wait for it). */
+    function report(
+      call: ProviderCall,
+      id: string,
+      change: ReportedEntityChange,
+      parentId?: string | null,
+    ) {
+      void changes.entity({ type: typeId, ownerId: call.ownerId, id, change, parentId });
+    }
+
     /** The parent asked for (`?parent=`), checked within the call's reach. */
     async function parentOf(context: Context<ProviderEnv>): Promise<string | undefined> {
       const parentId = context.req.query(ENTITY_PARAMS.parent) || undefined;
@@ -288,6 +324,7 @@ export function createProviderRoutes({ types, providers, oidcClient }: ProviderR
           throw new HTTPException(400, { message: `It is created in a ${type.parent}.` });
         }
         const created = await create(call, parentId ?? null, inputOf(context));
+        report(call, created.id, 'created', created.parentId);
         return context.json(created satisfies ProviderEntity, 201);
       });
     }
@@ -296,6 +333,8 @@ export function createProviderRoutes({ types, providers, oidcClient }: ProviderR
         const call = context.get('call');
         const entityId = await reachable(context);
         const parentId = await parentOf(context);
+        // A move leaves a place: who shares it hears of it too.
+        const left = parentId === undefined ? undefined : await parentIdOf(call, entityId);
         // A move alone sends no body, hence no content type.
         const updated = await aboutEntity(call, entityId, () =>
           update(call, entityId, {
@@ -303,6 +342,10 @@ export function createProviderRoutes({ types, providers, oidcClient }: ProviderR
             input: context.req.header('content-type') ? inputOf(context) : null,
           }),
         );
+        report(call, entityId, 'updated', updated.parentId);
+        if (left !== undefined && left !== updated.parentId) {
+          report(call, entityId, 'updated', left);
+        }
         return context.json(updated satisfies ProviderEntity);
       });
     }
@@ -310,7 +353,9 @@ export function createProviderRoutes({ types, providers, oidcClient }: ProviderR
       routes.delete(entity, requireCore('delete'), async (context) => {
         const call = context.get('call');
         const entityId = await reachable(context);
+        const parentId = await parentIdOf(call, entityId);
         await aboutEntity(call, entityId, () => remove(call, entityId));
+        report(call, entityId, 'deleted', parentId ?? null);
         return context.body(null, 204);
       });
     }
@@ -322,7 +367,13 @@ export function createProviderRoutes({ types, providers, oidcClient }: ProviderR
         async (context) => {
           const call = context.get('call');
           const entityId = await reachable(context);
-          return aboutEntity(call, entityId, () => handler(call, entityId, context.req.raw));
+          const answer = await aboutEntity(call, entityId, () =>
+            handler(call, entityId, context.req.raw),
+          );
+          // An operation that may write changed its entity, at least: what else it changed (a
+          // copy, a folder's emails) the provider reports itself.
+          if (context.req.method !== 'GET' && answer.ok) report(call, entityId, 'updated');
+          return answer;
         },
       );
     }

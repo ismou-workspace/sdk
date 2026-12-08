@@ -4,7 +4,10 @@ import type { PlatformConfig } from '../platform.config.ts';
 import type { AppSession } from '../session/app-session.repository.ts';
 import type { SessionService } from '../session/session.service.ts';
 
-/** The core answers within this delay, or the request fails (unless the caller gives a signal). */
+/**
+ * The core starts answering within this delay, or the request fails (unless the caller gives a
+ * signal). Its body then takes the time it takes: a stream of changes lasts minutes.
+ */
 const CORE_REQUEST_TIMEOUT_MS = 30_000;
 
 export interface CoreApiClientOptions {
@@ -24,16 +27,23 @@ export function createCoreApiClient({ config, enrollment, sessionService }: Core
     const headers = new Headers(init.headers);
     headers.set('authorization', `Bearer ${token}`);
     if (!headers.has('accept')) headers.set('accept', 'application/json');
+    // A caller expecting a longer answer (a preview the core waits for), or ending it itself (the
+    // relay, when its client leaves), gives its own signal.
+    const timeout = new AbortController();
+    const timer = init.signal
+      ? undefined
+      : setTimeout(() => timeout.abort(), CORE_REQUEST_TIMEOUT_MS);
     try {
       return await (config.fetch ?? fetch)(new URL(path, config.coreUrl), {
         ...init,
         headers,
         redirect: 'error',
-        // A caller expecting a longer answer (a preview the core waits for) gives its own signal.
-        signal: init.signal ?? AbortSignal.timeout(CORE_REQUEST_TIMEOUT_MS),
+        signal: init.signal ?? timeout.signal,
       });
     } catch {
       throw new HTTPException(502, { message: 'The core is unreachable.' });
+    } finally {
+      clearTimeout(timer);
     }
   }
 
