@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   AppPackageSchema,
+  coreCompatibility,
   InvalidRepositoryUrlError,
   installedAppUrl,
-  isPatchRelease,
+  isLaterVersion,
   repositoryFilesUrl,
   repositoryFileUrl,
   supportsSubdomainApps,
@@ -73,6 +74,8 @@ describe('AppPackageSchema', () => {
     name: 'Notes',
     version: '1.0.0',
     icon: 'icon.svg',
+    core: '0.11.0',
+    format: 2,
     runtime: 1,
     bundle: { url: 'ismou-notes-1.0.0.tar.gz', sha256: 'a'.repeat(64) },
   };
@@ -93,20 +96,51 @@ describe('AppPackageSchema', () => {
     { bundle: { url: '../notes.tar.gz', sha256: 'a'.repeat(64) } },
     { bundle: { url: 'notes.tar.gz', sha256: 'XYZ' } },
     { runtime: 0 },
+    { format: 1 },
+    { format: undefined },
+    { core: undefined },
+    { core: '0.11' },
+    { version: 'latest' },
     { image: 'ghcr.io/acme/notes:1.0.0' },
   ])('refuses %o', (change) => {
     expect(AppPackageSchema.safeParse({ ...valid, ...change }).success).toBe(false);
   });
 });
 
-describe('isPatchRelease', () => {
-  it('takes a higher patch of the same major and minor only', () => {
-    expect(isPatchRelease('0.7.0', '0.7.1')).toBe(true);
-    expect(isPatchRelease('1.2.9', '1.2.10')).toBe(true);
-    expect(isPatchRelease('0.7.1', '0.7.1')).toBe(false);
-    expect(isPatchRelease('0.7.2', '0.7.1')).toBe(false);
-    expect(isPatchRelease('0.7.1', '0.8.0')).toBe(false);
-    expect(isPatchRelease('0.7.1', '1.7.2')).toBe(false);
-    expect(isPatchRelease('0.7.1', '0.7.2-beta.1')).toBe(false);
+describe('coreCompatibility', () => {
+  it('runs an app on the breaking line it was built for, from its version on', () => {
+    expect(coreCompatibility('1.4.0', '1.4.0')).toBe('compatible');
+    expect(coreCompatibility('1.4.0', '1.9.3')).toBe('compatible');
+    expect(coreCompatibility('1.4.2', '1.4.0')).toBe('core-outdated');
+    expect(coreCompatibility('1.5.0', '1.4.9')).toBe('core-outdated');
+    expect(coreCompatibility('2.0.0', '1.9.0')).toBe('core-outdated');
+    expect(coreCompatibility('1.9.0', '2.0.0')).toBe('app-outdated');
+  });
+
+  it('reads 0.x versions as Cargo does: the minor breaks, the patch adds', () => {
+    expect(coreCompatibility('0.11.0', '0.11.4')).toBe('compatible');
+    expect(coreCompatibility('0.11.3', '0.11.1')).toBe('core-outdated');
+    expect(coreCompatibility('0.11.0', '0.12.0')).toBe('app-outdated');
+    expect(coreCompatibility('0.12.0', '0.11.9')).toBe('core-outdated');
+    expect(coreCompatibility('0.0.3', '0.0.4')).toBe('app-outdated');
+    expect(coreCompatibility('0.0.3', '0.0.3')).toBe('compatible');
+  });
+
+  it('ignores prereleases and build metadata', () => {
+    expect(coreCompatibility('1.4.0-rc.1', '1.4.0')).toBe('compatible');
+    expect(coreCompatibility('1.4.0', '1.4.0+abc')).toBe('compatible');
+  });
+
+  it('refuses what is no version', () => {
+    expect(coreCompatibility('latest', '1.0.0')).toBe('app-outdated');
+  });
+});
+
+describe('isLaterVersion', () => {
+  it('compares the numbers of two versions', () => {
+    expect(isLaterVersion('0.10.0', '0.9.9')).toBe(true);
+    expect(isLaterVersion('0.9.9', '0.10.0')).toBe(false);
+    expect(isLaterVersion('1.0.0', '1.0.0')).toBe(false);
+    expect(isLaterVersion('nope', '1.0.0')).toBe(false);
   });
 });

@@ -154,6 +154,7 @@ export function createPlatform({
         oidcClient,
         enrollment,
         accountDeletionService,
+        sessions,
       }),
     )
     .route('/', createAppIconRoutes({ icon: config.icon }))

@@ -83,6 +83,7 @@ export const en: Dictionary = {
     'admin:repository-updated': 'Changed an app repository',
     'admin:repository-removed': 'Removed an app repository',
     'admin:marketplace-updated': 'Changed the marketplace settings',
+    'admin:core-updated': 'Updated Ismou',
     'admin:sign-up-updated': 'Changed who may sign up',
     'admin:invitation-created': 'Created a sign-up invitation',
     'admin:invitation-revoked': 'Revoked a sign-up invitation',

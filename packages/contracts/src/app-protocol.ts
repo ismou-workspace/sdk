@@ -326,6 +326,11 @@ export const SECURITY_EVENTS = {
   accountDeleted: 'urn:ismou:event:account-deleted',
   /** `sub` is the app: the core revoked it, it is unenrolled. */
   appRevoked: 'urn:ismou:event:app-revoked',
+  /**
+   * `sub` is an account whose profile or preferences changed (name, avatar, language): the app
+   * renews its sessions' grants, whose new ID tokens carry the account as it is now.
+   */
+  accountUpdated: 'urn:ismou:event:account-updated',
 } as const;
 
 export type SecurityEvent = (typeof SECURITY_EVENTS)[keyof typeof SECURITY_EVENTS];
@@ -333,6 +338,7 @@ export type SecurityEvent = (typeof SECURITY_EVENTS)[keyof typeof SECURITY_EVENT
 export const SecurityEventSchema = z.enum([
   SECURITY_EVENTS.accountDeleted,
   SECURITY_EVENTS.appRevoked,
+  SECURITY_EVENTS.accountUpdated,
 ]);
 
 /** The JWT `typ` of Security Event Tokens (RFC 8417). */

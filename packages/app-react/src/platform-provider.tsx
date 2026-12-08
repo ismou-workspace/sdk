@@ -20,6 +20,9 @@ function useAppSessionState() {
     queryKey: APP_SESSION_QUERY_KEY,
     queryFn: ({ signal }) => fetchAppSessionState(signal),
     staleTime: Number.POSITIVE_INFINITY,
+    // Back on the page, the account as it is now: its language may have changed in the core
+    // (the core tells the app, whose session renews its grant).
+    refetchOnWindowFocus: 'always',
     refetchInterval: (query) =>
       query.state.data?.status === 'unenrolled' ? ENROLLMENT_POLL_MS : false,
   });

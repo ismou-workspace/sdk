@@ -84,6 +84,7 @@ export const fr: Dictionary = {
     'admin:repository-updated': 'Dépôt d’applications modifié',
     'admin:repository-removed': 'Dépôt d’applications retiré',
     'admin:marketplace-updated': 'Réglages de la boutique modifiés',
+    'admin:core-updated': 'Ismou mis à jour',
     'admin:sign-up-updated': 'Inscriptions ouvertes ou fermées',
     'admin:invitation-created': 'Invitation à s’inscrire créée',
     'admin:invitation-revoked': 'Invitation à s’inscrire révoquée',

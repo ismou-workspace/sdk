@@ -9,6 +9,7 @@ import { HTTPException } from 'hono/http-exception';
 import type { AccountDeletionService } from '../account-deletion/account-deletion.service.ts';
 import type { EnrollmentService } from '../enrollment/enrollment.service.ts';
 import type { OidcClient } from '../oidc/oidc.client.ts';
+import type { AppSessionRepository } from '../session/app-session.repository.ts';
 
 export interface SecurityEventRoutesOptions {
   /** This app's id: the audience of the events, and the subject of its revocation. */
@@ -16,6 +17,7 @@ export interface SecurityEventRoutesOptions {
   oidcClient: Pick<OidcClient, 'verifyCoreToken'>;
   enrollment: Pick<EnrollmentService, 'forget'>;
   accountDeletionService: AccountDeletionService;
+  sessions: Pick<AppSessionRepository, 'expireGrantsOf'>;
 }
 
 /**
@@ -27,6 +29,7 @@ export function createSecurityEventRoutes({
   oidcClient,
   enrollment,
   accountDeletionService,
+  sessions,
 }: SecurityEventRoutesOptions) {
   return new Hono().post(APP_PROTOCOL_PATHS.events, async (context) => {
     const claims = await oidcClient.verifyCoreToken(
@@ -45,6 +48,9 @@ export function createSecurityEventRoutes({
       case SECURITY_EVENTS.appRevoked:
         if (claims.sub !== appId) throw new HTTPException(400, { message: 'Not this app.' });
         enrollment.forget();
+        break;
+      case SECURITY_EVENTS.accountUpdated:
+        sessions.expireGrantsOf(claims.sub);
         break;
     }
     return context.body(null, 202);

@@ -78,6 +78,7 @@ export const ACTIVITY_ACTIONS = [
   'admin:repository-updated',
   'admin:repository-removed',
   'admin:marketplace-updated',
+  'admin:core-updated',
   'admin:sign-up-updated',
   'admin:invitation-created',
   'admin:invitation-revoked',

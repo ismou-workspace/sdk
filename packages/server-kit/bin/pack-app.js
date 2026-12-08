@@ -4,8 +4,8 @@
  * `.tar.gz` of its built files laid out like its folder, and its package file (`ismou-app.json`)
  * naming it, with its icon. The output folder is a repository: publish it on any web server.
  *
- * The app's folder holds its package file without the bundle (or with the previous one), and is
- * built already (`pnpm build`). With `--bundle-base`, the package names the bundle at that URL
+ * The app's folder holds its package file without the bundle (or with the previous one), naming
+ * the core version the app was built for (`core`), and is built already (`pnpm build`). With `--bundle-base`, the package names the bundle at that URL
  * (where a release publishes it); without, next to the package file.
  *
  * Usage: ismou-pack-app <app folder> <output folder> [--bundle-base <url>]
@@ -19,6 +19,11 @@ import { c as createTar } from 'tar';
 
 /** `APP_RUNTIME` of `@ismou-workspace/contracts`: what the bundles built here count on. */
 const RUNTIME = 1;
+/** `APP_PACKAGE_FORMAT` of `@ismou-workspace/contracts`: the package file written. */
+const FORMAT = 2;
+/** `VersionSchema` of `@ismou-workspace/contracts`. */
+const VERSION =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 /** `APP_BUNDLE_SERVER` of `@ismou-workspace/contracts`. */
 const SERVER = 'api/dist/server.mjs';
 /** What a bundle holds, of what the app has: its server, migrations, templates, web client. */
@@ -37,7 +42,18 @@ if (!appArgument || !outArgument) {
 const appFolder = resolve(appArgument);
 const outFolder = resolve(outArgument);
 
-const source = JSON.parse(await readFile(join(appFolder, PACKAGE_FILE), 'utf8'));
+const {
+  format: _format,
+  runtime: _runtime,
+  bundle: _bundle,
+  ...source
+} = JSON.parse(await readFile(join(appFolder, PACKAGE_FILE), 'utf8'));
+if (typeof source.core !== 'string' || !VERSION.test(source.core)) {
+  console.error(
+    `${PACKAGE_FILE} names no core version (\`core\`, e.g. "0.11.0"): the version of the core the app is built for.`,
+  );
+  process.exit(1);
+}
 if (!existsSync(join(appFolder, SERVER))) {
   console.error(`${appFolder} has no ${SERVER}: build it first (pnpm build).`);
   process.exit(1);
@@ -57,6 +73,7 @@ const sha256 = createHash('sha256')
 const base = values['bundle-base'];
 const appPackage = {
   ...source,
+  format: FORMAT,
   runtime: RUNTIME,
   bundle: {
     url: base ? new URL(bundleName, base.endsWith('/') ? base : `${base}/`).href : bundleName,
@@ -68,4 +85,6 @@ if (source.icon) {
   await mkdir(dirname(join(outFolder, source.icon)), { recursive: true });
   await copyFile(join(appFolder, source.icon), join(outFolder, source.icon));
 }
-console.info(`${source.name} ${source.version}: ${bundleFile} (sha256 ${sha256})`);
+console.info(
+  `${source.name} ${source.version}, for core ${source.core}: ${bundleFile} (sha256 ${sha256})`,
+);

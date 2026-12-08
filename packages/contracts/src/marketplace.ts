@@ -12,6 +12,73 @@ import { WebUrlSchema } from './web-url.ts';
 export const APP_PACKAGE_FILE = 'ismou-app.json';
 
 /**
+ * The format of `APP_PACKAGE_FILE` this platform reads. Format 2 names the core version the app
+ * was built for (`core`); a package of another format is listed as unavailable, saying why.
+ */
+export const APP_PACKAGE_FORMAT = 2;
+
+/** A version: `major.minor.patch`, maybe with a prerelease (`-rc.1`) and build metadata (`+abc`). */
+const VERSION_PATTERN =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+
+export const VersionSchema = z
+  .string()
+  .regex(VERSION_PATTERN, 'Expected a version (major.minor.patch)');
+
+/**
+ * How an app built for one core version stands with the core running: it runs (`compatible`),
+ * it needs a newer core (`core-outdated`: updating the core fixes it), or it was built for an
+ * older, incompatible core (`app-outdated`: a new release of the app fixes it).
+ */
+export const CORE_COMPATIBILITIES = ['compatible', 'core-outdated', 'app-outdated'] as const;
+export const CoreCompatibilitySchema = z.enum(CORE_COMPATIBILITIES);
+export type CoreCompatibility = z.infer<typeof CoreCompatibilitySchema>;
+
+function versionNumbers(version: string): [number, number, number] | undefined {
+  const match = VERSION_PATTERN.exec(version);
+  return match ? [Number(match[1]), Number(match[2]), Number(match[3])] : undefined;
+}
+
+/** -1, 0 or 1 as `a` is below, equal to or above `b`, prerelease and build metadata aside. */
+function compareNumbers(a: readonly number[], b: readonly number[]): number {
+  for (let index = 0; index < Math.max(a.length, b.length); index++) {
+    const difference = (a[index] ?? 0) - (b[index] ?? 0);
+    if (difference) return Math.sign(difference);
+  }
+  return 0;
+}
+
+/**
+ * The breaking line of a version: its first number that isn't 0 and those before it, as Cargo
+ * reads versions. `1.4.2` is on line `1`, `0.11.3` on `0.11`, `0.0.7` on `0.0.7`: within a line,
+ * a release adds and fixes (`1.4` → `1.5`, `0.11.0` → `0.11.3`), and a new line breaks.
+ */
+function breakingLine(numbers: readonly number[]): number[] {
+  const first = numbers.findIndex((number) => number !== 0);
+  return numbers.slice(0, first === -1 ? numbers.length : first + 1);
+}
+
+/**
+ * Whether an app built for core `builtFor` runs on core `core`: the same breaking line, and a
+ * core at least as recent within it (the app may use what that release added). Patch releases,
+ * prereleases and build metadata don't matter beyond that.
+ */
+export function coreCompatibility(builtFor: string, core: string): CoreCompatibility {
+  const [app, running] = [versionNumbers(builtFor), versionNumbers(core)];
+  if (!app || !running) return 'app-outdated';
+  const sameLine = compareNumbers(breakingLine(app), breakingLine(running)) === 0;
+  const newer = compareNumbers(app, running) > 0;
+  if (newer) return 'core-outdated';
+  return sameLine ? 'compatible' : 'app-outdated';
+}
+
+/** Whether version `a` is a later release than `b` (numbers only). */
+export function isLaterVersion(a: string, b: string): boolean {
+  const [left, right] = [versionNumbers(a), versionNumbers(b)];
+  return left !== undefined && right !== undefined && compareNumbers(left, right) > 0;
+}
+
+/**
  * What the core gives the apps it runs, which their bundles count on: Node 26, and the native
  * modules `better-sqlite3` and `sharp`, which a bundle leaves out (it can't ship binaries for every
  * system). A package names the runtime it was built for; the core runs only its own.
@@ -87,22 +154,38 @@ const RepositoryPathSchema = z
 export const Sha256Schema = z.string().regex(/^[0-9a-f]{64}$/, 'Expected a SHA-256 in hexadecimal');
 
 /**
+ * What an app's folder says of it in `APP_PACKAGE_FILE`, before packing (`ismou-pack-app` adds
+ * the format, the runtime and the bundle).
+ */
+export const AppPackageSourceSchema = z.strictObject({
+  id: AppIdSchema,
+  name: z.string().trim().min(1).max(60),
+  description: z.string().trim().max(280).optional(),
+  /** The app's version, compared with what is installed (`1.4.0`). */
+  version: VersionSchema,
+  /** The app's icon (SVG), a path of the repository. */
+  icon: RepositoryPathSchema.refine(
+    (path) => path.endsWith('.svg'),
+    'Expected an SVG file',
+  ).optional(),
+  /**
+   * The core version the app was built for: a core runs it on the same breaking line, from
+   * that version on (`coreCompatibility`).
+   */
+  core: VersionSchema,
+});
+
+export type AppPackageSource = z.infer<typeof AppPackageSourceSchema>;
+
+/**
  * What an app repository says of its app (`APP_PACKAGE_FILE`): how it shows in the marketplace,
  * and the bundle the core runs. Its server is an app of the platform (`@ismou-workspace/app-server`),
  * configured by `PORT`, `PUBLIC_URL`, `CORE_URL` and `CORE_INTERNAL_URL`, which the core sets; it
  * runs in its own data folder.
  */
 export const AppPackageSchema = z.strictObject({
-  id: AppIdSchema,
-  name: z.string().trim().min(1).max(60),
-  description: z.string().trim().max(280).optional(),
-  /** Shown to compare with what is installed; any text (`1.4.0`). */
-  version: z.string().trim().min(1).max(40),
-  /** The app's icon (SVG), a path of the repository. */
-  icon: RepositoryPathSchema.refine(
-    (path) => path.endsWith('.svg'),
-    'Expected an SVG file',
-  ).optional(),
+  ...AppPackageSourceSchema.shape,
+  format: z.literal(APP_PACKAGE_FORMAT),
   /** The runtime the bundle was built for (`APP_RUNTIME`). */
   runtime: z.number().int().positive(),
   /** A `.tar.gz` of the app's built files (`APP_BUNDLE_SERVER` and what it reads). */
@@ -175,6 +258,8 @@ export const AppRepositorySchema = z.object({
       package: AppPackageSchema,
       /** The icon, read from the repository. */
       iconUrl: z.string().nullable(),
+      /** Whether it runs on this core: only a `compatible` package installs. */
+      compatibility: CoreCompatibilitySchema,
     }),
     z.object({ status: z.literal('unavailable'), reason: z.string() }),
   ]),
@@ -187,8 +272,9 @@ export type AppRepositoryList = z.infer<typeof AppRepositoryListSchema>;
 
 /**
  * Where an installed app stands: its bundle being downloaded (`installing`), its server starting
- * or answering, stopped (being updated, or uninstalled), or failed (it can't be downloaded, or
- * its server keeps exiting).
+ * or answering, stopped (being updated, or uninstalled), failed (it can't be downloaded, or its
+ * server keeps exiting), or not started because it wasn't built for this core (`incompatible`:
+ * its update, or the core's, brings it back).
  */
 export const INSTALLATION_STATES = [
   'installing',
@@ -196,6 +282,7 @@ export const INSTALLATION_STATES = [
   'running',
   'stopped',
   'failed',
+  'incompatible',
 ] as const;
 export const InstallationStateSchema = z.enum(INSTALLATION_STATES);
 export type InstallationState = z.infer<typeof InstallationStateSchema>;
@@ -206,6 +293,18 @@ export const InstallationSchema = z.object({
   repositoryId: z.string().nullable(),
   name: z.string(),
   version: z.string(),
+  /**
+   * The core version the installed version was built for; `null` for a package of an older
+   * format, built before versions were named (`incompatible`).
+   */
+  core: z.string().nullable(),
+  /**
+   * The version its repository offers beyond the installed one, and whether it runs on this
+   * core (`core-outdated`: once the core is updated); `null` when there is none.
+   */
+  update: z
+    .object({ version: z.string(), core: z.string(), compatibility: CoreCompatibilitySchema })
+    .nullable(),
   url: z.string(),
   state: InstallationStateSchema,
   /** Why it failed, when it did. */
@@ -252,29 +351,4 @@ export const MARKETPLACE_API_PATHS = {
    * host reached it (DNS record, certificate and proxy in place).
    */
   addressingProbe: '/api/marketplace/addressing/probe',
-  /**
-   * GET → `AppUpdatePolicy` (`admin:apps:read`); PUT `AppUpdatePolicy` → `AppUpdatePolicy`
-   * (`admin:apps:write`): whether the core installs apps' patch releases by itself.
-   */
-  updatePolicy: '/api/marketplace/update-policy',
 } as const;
-
-/**
- * Whether the core installs the patch releases of the apps it runs by itself (`0.7.0` →
- * `0.7.1`: fixes, the platform's packages refreshed), checking their repositories every few
- * minutes. Other releases wait for an administrator; so does any manifest widening an app's
- * trust, as with every update.
- */
-export const AppUpdatePolicySchema = z.object({
-  automatic: z.boolean(),
-});
-
-export type AppUpdatePolicy = z.infer<typeof AppUpdatePolicySchema>;
-
-/** Whether `next` is a patch release of `current` (same major and minor, a higher patch). */
-export function isPatchRelease(current: string, next: string): boolean {
-  const parse = (version: string) => /^(\d+)\.(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number);
-  const [from, to] = [parse(current), parse(next)];
-  if (!from || !to) return false;
-  return from[0] === to[0] && from[1] === to[1] && (to[2] ?? 0) > (from[2] ?? 0);
-}

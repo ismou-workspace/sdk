@@ -111,6 +111,18 @@ export function createAppSessionRepository(database: PlatformDatabase) {
       database.delete(appSessions).where(eq(appSessions.sid, sid)).run();
     },
 
+    /**
+     * Has the account's sessions renew their grant at their next request: their new ID tokens
+     * carry the account as it is now (`SECURITY_EVENTS.accountUpdated`).
+     */
+    expireGrantsOf(accountId: string): void {
+      database
+        .update(appSessions)
+        .set({ accessTokenExpiresAt: new Date(0) })
+        .where(eq(appSessions.accountId, accountId))
+        .run();
+    },
+
     deleteByAccount(accountId: string): void {
       database.delete(appSessions).where(eq(appSessions.accountId, accountId)).run();
     },

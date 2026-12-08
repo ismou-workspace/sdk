@@ -134,6 +134,21 @@ describe('security events', () => {
     expect(await session.json()).toMatchObject({ status: 'unauthenticated' });
   });
 
+  it('renews the grants of an updated account, whose new ID tokens carry its language', async () => {
+    const platform = await createTestPlatform();
+    const cookie = platform.signIn();
+    const other = platform.signIn({ account: { ...testAccount, id: 'someone-else' } });
+
+    const response = await push(
+      platform,
+      await platform.core.securityEvent(SECURITY_EVENTS.accountUpdated, testAccount.id),
+    );
+
+    expect(response.status).toBe(202);
+    expect(platform.sessionOf(cookie).accessTokenExpiresAt.getTime()).toBe(0);
+    expect(platform.sessionOf(other).accessTokenExpiresAt.getTime()).toBeGreaterThan(Date.now());
+  });
+
   it('refuses events the core did not sign, and the revocation of another app', async () => {
     const platform = await createTestPlatform();
     const forged = await platform.core.forgedSecurityEvent(
