@@ -340,6 +340,8 @@ export const MARKETPLACE_API_PATHS = {
    * one again; DELETE `?deleteData` → 204.
    */
   installation: '/api/marketplace/installations/:appId',
+  /** POST → `Installation` (202): starts the installed version's server again, never updating it. */
+  installationRestart: '/api/marketplace/installations/:appId/restart',
   /**
    * GET → `AppAddressing` (`admin:apps:read`); PUT `AppAddressingInput` → `AppAddressing`
    * (`admin:apps:write`): the core checks that subdomains of its host reach it, then moves
