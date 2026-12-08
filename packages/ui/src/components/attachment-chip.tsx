@@ -28,6 +28,8 @@ export interface AttachmentChipProps {
   onRemove?: () => void;
   /** Something went wrong with it (too large, refused): outlined in the danger colour. */
   invalid?: boolean;
+  /** `sm`: a small pill, under a row of a list (an email's files, in its `RowSubline`). */
+  size?: 'sm' | 'md';
   className?: string;
 }
 
@@ -45,8 +47,10 @@ export function AttachmentChip({
   uploading = false,
   onRemove,
   invalid = false,
+  size = 'md',
   className,
 }: AttachmentChipProps) {
+  const small = size === 'sm';
   const t = useSharedMessages().ui.attachmentChip;
   const label = (
     <>
@@ -59,13 +63,16 @@ export function AttachmentChip({
       data-slot="attachment-chip"
       aria-invalid={invalid || undefined}
       className={cn(
-        'flex h-10 max-w-60 items-center gap-2 rounded-lg border bg-card pr-1 pl-2 text-sm aria-invalid:border-danger',
-        !onRemove && 'pr-3',
+        'flex min-w-0 items-center border bg-card pr-1 aria-invalid:border-danger',
+        small
+          ? 'h-7 max-w-48 gap-1.5 rounded-md pl-1.5 text-xs'
+          : 'h-10 max-w-60 gap-2 rounded-lg pl-2 text-sm',
+        !onRemove && (small ? 'pr-2.5' : 'pr-3'),
         className,
       )}
     >
       {uploading ? (
-        <Spinner aria-label={t.uploading(name)} className="size-6 p-1" />
+        <Spinner aria-label={t.uploading(name)} className={small ? 'size-5 p-0.5' : 'size-6 p-1'} />
       ) : icon ? (
         <span
           aria-hidden
@@ -76,7 +83,7 @@ export function AttachmentChip({
       ) : (
         <FileTypeIcon
           kind="file"
-          size="sm"
+          size={small ? 'xs' : 'sm'}
           contentType={contentType}
           name={name}
           thumbnailUrl={thumbnailUrl}

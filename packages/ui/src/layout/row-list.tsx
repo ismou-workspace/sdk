@@ -55,7 +55,7 @@ export function RowListItem({
       data-read={read || undefined}
       data-drop={dropState}
       className={cn(
-        'group/row flex min-w-0 items-center transition-colors hover:bg-muted/60 data-[state=open]:bg-muted/60',
+        'group/row flex min-w-0 items-center transition-colors has-data-[slot=row-subline]:items-start hover:bg-muted/60 data-[state=open]:bg-muted/60',
         'rounded-lg data-selected:bg-primary-soft data-selected:ring-1 data-selected:ring-primary/20 data-selected:ring-inset',
         DROP_TARGET_CLASS_NAME,
         dimmed && 'opacity-50',
@@ -117,6 +117,8 @@ export function RowTarget({ asChild = false, className, ...props }: RowTargetPro
       {...(asChild ? {} : { type: 'button' as const })}
       className={cn(
         'flex min-w-0 flex-1 items-center gap-3.5 px-3 py-2.5 text-left text-sm outline-none focus-ring',
+        // With a `RowSubline`: its line under the content, the meta still at the end of the first.
+        'has-[>[data-slot=row-subline]]:grid has-[>[data-slot=row-subline]]:grid-cols-[minmax(0,1fr)_auto] has-[>[data-slot=row-subline]]:gap-y-2',
         // Being dragged (`useDragSource`): the row stays in place, faded.
         'rounded-lg transition-opacity data-dragging:opacity-40',
         // A row already seen (`RowListItem` `read`): its content quieter.
@@ -168,7 +170,7 @@ export function RowLead({ className, ...props }: React.ComponentProps<'div'>) {
     <div
       data-slot="row-lead"
       className={cn(
-        'flex shrink-0 items-center pr-0.5 pl-3 transition-opacity group-data-read/row:opacity-75',
+        'flex shrink-0 items-center py-2.5 pr-0.5 pl-3 transition-opacity group-data-read/row:opacity-75',
         className,
       )}
       {...props}
@@ -191,6 +193,21 @@ export function RowMeta({ strong = false, className, ...props }: RowMetaProps) {
         strong && 'font-semibold',
         className,
       )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * A second line of a `RowTarget`, under its content, as wide as the row's text (an email's
+ * attachments: `AttachmentChip`s of size `sm`). The row's picture and actions stay beside its
+ * first line. Nothing in it is a link: the row is one.
+ */
+export function RowSubline({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="row-subline"
+      className={cn('col-span-full flex min-w-0 items-center gap-1.5 overflow-hidden', className)}
       {...props}
     />
   );
@@ -233,6 +250,8 @@ export function RowAction({ className, ...props }: React.ComponentProps<'div'>) 
       data-slot="row-action"
       className={cn(
         'flex shrink-0 items-center gap-1 pr-2 text-muted-foreground',
+        // A row with a `RowSubline`: beside its first line.
+        'group-has-data-[slot=row-subline]/row:self-start group-has-data-[slot=row-subline]/row:pt-3.5',
         'sm:hidden sm:group-focus-within/row:flex sm:group-hover/row:flex sm:group-data-[state=open]/row:flex sm:group-has-data-[state=open]/row:flex',
         className,
       )}

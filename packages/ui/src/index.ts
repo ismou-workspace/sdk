@@ -83,6 +83,12 @@ export {
   type BreadcrumbsProps,
 } from './components/breadcrumbs.tsx';
 export { Button, type ButtonProps, buttonVariants } from './components/button.tsx';
+export {
+  ButtonGroup,
+  type ButtonGroupProps,
+  EntityActionGroup,
+  type EntityActionGroupProps,
+} from './components/button-group.tsx';
 export { Caption } from './components/caption.tsx';
 export {
   Card,
@@ -195,6 +201,12 @@ export {
   fileCategoryOf,
 } from './components/file-type-icon.tsx';
 export { FloatingCard, type FloatingCardProps } from './components/floating-card.tsx';
+export {
+  IconButton,
+  type IconButtonProps,
+  MenuButton,
+  type MenuButtonProps,
+} from './components/icon-button.tsx';
 export { IconImage, type IconImageProps } from './components/icon-image.tsx';
 export { IconMark, type IconMarkProps } from './components/icon-mark.tsx';
 export {
@@ -315,6 +327,7 @@ export {
 export { Text, type TextProps } from './components/text.tsx';
 export { TextLink, type TextLinkProps } from './components/text-link.tsx';
 export { Toaster, toast } from './components/toaster.tsx';
+export { Tooltip, type TooltipProps, TooltipProvider } from './components/tooltip.tsx';
 export { UnreadDot, type UnreadDotProps } from './components/unread-dot.tsx';
 export {
   ViewerAction,
@@ -338,6 +351,7 @@ export { FullPageSurface, type FullPageSurfaceProps } from './layout/full-page-s
 export { MonthGrid, type MonthGridDay, type MonthGridProps } from './layout/month-grid.tsx';
 export { PageHeader, type PageHeaderProps } from './layout/page-header.tsx';
 export { Panel, PanelCorner, type PanelProps } from './layout/panel.tsx';
+export { PanelHeader, type PanelHeaderProps } from './layout/panel-header.tsx';
 export { RetryMessage, type RetryMessageProps } from './layout/retry-message.tsx';
 export { RouteErrorMessage, type RouteErrorMessageProps } from './layout/route-error-message.tsx';
 export {
@@ -358,6 +372,7 @@ export {
   type RowMetaProps,
   RowSelect,
   type RowSelectProps,
+  RowSubline,
   RowTarget,
   type RowTargetProps,
 } from './layout/row-list.tsx';

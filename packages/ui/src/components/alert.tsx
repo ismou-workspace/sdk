@@ -12,6 +12,9 @@ export const alertVariants = cva(
     variants: {
       variant: {
         default: 'bg-card text-card-foreground',
+        /** Gray, for what is worth knowing but no news (pictures held back): no colour of its own. */
+        muted:
+          'border-transparent bg-muted text-foreground *:data-[slot=alert-description]:text-muted-foreground [&>svg]:text-muted-foreground',
         info: 'border-info/25 bg-info-soft text-info-foreground *:data-[slot=alert-description]:text-info-foreground/90',
         success:
           'border-success/25 bg-success-soft text-success-foreground *:data-[slot=alert-description]:text-success-foreground/90',
