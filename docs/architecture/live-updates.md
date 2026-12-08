@@ -26,7 +26,7 @@ Pages refresh by themselves when what they show changes: on another device, in a
 
 ## Reporting (`@ismou-workspace/app-server`)
 
-- **Writes through the core report themselves.** The provider routes report every write that succeeded: a creation (`created`), an update (`updated`; a move also within the place it left), a deletion (`deleted`, within where it was), and an operation by any method but `GET` (`updated`, its entity).
+- **Writes through the core report themselves.** The provider routes report every write that succeeded: a creation (`created`), an update (`updated`; a move also within the place it left), a deletion (`deleted`, within where it was), and an operation declared as a write (any permission but `read`) sent by any method but `GET` (`updated`, its entity).
 - **The app reports the rest** with `platform.changes`, right after the change is stored: what its jobs, its inbound paths (a mail delivered) and its own routes change, and what its operations change besides their entity (a copy, a folder's emails):
   - `platform.changes.entity({ type, ownerId, id, change, parentId? })`: `id: null` names some entities of the type, too many to name, within `parentId` (a folder emptied, a mailbox's emails marked read). `parentId` is where it lies; left out, the provider's `read` says (give it for a deletion, which can't be read anymore).
   - `platform.changes.topic(accountId, topic)`: data of the app's own (its labels, its preferences), not entities. A topic is the root of the query keys of that data in the app's web client (`['labels', …]`), lowercase kebab-case, never one of the platform's (`RESERVED_TOPICS`), and declared in the app's contracts.

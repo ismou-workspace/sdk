@@ -51,7 +51,7 @@ function createNotesProvider() {
       },
       operations: {
         archive: async (_call, id) => Response.json(toNote(id)),
-        picture: async () => Response.json({ message: 'No picture.' }, { status: 409 }),
+        picture: async () => Response.json({ message: 'A picture.' }),
       },
       contains: async (_call, ancestor, id) => toNote(id).parentId === ancestor.id,
     },
@@ -120,7 +120,7 @@ describe('writes through the core', () => {
     expect(await core.changes()).toEqual([change('n1', 'deleted', 'f1')]);
   });
 
-  it('report an operation that may write, once it succeeded', async () => {
+  it('report an operation that may write, sent to write, once it succeeded', async () => {
     const { call, core } = await createChangesTest();
 
     await call('POST', `${notePath('n1')}/operations/archive`, 'notes.note:write');

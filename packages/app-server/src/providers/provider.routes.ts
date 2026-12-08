@@ -11,6 +11,7 @@ import {
   type ProviderEntityList,
   ProviderTokenClaimsSchema,
   parseScope,
+  READ_PERMISSION,
   REQUIRED_OPERATIONS,
   type ReportedEntityChange,
   typePermission,
@@ -360,6 +361,8 @@ export function createProviderRoutes({
       });
     }
     for (const [name, handler] of Object.entries(provider.operations ?? {})) {
+      // Declared as a write (any permission but `read`), sent by any method but `GET`.
+      const writes = operationPermission(type, name) !== READ_PERMISSION;
       routes.on(
         ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
         operation.replace(':operation', name),
@@ -372,7 +375,9 @@ export function createProviderRoutes({
           );
           // An operation that may write changed its entity, at least: what else it changed (a
           // copy, a folder's emails) the provider reports itself.
-          if (context.req.method !== 'GET' && answer.ok) report(call, entityId, 'updated');
+          if (writes && context.req.method !== 'GET' && answer.ok) {
+            report(call, entityId, 'updated');
+          }
           return answer;
         },
       );
