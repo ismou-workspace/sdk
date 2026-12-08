@@ -88,8 +88,9 @@ export interface RowCellProps extends React.ComponentProps<'div'> {
   /**
    * - `identity`: who or what the row is; one width on every row, so the next columns line up.
    * - `fill`: takes the rest of the row.
+   * - `content`: as wide as what it holds (badges, a button), after the `fill` cells.
    */
-  size?: 'identity' | 'fill';
+  size?: 'identity' | 'fill' | 'content';
 }
 
 /** A column of a `RowColumns`. */
@@ -99,7 +100,9 @@ export function RowCell({ size = 'fill', className, ...props }: RowCellProps) {
       data-slot="row-cell"
       className={cn(
         'min-w-0',
-        size === 'identity' ? 'sm:w-72 sm:shrink-0' : 'flex flex-1 flex-col gap-2',
+        size === 'identity' && 'sm:w-72 sm:shrink-0',
+        size === 'fill' && 'flex flex-1 flex-col gap-2',
+        size === 'content' && 'flex shrink-0 flex-col items-start gap-2',
         className,
       )}
       {...props}

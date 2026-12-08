@@ -74,7 +74,7 @@ A corner never grows past half its side, so every one-line control is a pill and
 
 Every list of entities in every app is a `RowList`: rounded rows, no lines, the same tint on hover and while the row's menu is open, the primary's tint when selected. A `RowListItem` holds its content, then its actions, side by side:
 
-- `RowColumns` (+ `RowCell`, `size="identity"` for the first column) for a row of information (accounts, apps);
+- `RowColumns` (+ `RowCell`, `size="identity"` for the first column, `fill` (the default) for what takes the rest, `content` for badges and buttons at its end, as wide as they are) for a row of information (accounts, apps);
 - `RowTarget` (`asChild` on a router `Link` or a button) for a row that opens something (contacts, log events), with `RowMeta` for a short trailing value;
 - `RowAction` for the buttons, shown when the row is hovered, focused or its menu is open (always on small screens), keeping their room meanwhile: the row's columns never move. `TileAction` does the same over a tile: the name gives it room only then.
 
