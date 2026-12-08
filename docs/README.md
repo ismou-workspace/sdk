@@ -11,6 +11,7 @@ The platform's documentation: read it before changing anything, in any repositor
 - [Core updates](architecture/core-updates.md): the launcher, releases of the core, updating and rolling back.
 - [Authentication](architecture/authentication.md): sessions, the authorization server, the relay, consent, sign-out.
 - [Entities](architecture/entities/README.md): entity types, the envelope, permissions and sharing, operations, providers.
+- [Clients](architecture/clients.md): an app's web and native clients, how they reach it (the transport), an app's own client in its contracts.
 - [Live updates](architecture/live-updates.md): providers report changes, the core streams them to the pages that may read them, pages refetch.
 - [Assistant](architecture/assistant.md): the app offering itself as the assistant, its dock in every app, the bridge, page context and actions.
 - [Account deletion](architecture/account-deletion.md)

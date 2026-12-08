@@ -1,6 +1,6 @@
+import { useAppSession } from '@ismou-workspace/app-client';
 import { CORE_PROTOCOL_PATHS } from '@ismou-workspace/contracts';
 import { AccountMenu } from '@ismou-workspace/ui';
-import { useAppSession } from './use-app-session.ts';
 import { useSignOut } from './use-sign-out.ts';
 
 /** Account menu of an app: manage the account (on the core), or sign out. */

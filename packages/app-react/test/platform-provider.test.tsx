@@ -1,3 +1,4 @@
+import { useAppSession, useHasPermission } from '@ismou-workspace/app-client';
 import {
   APP_PROTOCOL_PATHS,
   type AppManifest,
@@ -9,7 +10,6 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PlatformProvider, SIGN_IN_POLL_MS, type SignInMode } from '../src/platform-provider.tsx';
-import { useAppSession, useHasPermission } from '../src/use-app-session.ts';
 
 vi.mock('@ismou-workspace/web-kit', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@ismou-workspace/web-kit')>()),

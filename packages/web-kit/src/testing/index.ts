@@ -4,4 +4,4 @@ export {
   type StubbedRoute,
   type StubbedRoutes,
   stubFetch,
-} from './stub-fetch.ts';
+} from '@ismou-workspace/app-client/testing';

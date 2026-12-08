@@ -1,4 +1,15 @@
 import {
+  deleteEntityShare,
+  entityKey,
+  entityQueryKeys,
+  entityTarget,
+  fetchEntitySharing,
+  updateEntityShare,
+  useAppSession,
+  useDirectorySearch,
+  useEntityTypes,
+} from '@ismou-workspace/app-client';
+import {
   type Account,
   type Entity,
   type EntitySharing,
@@ -15,10 +26,6 @@ import { useTranslator } from '@ismou-workspace/web-kit';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type * as React from 'react';
 import { useState } from 'react';
-import { useAppSession } from '../use-app-session.ts';
-import { useDirectorySearch } from '../use-directory-search.ts';
-import { deleteEntityShare, fetchEntitySharing, updateEntityShare } from './entities.api.ts';
-import { entityKey, entityQueryKeys, entityTarget, useEntityTypes } from './use-entities.ts';
 
 function toPerson(account: Account): SharePerson {
   return {

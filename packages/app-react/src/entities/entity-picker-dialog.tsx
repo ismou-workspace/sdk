@@ -1,4 +1,12 @@
 import {
+  type EntityTarget,
+  entityKey,
+  entityTarget,
+  useEntities,
+  useEntityKinds,
+  useEntityTypes,
+} from '@ismou-workspace/app-client';
+import {
   type Entity,
   type EntityTypeDefinition,
   entityFileOf,
@@ -20,14 +28,6 @@ import { WarningCircleIcon } from '@phosphor-icons/react';
 import { useState } from 'react';
 import { useDebounce } from 'use-debounce';
 import { z } from 'zod';
-import type { EntityTarget } from './entities.api.ts';
-import {
-  entityKey,
-  entityTarget,
-  useEntities,
-  useEntityKinds,
-  useEntityTypes,
-} from './use-entities.ts';
 
 /** How long the search waits for the typing to pause. */
 export const ENTITY_PICKER_DEBOUNCE_MS = 250;

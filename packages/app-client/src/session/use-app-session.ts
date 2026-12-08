@@ -9,7 +9,10 @@ export const AppSessionContext = createContext<AuthenticatedAppSessionState | nu
 /** The signed-in account, its permissions in this app and the core URL. */
 export function useAppSession(): AuthenticatedAppSessionState {
   const session = useContext(AppSessionContext);
-  if (!session) throw new Error('useAppSession must be used inside a PlatformProvider.');
+  if (!session)
+    throw new Error(
+      'useAppSession must be used under the platform provider (PlatformProvider on the web).',
+    );
   return session;
 }
 

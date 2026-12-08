@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { ApiError } from '../src/fetch-json.ts';
-import { createQueryClient } from '../src/query-client.ts';
+import { ApiError } from '../src/http/fetch-json.ts';
+import { createQueryClient } from '../src/http/query-client.ts';
 
 describe('createQueryClient', () => {
   const retry = createQueryClient().getDefaultOptions().queries?.retry;

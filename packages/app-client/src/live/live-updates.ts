@@ -9,11 +9,12 @@ import {
 } from '@ismou-workspace/contracts';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 import { createParser, type EventSourceMessage } from 'eventsource-parser';
-import { APP_SESSION_QUERY_KEY } from '../app-session.api.ts';
-import { DIRECTORY_QUERY_KEY } from '../directory.api.ts';
+import { DIRECTORY_QUERY_KEY } from '../directory/directory.api.ts';
 import { relayed } from '../entities/entities.api.ts';
 import { entityQueryKeys } from '../entities/use-entities.ts';
-import { LAUNCHER_QUERY_KEY } from '../launcher.api.ts';
+import { LAUNCHER_QUERY_KEY } from '../launcher/launcher.api.ts';
+import { APP_SESSION_QUERY_KEY } from '../session/app-session.api.ts';
+import { appTransport } from '../transport/app-transport.ts';
 
 /** How long notices gather before their queries refetch: a burst refetches once. */
 export const LIVE_COALESCE_MS = 250;
@@ -33,10 +34,19 @@ const LIVE_STEADY_MS = 10_000;
 /** Every entity query, of every type. */
 const ALL_ENTITIES_QUERY_KEY = ['entities'] as const;
 
+/**
+ * Whether the client is in front of the person: a page's tab shown, a mobile app in the
+ * foreground. Hidden long enough, the stream closes; shown again, it resumes.
+ */
+export interface Visibility {
+  visible(): boolean;
+  /** Calls `onChange` each time it may have changed; answers what stops that. */
+  subscribe(onChange: () => void): () => void;
+}
+
 export interface LiveUpdatesOptions {
   queryClient: QueryClient;
-  /** The page's document: whether it is shown. */
-  document?: Document;
+  visibility: Visibility;
 }
 
 /**
@@ -60,14 +70,11 @@ function touchedTypes(queryClient: QueryClient, type: string): string[] {
 }
 
 /**
- * Keeps the page's queries fresh while it is open (see docs/architecture/live-updates.md): reads
- * the core's stream of changes through the app's relay, and refetches the queries each notice
- * touches. Returns what stops it.
+ * Keeps the client's queries fresh while it is open (see docs/architecture/live-updates.md):
+ * reads the core's stream of changes through the app's relay, with the runtime's transport, and
+ * refetches the queries each notice touches. Returns what stops it.
  */
-export function startLiveUpdates({
-  queryClient,
-  document: page = document,
-}: LiveUpdatesOptions): () => void {
+export function startLiveUpdates({ queryClient, visibility }: LiveUpdatesOptions): () => void {
   let stopped = false;
   let lastEventId: string | undefined;
   let connection: AbortController | undefined;
@@ -152,14 +159,14 @@ export function startLiveUpdates({
   }
 
   async function connect() {
-    if (stopped || connection || page.visibilityState === 'hidden') return;
+    if (stopped || connection || !visibility.visible()) return;
     const current = new AbortController();
     connection = current;
     let openedAt: number | undefined;
     try {
       const headers: Record<string, string> = { accept: 'text/event-stream' };
       if (lastEventId) headers['last-event-id'] = lastEventId;
-      const response = await fetch(relayed(CORE_CHANGE_PATHS.stream), {
+      const response = await appTransport().fetch(relayed(CORE_CHANGE_PATHS.stream), {
         headers,
         cache: 'no-store',
         signal: current.signal,
@@ -179,11 +186,13 @@ export function startLiveUpdates({
           lastEventId = id;
         },
       });
-      const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+      // A decoder rather than `TextDecoderStream`, which not every runtime has (React Native).
+      const decoder = new TextDecoder();
+      const reader = response.body.getReader();
       for (;;) {
         const { done, value } = await reader.read();
         if (done) break;
-        parser.feed(value);
+        parser.feed(decoder.decode(value, { stream: true }));
       }
     } catch {
       // Unreachable, or closed: retried below unless it was stopped on purpose.
@@ -208,19 +217,19 @@ export function startLiveUpdates({
   function onVisibilityChange() {
     clearTimeout(hiddenTimer);
     hiddenTimer = undefined;
-    if (page.visibilityState === 'hidden') {
+    if (!visibility.visible()) {
       hiddenTimer = setTimeout(disconnect, LIVE_HIDDEN_CLOSE_MS);
     } else {
       void connect();
     }
   }
 
-  page.addEventListener('visibilitychange', onVisibilityChange);
+  const stopFollowing = visibility.subscribe(onVisibilityChange);
   void connect();
 
   return () => {
     stopped = true;
-    page.removeEventListener('visibilitychange', onVisibilityChange);
+    stopFollowing();
     clearTimeout(hiddenTimer);
     clearTimeout(flushTimer);
     disconnect();

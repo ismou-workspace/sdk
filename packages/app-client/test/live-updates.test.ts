@@ -1,13 +1,14 @@
 import { APP_PROTOCOL_PATHS, type EntityTypeList } from '@ismou-workspace/contracts';
-import { createQueryClient } from '@ismou-workspace/web-kit';
 import type { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { entityQueryKeys } from '../src/entities/use-entities.ts';
+import { createQueryClient } from '../src/http/query-client.ts';
 import {
   LIVE_COALESCE_MS,
   LIVE_HIDDEN_CLOSE_MS,
   LIVE_RETRY_MS,
   startLiveUpdates,
+  type Visibility,
 } from '../src/live/live-updates.ts';
 
 const STREAM_PATH = `${APP_PROTOCOL_PATHS.coreRelay}/changes`;
@@ -75,14 +76,33 @@ const types: EntityTypeList = {
   ] as EntityTypeList['types'],
 };
 
+/** A client shown until `show(false)`, telling its followers each time it changes. */
+function fakeVisibility() {
+  let shown = true;
+  const listeners = new Set<() => void>();
+  const visibility: Visibility = {
+    visible: () => shown,
+    subscribe(onChange) {
+      listeners.add(onChange);
+      return () => listeners.delete(onChange);
+    },
+  };
+  const show = (value: boolean) => {
+    shown = value;
+    for (const listener of listeners) listener();
+  };
+  return { visibility, show };
+}
+
 function setUp(answer?: () => Response | undefined) {
   vi.useFakeTimers();
   const stream = stubStream(answer);
   const queryClient = createQueryClient();
   queryClient.setQueryData(entityQueryKeys.types, types);
   const invalidated = watchInvalidations(queryClient);
-  const stop = startLiveUpdates({ queryClient });
-  return { ...stream, queryClient, invalidated, stop };
+  const { visibility, show } = fakeVisibility();
+  const stop = startLiveUpdates({ queryClient, visibility });
+  return { ...stream, queryClient, invalidated, stop, show };
 }
 
 const settle = () => vi.advanceTimersByTimeAsync(LIVE_COALESCE_MS);
@@ -196,23 +216,19 @@ describe('live updates', () => {
   });
 
   it('close the stream of a page hidden for long, and resume it once shown', async () => {
-    const { streams, fetchMock, stop } = setUp();
+    const { streams, fetchMock, stop, show } = setUp();
     stopLive = stop;
     await vi.advanceTimersByTimeAsync(0);
-    const visibility = vi.spyOn(document, 'visibilityState', 'get');
 
-    visibility.mockReturnValue('hidden');
-    document.dispatchEvent(new Event('visibilitychange'));
+    show(false);
     await vi.advanceTimersByTimeAsync(LIVE_HIDDEN_CLOSE_MS);
     expect(streams[0]?.signal.aborted).toBe(true);
     await vi.advanceTimersByTimeAsync(LIVE_RETRY_MS.last);
     expect(fetchMock).toHaveBeenCalledTimes(1);
 
-    visibility.mockReturnValue('visible');
-    document.dispatchEvent(new Event('visibilitychange'));
+    show(true);
     await vi.advanceTimersByTimeAsync(0);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    visibility.mockRestore();
   });
 
   it('stop for good once stopped', async () => {

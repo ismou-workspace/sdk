@@ -1,26 +1,12 @@
-import { CORE_API_PATHS, type EntityKind, fillPath } from '@ismou-workspace/contracts';
-import { ApiError, createQueryClient } from '@ismou-workspace/web-kit';
-import { stubFetch } from '@ismou-workspace/web-kit/testing';
-import { QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, renderHook, waitFor } from '@testing-library/react';
-import type * as React from 'react';
+import { ApiError, relayed } from '@ismou-workspace/app-client';
+import { stubFetch } from '@ismou-workspace/app-client/testing';
+import { CORE_API_PATHS, fillPath } from '@ismou-workspace/contracts';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   contentDispositionFileName,
   fetchKindTemplate,
-  relayed,
-} from '../src/entities/entities.api.ts';
-import { useEntityKinds } from '../src/entities/use-entities.ts';
+} from '../src/entities/kind-template.api.ts';
 
-const DOCUMENT: EntityKind = {
-  appId: 'office',
-  appName: 'Office',
-  kind: 'document',
-  iconUrl: 'http://office.test/icons/document.svg',
-  hasTemplate: true,
-};
-
-const KINDS = relayed(fillPath(CORE_API_PATHS.entityKinds, { type: 'drive.item' }));
 const TEMPLATE = relayed(
   fillPath(CORE_API_PATHS.entityKindTemplate, {
     type: 'drive.item',
@@ -29,35 +15,8 @@ const TEMPLATE = relayed(
   }),
 );
 
-function wrapper({ children }: { children: React.ReactNode }) {
-  return <QueryClientProvider client={createQueryClient()}>{children}</QueryClientProvider>;
-}
-
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
-});
-
-describe('entity kinds', () => {
-  it('lists the kinds the apps support through the relay', async () => {
-    stubFetch({ [`GET ${KINDS}`]: () => Response.json({ kinds: [DOCUMENT] }) });
-
-    const { result } = renderHook(() => useEntityKinds('drive.item'), { wrapper });
-
-    expect(result.current).toEqual([]);
-    await waitFor(() => expect(result.current).toEqual([DOCUMENT]));
-  });
-
-  it('has none when the core can’t tell', async () => {
-    const fetchMock = stubFetch({
-      [`GET ${KINDS}`]: () => Response.json({ error: { message: 'Not found.' } }, { status: 404 }),
-    });
-
-    const { result } = renderHook(() => useEntityKinds('drive.item'), { wrapper });
-
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(result.current).toEqual([]);
-  });
 });
 
 describe('kind templates', () => {

@@ -8,7 +8,7 @@ Pages refresh by themselves when what they show changes: on another device, in a
 2. **Notices are thin.** A notice names what changed (`type`, `providerId`, `ownerId`, `id`, the kind of change), never its data. One gone astray tells at most that something the account can already read changed.
 3. **Best effort.** A page that may have missed notices (the core restarted, it slept too long) gets a `reset` and refetches what it shows. A page still refetches what its own changes touched, as before.
 4. **One stream per page, through the relay.** The browser holds no core token: the stream is a relayed core endpoint, like the entities.
-5. **No code for the common case.** Writes through the core report themselves (`@ismou-workspace/app-server`), and every entity query refreshes itself (`@ismou-workspace/app-react`).
+5. **No code for the common case.** Writes through the core report themselves (`@ismou-workspace/app-server`), and every entity query refreshes itself (`@ismou-workspace/app-client`).
 
 ```
  provider's server                     core                                 page (any app)
@@ -59,9 +59,9 @@ The core reports its own changes itself: a share given or taken (`access`, to th
 - **Resuming.** Each event has an `id`, and a stream starts with where it stands (an `id:` alone), so a page that heard nothing yet resumes too. A stream opened with `Last-Event-ID` gets what it missed, from the last 2048 notices of the last 5 minutes (`CHANGE_LIMITS`), else a `reset`.
 - **Kept short.** A comment every 25 s keeps proxies from closing it. The core ends it as its token expires (the page opens it again through the relay, which renews the token, and resumes), and at once when the app is revoked, the account's permissions change, it is deleted or signs out. At most 32 streams per account and app: past it, the oldest closes.
 
-## Pages (`@ismou-workspace/app-react`)
+## Clients (`@ismou-workspace/app-client`)
 
-`PlatformProvider` opens the stream once signed in (`live={false}` turns it off), and refetches the queries each notice touches, gathering a burst into one refetch (250 ms). A page hidden for 5 minutes closes its stream and resumes it once shown again; a failure waits before trying again, longer each time (up to a minute).
+`startLiveUpdates` opens the stream through the app's relay, with the client's transport (see [Clients](clients.md)), and refetches the queries each notice touches, gathering a burst into one refetch (250 ms). A client hidden for 5 minutes closes its stream and resumes it once shown again (`Visibility`: the page's tab, the mobile app in front); a failure waits before trying again, longer each time (up to a minute). On the web, `PlatformProvider` starts it once signed in (`live={false}` turns it off); a native client's provider does the same.
 
 What keeps a query fresh is its key: see [Web clients](../conventions/web-clients.md#live-updates).
 

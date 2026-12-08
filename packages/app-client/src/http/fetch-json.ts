@@ -1,6 +1,6 @@
 import { ApiErrorBodySchema } from '@ismou-workspace/contracts';
 import type { z } from 'zod';
-import { appPath } from './app-path.ts';
+import { appTransport } from '../transport/app-transport.ts';
 
 /** A non-2xx response of a platform API, carrying the message of its `ApiErrorBody`. */
 export class ApiError extends Error {
@@ -20,6 +20,8 @@ export interface RequestOptions {
   /** Serialized as JSON; `FormData` is sent as is (multipart, the browser sets the boundary). */
   body?: unknown;
   signal?: AbortSignal;
+  /** What the answer may be: JSON unless said otherwise (`text/event-stream`). */
+  accept?: string;
 }
 
 function encodeBody(body: unknown, headers: Headers): BodyInit | undefined {
@@ -29,24 +31,27 @@ function encodeBody(body: unknown, headers: Headers): BodyInit | undefined {
   return JSON.stringify(body);
 }
 
-async function send(path: string, { method = 'GET', body, signal }: RequestOptions) {
-  const headers = new Headers({ Accept: 'application/json' });
-
-  const response = await fetch(appPath(path), {
+/**
+ * Sends a request to a path of the app, through the runtime's transport, and answers its
+ * response once it succeeded (2xx): a failure is thrown as an `ApiError`. For what isn't JSON (a
+ * stream, a file's bytes); JSON calls use `fetchJson`.
+ */
+export async function fetchResponse(
+  path: string,
+  { method = 'GET', body, signal, accept = 'application/json' }: RequestOptions = {},
+): Promise<Response> {
+  const headers = new Headers({ Accept: accept });
+  const response = await appTransport().fetch(path, {
     method,
     headers,
     body: encodeBody(body, headers),
-    credentials: 'same-origin',
     signal,
   });
   if (!response.ok) throw await readApiError(response);
   return response;
 }
 
-/**
- * The failure a non-2xx response carries: its `ApiErrorBody` message, or a plain one when it
- * has none. For calls made with `fetch` directly (a file's bytes, an upload's progress).
- */
+/** The failure a non-2xx response carries: its `ApiErrorBody` message, or a plain one when it has none. */
 export async function readApiError(response: Response): Promise<ApiError> {
   const parsed = ApiErrorBodySchema.safeParse(await response.json().catch(() => null));
   const message = parsed.success
@@ -61,7 +66,7 @@ export async function fetchJson<Schema extends z.ZodType>(
   schema: Schema,
   options: RequestOptions = {},
 ): Promise<z.output<Schema>> {
-  const response = await send(path, options);
+  const response = await fetchResponse(path, options);
   const parsed = schema.safeParse(await response.json());
   if (parsed.success) return parsed.data;
   // The server and this client disagree on the contract (usually a deploy skew): a bug, not
@@ -83,5 +88,5 @@ export class UnexpectedResponseError extends Error {
 
 /** Calls an endpoint that answers `204 No Content`; any response body is ignored. */
 export async function fetchNoContent(path: string, options: RequestOptions = {}): Promise<void> {
-  await send(path, options);
+  await fetchResponse(path, options);
 }

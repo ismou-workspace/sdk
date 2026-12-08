@@ -11,7 +11,7 @@ import { sharedFr } from './shared/fr.ts';
 
 const LocaleContext = React.createContext<Locale | undefined>(undefined);
 
-/** Speaks `locale` to everything inside it, and tells the page (`<html lang>`). */
+/** Speaks `locale` to everything inside it, and tells the page (`<html lang>`) where there is one. */
 export function LocaleProvider({
   locale,
   children,
@@ -20,7 +20,8 @@ export function LocaleProvider({
   children: React.ReactNode;
 }) {
   React.useEffect(() => {
-    document.documentElement.lang = locale;
+    // A native client (React Native) has no document.
+    if (typeof document !== 'undefined') document.documentElement.lang = locale;
   }, [locale]);
   return <LocaleContext.Provider value={locale}>{children}</LocaleContext.Provider>;
 }

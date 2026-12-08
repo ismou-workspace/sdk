@@ -1,6 +1,6 @@
 # @ismou-workspace/web-kit
 
-Browser plumbing for Ismou's web clients: typed fetch, query client.
+Browser plumbing for Ismou's web clients: navigation, forms, and the typed fetch and query client of `@ismou-workspace/app-client`.
 
 Part of the [Ismou SDK](https://github.com/ismou-workspace/sdk): the packages the core and every app of [Ismou](https://github.com/ismou-workspace) are built with, each package released on its own.
 

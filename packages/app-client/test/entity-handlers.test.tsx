@@ -4,14 +4,14 @@ import {
   fillPath,
   parseHandleQuery,
 } from '@ismou-workspace/contracts';
-import { createQueryClient } from '@ismou-workspace/web-kit';
-import { stubFetch } from '@ismou-workspace/web-kit/testing';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, renderHook, waitFor } from '@testing-library/react';
 import type * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { handleUrl, relayed } from '../src/entities/entities.api.ts';
 import { useEntityHandlers } from '../src/entities/use-entities.ts';
+import { createQueryClient } from '../src/http/query-client.ts';
+import { stubFetch } from '../src/testing/index.ts';
 
 const OPEN_DOCUMENT: EntityHandler = {
   appId: 'office',

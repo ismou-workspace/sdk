@@ -1,3 +1,4 @@
+import { relayed } from '@ismou-workspace/app-client';
 import {
   APP_PROTOCOL_PATHS,
   type AppSessionState,
@@ -11,7 +12,6 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { useLauncherApps } from '../src/app-launcher.tsx';
-import { relayed } from '../src/entities/entities.api.ts';
 import { PlatformProvider } from '../src/platform-provider.tsx';
 
 const SESSION: AppSessionState = {

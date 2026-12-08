@@ -1,5 +1,6 @@
+import { useLauncher } from '@ismou-workspace/app-client';
 import type { AppSwitcherEntry } from '@ismou-workspace/ui';
-import { isCurrentAppEntry, useLauncher } from './use-launcher.ts';
+import { isCurrentAppEntry } from './use-launcher.ts';
 
 /**
  * The apps of an app's switcher (`AppFrame`'s `apps`): what the account can open on the

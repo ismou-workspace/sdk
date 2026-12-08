@@ -1,9 +1,9 @@
+import { useAppSession, useLauncher } from '@ismou-workspace/app-client';
 import { type LauncherAssistant, type LauncherEntry, originOf } from '@ismou-workspace/contracts';
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { type AssistantDockStatus, AssistantDock as AssistantDockView } from '@ismou-workspace/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useAppSession } from '../use-app-session.ts';
-import { isCurrentAppEntry, useLauncher } from '../use-launcher.ts';
+import { isCurrentAppEntry } from '../use-launcher.ts';
 import { assistantEmbedSrc } from './assistant-color.ts';
 import { canFrameAssistant } from './assistant-framing.ts';
 import { useAssistantRegistry } from './use-assistant.ts';

@@ -1,15 +1,19 @@
+import {
+  APP_SESSION_QUERY_KEY,
+  AppSessionContext,
+  fetchAppSessionState,
+  startLiveUpdates,
+} from '@ismou-workspace/app-client';
 import { detectLocale } from '@ismou-workspace/translations';
 import { LocaleProvider, useSharedMessages } from '@ismou-workspace/translations/react';
 import { Button, FullPageMessage, RetryMessage } from '@ismou-workspace/ui';
 import { navigateToUrl } from '@ismou-workspace/web-kit';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
-import { APP_SESSION_QUERY_KEY, fetchAppSessionState } from './app-session.api.ts';
 import { AssistantRegistryContext, useNewAssistantRegistry } from './assistant/use-assistant.ts';
-import { startLiveUpdates } from './live/live-updates.ts';
+import { documentVisibility } from './document-visibility.ts';
 import { sessionRedirectUrl } from './session-redirect.ts';
 import { UnenrolledPage } from './unenrolled-page.tsx';
-import { AppSessionContext } from './use-app-session.ts';
 
 /** While unenrolled, the page asks this often whether an administrator enrolled the app. */
 const ENROLLMENT_POLL_MS = 5000;
@@ -67,7 +71,10 @@ export interface PlatformProviderProps {
 /** While mounted, the page's queries follow the changes the core streams. */
 function LiveUpdates() {
   const queryClient = useQueryClient();
-  useEffect(() => startLiveUpdates({ queryClient }), [queryClient]);
+  useEffect(
+    () => startLiveUpdates({ queryClient, visibility: documentVisibility(document) }),
+    [queryClient],
+  );
   return null;
 }
 

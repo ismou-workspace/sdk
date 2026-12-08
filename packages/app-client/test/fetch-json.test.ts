@@ -1,6 +1,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
-import { ApiError, fetchJson, fetchNoContent, UnexpectedResponseError } from '../src/fetch-json.ts';
+import {
+  ApiError,
+  fetchJson,
+  fetchNoContent,
+  UnexpectedResponseError,
+} from '../src/http/fetch-json.ts';
 import { stubFetch } from '../src/testing/index.ts';
 
 const GreetingSchema = z.object({ message: z.string() });

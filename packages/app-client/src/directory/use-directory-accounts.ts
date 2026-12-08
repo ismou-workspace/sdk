@@ -1,7 +1,7 @@
 import { type Account, DIRECTORY_MAX_IDS } from '@ismou-workspace/contracts';
 import { useQuery } from '@tanstack/react-query';
+import { useHasPermission } from '../session/use-app-session.ts';
 import { DIRECTORY_QUERY_KEY, lookupDirectory } from './directory.api.ts';
-import { useHasPermission } from './use-app-session.ts';
 
 /**
  * The accounts of these ids, by id (who owns or added something). Ids of deleted accounts stay

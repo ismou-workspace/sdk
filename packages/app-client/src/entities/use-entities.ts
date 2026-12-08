@@ -11,7 +11,7 @@ import {
 import { keepPreviousData, type QueryClient, useQuery } from '@tanstack/react-query';
 import { useCallback } from 'react';
 import type { z } from 'zod';
-import { useAppSession } from '../use-app-session.ts';
+import { useAppSession } from '../session/use-app-session.ts';
 import {
   type EntityListOptions,
   type EntityTarget,

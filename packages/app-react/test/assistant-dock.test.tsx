@@ -1,3 +1,4 @@
+import { relayed } from '@ismou-workspace/app-client';
 import {
   APP_PROTOCOL_PATHS,
   type AppSessionState,
@@ -15,7 +16,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { AssistantDock } from '../src/assistant/assistant-dock.tsx';
 import { useAssistantAction, useAssistantContext } from '../src/assistant/use-assistant.ts';
-import { relayed } from '../src/entities/entities.api.ts';
 import { PlatformProvider } from '../src/platform-provider.tsx';
 
 /** The page under test is Drive's, served at the page's origin. */

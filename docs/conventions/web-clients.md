@@ -15,6 +15,7 @@ A web client hosting several interfaces (the core: Account, Admin, sign-in) give
 
 - UI comes from `@ismou-workspace/ui` only, following [`docs/design-system.md`](../design-system.md): apps assemble design-system components, with no ad-hoc styling.
 - Data fetching lives in `use-*.ts` hooks; components only render.
+- An app with a native client keeps its own API's calls and hooks in its contracts' `./client` instead of `api/`, for both clients to share (see [Clients](../architecture/clients.md)).
 - Entities, of this app or any other provider, come through the relay with `@ismou-workspace/app-react` (`useEntities`, `createEntity`, `updateEntity`, `deleteEntity`, `entityOperationUrl`, `useEntityTypes`): never from a route of the app's own server. Actions are offered by what the entity allows (`useEntityAbility`: its provider implements the operation, the account holds its permission, the app received it), and sharing is always `EntityShareDialog`.
 - Avatars (`EntityAvatar`, `AccountMenu`) are always seeded by the entity's id, never its name: they stay stable across renames and unique per entity.
 - Texts: every text a person reads is translated (see below); none is written in a component.
