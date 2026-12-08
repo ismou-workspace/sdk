@@ -445,11 +445,11 @@
     position: absolute;
     inset: 0;
     background-size: 200% 100%;
-    animation: 4s linear infinite;
   }
   [data-slot="chat-composer-outline"]::before {
     clip-path: inset(0 0 50% 0);
-    animation-name: chat-composer-outline-top;
+    /* Whole shorthands: the minifier turns one without a name into `none`, its duration lost. */
+    animation: chat-composer-outline-top 2.5s linear infinite;
     background-image: linear-gradient(
       to right,
       var(--red),
@@ -465,7 +465,7 @@
   }
   [data-slot="chat-composer-outline"]::after {
     clip-path: inset(50% 0 0 0);
-    animation-name: chat-composer-outline-bottom;
+    animation: chat-composer-outline-bottom 2.5s linear infinite;
     background-image: linear-gradient(
       to left,
       var(--red),
