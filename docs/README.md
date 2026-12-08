@@ -22,7 +22,7 @@ The platform's documentation: read it before changing anything, in any repositor
 ## The core and the apps
 
 - [The core web client](https://github.com/ismou-workspace/core/blob/main/docs/core-web.md): Account, Admin and the sign-in pages.
-- [Contacts](https://github.com/ismou-workspace/contacts/blob/main/docs/contacts.md), [Calendar](https://github.com/ismou-workspace/calendar/blob/main/docs/calendar.md), [Drive](https://github.com/ismou-workspace/drive/blob/main/docs/drive.md), [Google bridge](https://github.com/ismou-workspace/google/blob/main/docs/google.md), [Office](https://github.com/ismou-workspace/office/blob/main/docs/office.md), [Artemis](https://github.com/ismou-workspace/artemis/blob/main/docs/artemis.md), [Notes](https://github.com/ismou-workspace/notes/blob/main/docs/notes.md)
+- [Contacts](https://github.com/ismou-workspace/contacts/blob/main/docs/contacts.md), [Calendar](https://github.com/ismou-workspace/calendar/blob/main/docs/calendar.md), [Drive](https://github.com/ismou-workspace/drive/blob/main/docs/drive.md), [Google bridge](https://github.com/ismou-workspace/google/blob/main/docs/google.md), [Office](https://github.com/ismou-workspace/office/blob/main/docs/office.md), [Artemis](https://github.com/ismou-workspace/artemis/blob/main/docs/artemis.md), [Notes](https://github.com/ismou-workspace/notes/blob/main/docs/notes.md), [Pass](https://github.com/ismou-workspace/pass/blob/main/docs/pass.md)
 
 ## Conventions (`conventions/`)
 

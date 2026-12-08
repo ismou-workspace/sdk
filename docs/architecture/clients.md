@@ -1,6 +1,6 @@
 # Clients
 
-An app has clients: its web client, served by its own server, and native clients, installed on a device (the Android apps of the [`mobile`](https://github.com/ismou-workspace/mobile) repository). Both speak to the same API of the app's server, read the same app session and entities, and hear the same live updates: only how they reach the server differs.
+An app has clients: its web client, served by its own server, and native clients, installed on a device (the Android apps of the [`mobile`](https://github.com/ismou-workspace/mobile) repository) or in a browser (the [Pass](https://github.com/ismou-workspace/pass) extension, in the app's own repository). Both speak to the same API of the app's server, read the same app session and entities, and hear the same live updates: only how they reach the server differs.
 
 ## How a client reaches its app
 
@@ -17,6 +17,7 @@ An app has clients: its web client, served by its own server, and native clients
 
 - **The web** (`@ismou-workspace/app-react`, `@ismou-workspace/web-kit`): `PlatformProvider` (the session, sign-in redirects, the unenrolled page, live updates following the page's visibility), the dialogs picking and sharing entities, the launcher's menu, the assistant's dock, navigation and forms. Both also re-export what now comes from `app-client`.
 - **A native client** (`@ismou-workspace/mobile-platform`, in the `mobile` repository): its transport, and a provider doing what `PlatformProvider` does with the device's Ismou account (signing in, consent), its live updates following the app's state (in front or in the background).
+- **A browser extension** (Pass' `extension/`): its transport, its sign-in (`identity.launchWebAuthFlow`, to the claimed HTTPS address the browser gives it) and its native session, held by its background alone (it alone uses the refresh token, which rotates), its pages asking it for the session's token.
 
 Live updates take whether the client is shown from their caller (`Visibility`): the page's `visibilitychange`, or the app's state on a device. See [Live updates](live-updates.md).
 

@@ -19,6 +19,7 @@ export type GlyphAppBrand =
   | 'artemis'
   | 'mail'
   | 'notes'
+  | 'pass'
   | 'admin';
 
 /**
@@ -136,6 +137,14 @@ const NOTES_GLYPH =
   '<path fill="#fff" d="M10.75 18.75L13.25 18.75A1.375 1.375 0 0 1 13.25 21.5L10.75 21.5A1.375 1.375 0 0 1 10.75 18.75Z"/>';
 
 /**
+ * The pass app's mark (passwords): a padlock, its keyhole cut out of the body (even-odd), the
+ * shackle standing on it, corners rounded like the other glyphs.
+ */
+const PASS_GLYPH =
+  '<path fill="#fff" d="M6.75 10.5L6.75 7.75A5.25 5.25 0 0 1 17.25 7.75L17.25 10.5L14.75 10.5L14.75 7.75A2.75 2.75 0 0 0 9.25 7.75L9.25 10.5Z"/>' +
+  '<path fill="#fff" fill-rule="evenodd" d="M7 10L17 10Q20 10 20 13L20 19Q20 22 17 22L7 22Q4 22 4 19L4 13Q4 10 7 10ZM10.1 14.9A1.9 1.9 0 0 1 13.9 14.9C13.9 15.55 13.6 16.05 13.1 16.35L13.1 18.2Q13.1 19 12.3 19L11.7 19Q10.9 19 10.9 18.2L10.9 16.35C10.4 16.05 10.1 15.55 10.1 14.9Z"/>';
+
+/**
  * The administration mark: an eight-tooth cog with a round hub hole (even-odd), teeth rounded
  * like the other glyphs. Same visual weight as the core's mark and the person.
  */
@@ -191,6 +200,7 @@ export const APP_BRANDS: Readonly<
   artemis: { title: 'Artemis', primary: 'pink', glyph: ARTEMIS_GLYPH },
   mail: { title: 'Mail', primary: 'red', glyph: MAIL_GLYPH },
   notes: { title: 'Notes', primary: 'yellow', glyph: NOTES_GLYPH },
+  pass: { title: 'Pass', primary: 'cyan', glyph: PASS_GLYPH },
   admin: { title: 'Administration', primary: 'blue', glyph: ADMIN_GLYPH },
 };
 

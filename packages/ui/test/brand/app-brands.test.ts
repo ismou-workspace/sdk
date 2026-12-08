@@ -20,6 +20,7 @@ import googleFavicon from '../../src/brand/favicons/google.svg?raw';
 import mailFavicon from '../../src/brand/favicons/mail.svg?raw';
 import notesFavicon from '../../src/brand/favicons/notes.svg?raw';
 import officeFavicon from '../../src/brand/favicons/office.svg?raw';
+import passFavicon from '../../src/brand/favicons/pass.svg?raw';
 
 const BRANDS = Object.keys(APP_BRANDS) as AppBrand[];
 const GLYPH_BRANDS = BRANDS.filter((brand) => 'glyph' in APP_BRANDS[brand]) as GlyphAppBrand[];
@@ -35,6 +36,7 @@ const FILES: Record<AppBrand, string> = {
   artemis: artemisFavicon,
   mail: mailFavicon,
   notes: notesFavicon,
+  pass: passFavicon,
   admin: adminFavicon,
 };
 
