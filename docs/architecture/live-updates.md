@@ -37,7 +37,7 @@ Pages refresh by themselves when what they show changes: on another device, in a
 
 `POST /api/change-reports` (`CORE_CHANGE_PATHS.reports`), with the app's `client_credentials` token:
 
-- an entity change is kept only for a type the app provides, whose ancestors are of the type's parent types, for an owner who allowed the app to read that type. It goes to the owner, and to the accounts holding a share on the entity or on one of its ancestors;
+- an entity change is kept only for a type the app provides, whose ancestors are of the type's parent types, for an owner who allowed the app to read that type. It goes to the owner, and to the accounts holding a share on the entity or on one of its ancestors; some entities unnamed (`id: null`) also go to the accounts holding a share on any of the owner's entities of that type, or of a type living in it, at that provider (one of them may be among those changed);
 - a topic goes to that app's own streams of that account, if it allowed the app, or of every account (`accountId: null`);
 - at most 500 changes a report, and a rate per app (`429` past it, with `Retry-After`).
 
