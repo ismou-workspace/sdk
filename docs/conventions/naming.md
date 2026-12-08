@@ -28,6 +28,7 @@
   - "Session" vocabulary:
     - `BrowserSession`: the core's own sign-in.
     - `AppSession`: what an app stores.
+    - `NativeSession`: what a native client gets of an app session (its token).
     - `AppSessionState`: what an app tells its web client.
 - **Sign-in vocabulary:** `signIn`, `signOut` and `register`, never login/logout.
 - **Core permissions:** `<namespace>[:<resource>]:<action>`, lowercase. The action is `read`, `write` or a sensitive verb.

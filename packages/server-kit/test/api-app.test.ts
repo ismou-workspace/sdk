@@ -34,7 +34,8 @@ describe('createApiApp under a base path', () => {
     routes: [
       new Hono()
         .get('/api/hello', (context) => context.json({ hello: true }))
-        .post('/api/hello', (context) => context.json({ posted: true })),
+        .post('/api/hello', (context) => context.json({ posted: true }))
+        .post(APP_PROTOCOL_PATHS.nativeSessions, (context) => context.json({ opened: true })),
     ],
   });
 
@@ -70,10 +71,18 @@ describe('createApiApp under a base path', () => {
         },
         body: '--x--',
       });
-    expect((await post('Bearer app-token')).status).toBe(200);
+    expect((await post('Bearer session-token')).status).toBe(200);
     expect((await post()).status).toBe(403);
     // A browser may attach Basic credentials on its own.
     expect((await post('Basic dXNlcjpwYXNz')).status).toBe(403);
+  });
+
+  it('lets native clients open a session, authenticated by the code alone, without an Origin', async () => {
+    const response = await based.request(
+      `http://gateway.test/apps/notes${APP_PROTOCOL_PATHS.nativeSessions}`,
+      { method: 'POST', headers: { 'content-type': 'text/plain' }, body: '{}' },
+    );
+    expect(response.status).toBe(200);
   });
 });
 

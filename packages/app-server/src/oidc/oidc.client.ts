@@ -9,6 +9,7 @@ import {
   type EntityGrantTarget,
   formatScope,
   isDelegablePermission,
+  NATIVE_SESSION,
   OPENID_SCOPE,
   parseScope,
 } from '@ismou-workspace/contracts';
@@ -212,6 +213,30 @@ export function createOidcClient({ config, appKey }: OidcClientOptions) {
         if (error instanceof AuthorizationResponseError || error instanceof ResponseBodyError) {
           throw new HTTPException(400, {
             message: `Sign-in refused by the core: ${error.error_description ?? error.error}.`,
+          });
+        }
+        throw error;
+      }
+    },
+
+    /**
+     * Redeems the session code a native client got for this app (`NATIVE_SESSION`): the grant
+     * of a sign-in, bound to the client's. A code the core refuses (unknown, used, expired) is
+     * a 401.
+     */
+    async exchangeNativeSessionCode(code: string): Promise<SessionGrant> {
+      try {
+        const tokens = await asClient((configuration) =>
+          genericGrantRequest(configuration, NATIVE_SESSION.grantType, {
+            subject_token: code,
+            subject_token_type: NATIVE_SESSION.codeType,
+          }),
+        );
+        return toSessionGrant(tokens);
+      } catch (error) {
+        if (error instanceof ResponseBodyError) {
+          throw new HTTPException(401, {
+            message: `Session code refused by the core: ${error.error_description ?? error.error}.`,
           });
         }
         throw error;

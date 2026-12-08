@@ -24,13 +24,9 @@ export interface TestAppSessionOptions {
   administrator?: boolean;
 }
 
-/**
- * Stores an app session as the OIDC callback would, and returns the `cookie` request header
- * that carries it.
- */
-export function createTestAppSession({
+/** Stores an app session as a sign-in would; returns its token. */
+function storeTestSession({
   database,
-  config,
   account,
   permissions,
   expiresAt = new Date(Date.now() + TEST_SESSION_TTL_MS),
@@ -52,5 +48,21 @@ export function createTestAppSession({
     accessTokenExpiresAt,
     expiresAt,
   });
-  return `${createAppCookies({ config }).session.name}=${token}`;
+  return token;
+}
+
+/**
+ * Stores an app session as the OIDC callback would, and returns the `cookie` request header
+ * that carries it.
+ */
+export function createTestAppSession(options: TestAppSessionOptions): string {
+  return `${createAppCookies({ config: options.config }).session.name}=${storeTestSession(options)}`;
+}
+
+/**
+ * Stores an app session as a native client opens one (`APP_PROTOCOL_PATHS.nativeSessions`), and
+ * returns the `authorization` request header that carries it.
+ */
+export function createTestNativeSession(options: TestAppSessionOptions): string {
+  return `Bearer ${storeTestSession(options)}`;
 }

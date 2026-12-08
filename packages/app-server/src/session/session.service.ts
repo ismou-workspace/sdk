@@ -3,7 +3,7 @@ import { HTTPException } from 'hono/http-exception';
 import type { EnrollmentService } from '../enrollment/enrollment.service.ts';
 import { InvalidClientError, type OidcClient } from '../oidc/oidc.client.ts';
 import type { PlatformConfig } from '../platform.config.ts';
-import type { AppSession, AppSessionRepository } from './app-session.repository.ts';
+import type { AppSession, AppSessionRepository, SessionGrant } from './app-session.repository.ts';
 import type { AppSignInAttemptRepository } from './app-sign-in-attempt.repository.ts';
 
 export const APP_SESSION_TTL_MS = 14 * 24 * 60 * 60 * 1000;
@@ -77,6 +77,16 @@ export function createSessionService({
     return refreshOnce(session);
   }
 
+  /** Stores a session of the grant; returns its opaque token, never stored as it is. */
+  function open(grant: SessionGrant): { token: string; expiresAt: Date } {
+    const token = randomToken();
+    const now = new Date();
+    const expiresAt = new Date(now.getTime() + APP_SESSION_TTL_MS);
+    sessions.deleteExpired(now);
+    sessions.create({ ...grant, tokenHash: sha256(token), expiresAt });
+    return { token, expiresAt };
+  }
+
   return {
     /** Records the attempt; the caller binds its `state` to the browser. */
     async startSignIn(returnPath: string) {
@@ -103,15 +113,18 @@ export function createSessionService({
         throw new HTTPException(400, { message: 'Unknown or expired sign-in attempt.' });
       }
       const grant = await asClient(() => oidcClient.completeAuthorization(callbackUrl, attempt));
-      const token = randomToken();
-      const now = new Date();
-      sessions.deleteExpired(now);
-      sessions.create({
-        ...grant,
-        tokenHash: sha256(token),
-        expiresAt: new Date(now.getTime() + APP_SESSION_TTL_MS),
-      });
+      const { token } = open(grant);
       return { token, returnPath: attempt.returnPath };
+    },
+
+    /**
+     * Opens a session for a native client, from the session code it got from the core
+     * (`NATIVE_SESSION`): its token, sent as `Authorization: Bearer`, and its end. A code the
+     * core refuses is a 401.
+     */
+    async openNativeSession(code: string): Promise<{ token: string; expiresAt: Date }> {
+      if (!(await enrollment.isEnrolled())) throw notEnrolled();
+      return open(await asClient(() => oidcClient.exchangeNativeSessionCode(code)));
     },
 
     async resolve(token: string | undefined): Promise<AppSession | undefined> {

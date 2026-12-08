@@ -35,6 +35,11 @@ export const APP_PROTOCOL_PATHS = {
   callback: '/api/platform/callback',
   /** POST: ends the app session (`SignOutResponse`). */
   signOut: '/api/platform/sign-out',
+  /**
+   * POST `NativeSessionRequest` → `201 NativeSession`: opens an app session for a native client,
+   * from the session code it got from the core (`NATIVE_SESSION`).
+   */
+  nativeSessions: '/api/platform/native-sessions',
   /** POST `logout_token` (form): OIDC back-channel logout, sent by the core. */
   backChannelLogout: '/api/platform/back-channel-logout',
   /**

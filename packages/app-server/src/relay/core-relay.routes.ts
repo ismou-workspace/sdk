@@ -7,6 +7,7 @@ import { type HttpOnlyCookie, limitUploadSize } from '@ismou-workspace/server-ki
 import { Hono } from 'hono';
 import { HTTPException } from 'hono/http-exception';
 import type { CoreApiClient } from '../core-api/core-api.client.ts';
+import { readSessionToken } from '../session/require-permissions.middleware.ts';
 import type { SessionService } from '../session/session.service.ts';
 
 export interface CoreRelayRoutesOptions {
@@ -37,7 +38,8 @@ const BODYLESS_METHODS = ['GET', 'HEAD'];
 /**
  * The relay: the app's web client reaches the core's API (entities, entity types, directory,
  * launcher: `CORE_RELAYED_PATHS`) at `APP_PROTOCOL_PATHS.coreRelay`, its server adding the
- * session's access token. The browser never holds a core token, and the core needs no CORS.
+ * session's access token (a browser's session, or a native client's). The browser never holds a
+ * core token, and the core needs no CORS.
  * Requests and answers pass through as they are; nothing is read or rewritten.
  */
 export function createCoreRelayRoutes({
@@ -59,7 +61,7 @@ export function createCoreRelayRoutes({
       );
       if (!relayed) throw new HTTPException(404, { message: 'Not found.' });
 
-      const session = await sessionService.resolve(sessionCookie.read(context));
+      const session = await sessionService.resolve(readSessionToken(context, sessionCookie));
       if (!session) throw new HTTPException(401, { message: 'Sign in to continue.' });
 
       const headers = new Headers();

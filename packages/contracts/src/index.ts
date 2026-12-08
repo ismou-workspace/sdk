@@ -373,18 +373,20 @@ export {
   VersionSchema,
 } from './marketplace.ts';
 export {
-  APP_TOKEN,
-  type AppTokenClaims,
-  AppTokenClaimsSchema,
   type EnrolledNativeClient,
   type EnrolledNativeClientList,
   EnrolledNativeClientListSchema,
   EnrolledNativeClientSchema,
+  NATIVE_SESSION,
   type NativeClientEnrollment,
   NativeClientEnrollmentSchema,
   type NativeClientManifest,
   NativeClientManifestSchema,
   NativeRedirectUriSchema,
+  type NativeSession,
+  type NativeSessionRequest,
+  NativeSessionRequestSchema,
+  NativeSessionSchema,
   OFFLINE_ACCESS_SCOPE,
 } from './native-clients.ts';
 export {

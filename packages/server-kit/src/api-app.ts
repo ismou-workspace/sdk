@@ -118,9 +118,12 @@ export function createApiApp<AppEnv extends Env = Env>({
     APP_PROTOCOL_PATHS.providedEntities.replace(/:type$/, ''),
     // The core's calls to the app's server actions, authenticated by the handler token it signs.
     APP_PROTOCOL_PATHS.handledAction.replace(/:type\/:action$/, ''),
+    // A native client opening a session: authenticated by the session code alone, no cookie
+    // read or set.
+    APP_PROTOCOL_PATHS.nativeSessions,
     ...csrfExemptPrefixes,
   ];
-  // A request carrying a Bearer token (a native client's app token, a token of the core) is
+  // A request carrying a Bearer token (a native client's session, a token of the core) is
   // authenticated by it, not by cookies: no cross-site form can add one, and native clients send
   // no `Origin`.
   const isCsrfExempt = (path: string, authorization = '') =>

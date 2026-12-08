@@ -1,7 +1,6 @@
 import { generateKeyPairSync, randomUUID } from 'node:crypto';
 import {
   type AccountClaims,
-  APP_TOKEN,
   type AppManifest,
   CORE_API_PATHS,
   coreIssuerUrl,
@@ -9,6 +8,8 @@ import {
   type EntityPointer,
   formatScope,
   HANDLER_TOKEN_TYPE,
+  NATIVE_SESSION,
+  OPENID_SCOPE,
   PROVIDER_TOKEN_TYPE,
   SECURITY_EVENT_TOKEN_TYPE,
   type SecurityEvent,
@@ -39,20 +40,14 @@ export interface HandlerTokenOptions {
   callerAppId?: string;
 }
 
-/** An app token, as the core signs it for a native client. */
-export interface AppTokenOptions {
-  /** The account's claims, as its ID token carries them. */
+/** A session code, as the core issues it to a native client for the app (`NATIVE_SESSION`). */
+export interface NativeSessionCodeOptions {
+  /** The account's claims, as the session's ID token carries them. */
   claims: AccountClaims;
   /** What the account allowed the app (`scope`). */
   permissions: readonly string[];
-  /** The native client it was issued to (`client_id`). */
-  clientId?: string;
-  /** Who it is for: the app under test by default. */
-  audience?: string;
-  /** Its `typ`: `APP_TOKEN.type` by default. */
-  type?: string;
-  /** When it expires: in 5 minutes by default. */
-  expiresAt?: Date;
+  /** The `sid` of the session's grant (back-channel logout). */
+  sid?: string;
 }
 
 export interface TestCoreOptions {
@@ -77,9 +72,9 @@ export interface TestCoreOptions {
 
 /**
  * A core as an app sees it, in memory: discovery, JWKS, a token endpoint granting the app's own
- * tokens and entity grants while it is enrolled, the manifest endpoint, and the tokens a core
- * signs for an app (security events, provider, handler and app tokens, logout tokens). Give its
- * `fetch` to the platform config.
+ * tokens, entity grants and native sessions' codes while it is enrolled, the manifest endpoint,
+ * and the tokens a core signs for an app (security events, provider and handler tokens, logout
+ * tokens). Give its `fetch` to the platform config.
  */
 export function createTestCore({
   coreUrl = 'http://localhost:4000',
@@ -101,7 +96,11 @@ export function createTestCore({
     pushedRequests: [] as URLSearchParams[],
     /** The entity grant requests the app made (token exchange). */
     exchanges: [] as URLSearchParams[],
+    /** The session codes the app redeemed, or tried to (token exchange). */
+    sessionCodeExchanges: [] as URLSearchParams[],
   };
+  /** The session codes issued and not yet redeemed. */
+  const sessionCodes = new Map<string, NativeSessionCodeOptions>();
 
   /** Grants every exchange: a new token, for the scope asked. */
   const grantExchange = (form: URLSearchParams) => ({
@@ -112,13 +111,13 @@ export function createTestCore({
     scope: form.get('scope') ?? '',
   });
 
-  const sign = (type: string, claims: JWTPayload, audience = appId, expiresAt?: Date) =>
+  const sign = (type: string, claims: JWTPayload) =>
     new SignJWT(claims)
       .setProtectedHeader({ alg: 'RS256', kid, typ: type })
       .setIssuer(issuer)
-      .setAudience(audience)
+      .setAudience(appId)
       .setIssuedAt()
-      .setExpirationTime(expiresAt ?? '5m')
+      .setExpirationTime('5m')
       .setJti(randomUUID())
       .sign(privateKey);
 
@@ -146,6 +145,28 @@ export function createTestCore({
       if (form.get('grant_type') === 'refresh_token') {
         const tokens = refresh(form);
         return tokens ? context.json(tokens) : context.json({ error: 'invalid_grant' }, 400);
+      }
+      if (
+        form.get('grant_type') === NATIVE_SESSION.grantType &&
+        form.get('subject_token_type') === NATIVE_SESSION.codeType
+      ) {
+        state.sessionCodeExchanges.push(form);
+        const code = form.get('subject_token') ?? '';
+        const session = sessionCodes.get(code);
+        // Used once only.
+        sessionCodes.delete(code);
+        if (!session) return context.json({ error: 'invalid_grant' }, 400);
+        const { claims, permissions, sid = 'native-sid' } = session;
+        const issued = state.sessionCodeExchanges.length;
+        return context.json({
+          access_token: `native-access-token-${issued}`,
+          refresh_token: `native-refresh-token-${issued}`,
+          id_token: await sign('JWT', { ...claims, sid }),
+          issued_token_type: NATIVE_SESSION.accessTokenType,
+          token_type: 'Bearer',
+          expires_in: 600,
+          scope: formatScope([OPENID_SCOPE, ...permissions]),
+        });
       }
       if (form.get('grant_type') === ENTITY_GRANT.grantType) {
         state.exchanges.push(form);
@@ -209,21 +230,15 @@ export function createTestCore({
     /** The token the core signs to call one of the app's `server` actions. */
     handlerToken: ({ subject, callerAppId = 'drive' }: HandlerTokenOptions) =>
       sign(HANDLER_TOKEN_TYPE, { sub: subject, client_id: callerAppId }),
-    /** The JWT a native client got for the app by token exchange (`APP_TOKEN`). */
-    appToken: ({
-      claims,
-      permissions,
-      clientId = 'ismou-mobile',
-      audience,
-      type = APP_TOKEN.type,
-      expiresAt,
-    }: AppTokenOptions) =>
-      sign(
-        type,
-        { ...claims, scope: formatScope(permissions), client_id: clientId },
-        audience,
-        expiresAt,
-      ),
+    /**
+     * A session code a native client got for the app (`NATIVE_SESSION`): the app redeems it
+     * once, for a grant of the account.
+     */
+    nativeSessionCode(options: NativeSessionCodeOptions): string {
+      const code = `native-session-code-${randomUUID()}`;
+      sessionCodes.set(code, options);
+      return code;
+    },
     /** An OIDC back-channel logout token for the core session `sid`. */
     logoutToken: (sid: string, accountId: string) =>
       sign('logout+jwt', {

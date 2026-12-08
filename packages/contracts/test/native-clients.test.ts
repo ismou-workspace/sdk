@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  AppTokenClaimsSchema,
   NativeClientManifestSchema,
   NativeRedirectUriSchema,
+  NativeSessionRequestSchema,
+  NativeSessionSchema,
 } from '../src/native-clients.ts';
 
 describe('native redirect URIs', () => {
@@ -54,19 +55,22 @@ describe('native client manifests', () => {
   });
 });
 
-describe('app token claims', () => {
-  const claims = {
-    sub: '1f0c6a52-8a39-4c43-9d55-0f6c1b0e2a11',
-    email: 'ada@example.com',
-    name: 'Ada',
-    avatar_seed: '7b6e2d1c-3f4a-4b5c-8d9e-0a1b2c3d4e5f',
-    scope: 'account:read',
-    client_id: 'ismou-mobile',
-  };
+describe('native sessions', () => {
+  it('are opened with a session code', () => {
+    expect(NativeSessionRequestSchema.parse({ code: 'a-session-code' })).toEqual({
+      code: 'a-session-code',
+    });
+    for (const invalid of [{}, { code: '' }, { code: 'x'.repeat(201) }]) {
+      expect(NativeSessionRequestSchema.safeParse(invalid).success).toBe(false);
+    }
+  });
 
-  it("are the account's claims, its scope and the native client", () => {
-    expect(AppTokenClaimsSchema.parse(claims)).toEqual(claims);
-    const { client_id: _clientId, ...withoutClient } = claims;
-    expect(AppTokenClaimsSchema.safeParse(withoutClient).success).toBe(false);
+  it("answer the session's token and until when it lasts", () => {
+    const session = { token: 'a-session-token', expiresAt: '2026-12-22T10:00:00.000Z' };
+    expect(NativeSessionSchema.parse(session)).toEqual(session);
+    expect(NativeSessionSchema.safeParse({ ...session, expiresAt: 'tomorrow' }).success).toBe(
+      false,
+    );
+    expect(NativeSessionSchema.safeParse({ ...session, token: '' }).success).toBe(false);
   });
 });

@@ -9,6 +9,7 @@ import { createAppSessionRepository } from '../../src/session/app-session.reposi
 import {
   createTestAppSession,
   createTestCore,
+  createTestNativeSession,
   type TestAppSessionOptions,
   type TestCoreOptions,
 } from '../../src/testing/index.ts';
@@ -88,6 +89,15 @@ export async function createTestPlatform({
     /** Stores a valid session and returns the cookie header carrying its token. */
     signIn: (signInOverrides: SignInOverrides = {}) =>
       createTestAppSession({
+        database,
+        config,
+        account: testAccount,
+        permissions: ['account:read', 'notes.note:read'],
+        ...signInOverrides,
+      }),
+    /** Stores a valid native client's session and returns the authorization header carrying it. */
+    nativeSignIn: (signInOverrides: SignInOverrides = {}) =>
+      createTestNativeSession({
         database,
         config,
         account: testAccount,

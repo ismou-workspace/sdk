@@ -457,6 +457,21 @@ export const ConsentRequestSchema = z.object({
   types: z.array(EntityTypeDefinitionSchema),
   /** The types the app provides: their permissions also let it store the account's entities. */
   provides: z.array(EntityTypeIdSchema),
+  /**
+   * A native client's: the apps whose own API it calls (its manifest's `apps`), and what each
+   * receives once allowed, beside the client itself. Allowing allows them too. Empty for an app.
+   */
+  apps: z.array(
+    z.object({
+      id: AppIdSchema,
+      name: z.string(),
+      description: z.string().nullable(),
+      iconUrl: z.url(),
+      permissions: z.array(DelegablePermissionSchema),
+      /** Those the account never consented to for this app. */
+      newPermissions: z.array(DelegablePermissionSchema),
+    }),
+  ),
 });
 
 export type ConsentRequest = z.infer<typeof ConsentRequestSchema>;

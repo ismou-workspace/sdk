@@ -133,10 +133,8 @@ export function createPlatform({
   const cookies = createAppCookies({ config });
   const requirePermissions = createRequirePermissions({
     appId: config.manifest.id,
-    permissions: config.manifest.permissions,
     sessionService,
     sessionCookie: cookies.session,
-    oidcClient,
   });
   const appOrigins = createAppOriginsClient({ coreApi, logger });
   const accountDeletionService = createAccountDeletionService({
