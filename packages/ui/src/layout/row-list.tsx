@@ -37,8 +37,9 @@ export interface RowListItemProps extends React.ComponentProps<'li'> {
 
 /**
  * One row, the same in every list: its content — a `RowColumns` (a row of information) or a
- * `RowTarget` (a row that opens something) — then its `RowAction`, side by side. Tinted on hover
- * and while its `EntityMenu` is open (wrap the item in the menu).
+ * `RowTarget` (a row that opens something) — then its `RowAction`, side by side; maybe a
+ * `RowSubline` under the target. Tinted on hover and while its `EntityMenu` is open (wrap the
+ * item in the menu).
  */
 export function RowListItem({
   selected = false,
@@ -55,7 +56,10 @@ export function RowListItem({
       data-read={read || undefined}
       data-drop={dropState}
       className={cn(
-        'group/row flex min-w-0 items-center transition-colors has-data-[slot=row-subline]:items-start hover:bg-muted/60 data-[state=open]:bg-muted/60',
+        'group/row flex min-w-0 items-center transition-colors hover:bg-muted/60 data-[state=open]:bg-muted/60',
+        // With a `RowSubline`: a grid, its lead, target and actions on the first line, the
+        // subline under the target.
+        'has-[>[data-slot=row-subline]]:grid has-[>[data-slot=row-subline]]:grid-cols-[auto_minmax(0,1fr)_auto] has-[>[data-slot=row-subline]]:items-start',
         'rounded-lg data-selected:bg-primary-soft data-selected:ring-1 data-selected:ring-primary/20 data-selected:ring-inset',
         DROP_TARGET_CLASS_NAME,
         dimmed && 'opacity-50',
@@ -117,8 +121,8 @@ export function RowTarget({ asChild = false, className, ...props }: RowTargetPro
       {...(asChild ? {} : { type: 'button' as const })}
       className={cn(
         'flex min-w-0 flex-1 items-center gap-3.5 px-3 py-2.5 text-left text-sm outline-none focus-ring',
-        // With a `RowSubline`: its line under the content, the meta still at the end of the first.
-        'has-[>[data-slot=row-subline]]:grid has-[>[data-slot=row-subline]]:grid-cols-[minmax(0,1fr)_auto] has-[>[data-slot=row-subline]]:gap-y-2',
+        // With a `RowSubline`: the first line of the row's grid, the subline right under it.
+        'group-has-[>[data-slot=row-subline]]/row:col-start-2 group-has-[>[data-slot=row-subline]]/row:pb-2',
         // Being dragged (`useDragSource`): the row stays in place, faded.
         'rounded-lg transition-opacity data-dragging:opacity-40',
         // A row already seen (`RowListItem` `read`): its content quieter.
@@ -199,15 +203,21 @@ export function RowMeta({ strong = false, className, ...props }: RowMetaProps) {
 }
 
 /**
- * A second line of a `RowTarget`, under its content, as wide as the row's text (an email's
- * attachments: `AttachmentChip`s of size `sm`). The row's picture and actions stay beside its
- * first line. Nothing in it is a link: the row is one.
+ * A second line of a row, after its `RowTarget` in the `RowListItem`, as wide as the target's
+ * text (an email's attachments: `AttachmentChip`s of size `sm`). The row's picture and actions
+ * stay beside its first line. Outside the target's link, what it holds may act by itself: a chip
+ * with an `href` downloads its file.
  */
 export function RowSubline({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="row-subline"
-      className={cn('col-span-full flex min-w-0 items-center gap-1.5 overflow-hidden', className)}
+      className={cn(
+        'col-start-2 row-start-2 flex min-w-0 items-center gap-1.5 overflow-hidden px-3 pb-2.5',
+        // A row already seen (`RowListItem` `read`): quieter, as its target.
+        'transition-opacity group-data-read/row:opacity-75',
+        className,
+      )}
       {...props}
     />
   );
@@ -252,7 +262,7 @@ export function RowAction({ className, ...props }: React.ComponentProps<'div'>) 
       className={cn(
         'flex shrink-0 items-center gap-1 pr-2 text-muted-foreground',
         // A row with a `RowSubline`: beside its first line.
-        'group-has-data-[slot=row-subline]/row:self-start group-has-data-[slot=row-subline]/row:pt-3.5',
+        'group-has-[>[data-slot=row-subline]]/row:col-start-3 group-has-[>[data-slot=row-subline]]/row:row-start-1 group-has-[>[data-slot=row-subline]]/row:self-start group-has-[>[data-slot=row-subline]]/row:pt-3.5',
         'transition-[opacity,visibility] sm:invisible sm:opacity-0',
         'sm:group-focus-within/row:visible sm:group-hover/row:visible sm:group-data-[state=open]/row:visible sm:group-has-data-[state=open]/row:visible',
         'sm:group-focus-within/row:opacity-100 sm:group-hover/row:opacity-100 sm:group-data-[state=open]/row:opacity-100 sm:group-has-data-[state=open]/row:opacity-100',
