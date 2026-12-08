@@ -7,7 +7,8 @@ The platform's documentation: read it before changing anything, in any repositor
 - [Overview](architecture/overview.md): what the platform is, its repositories and packages.
 - [Identity and permissions](architecture/identity-and-permissions.md): accounts, core and type permissions, the directory.
 - [Enrollment](architecture/enrollment.md): manifests, review, updates, revocation, security events.
-- [Marketplace](architecture/marketplace.md): app repositories, bundles and the runtime, installing and running apps in the core, deploying.
+- [Marketplace](architecture/marketplace.md): app repositories, compatibility with the core, bundles and the runtime, installing and running apps in the core, deploying.
+- [Core updates](architecture/core-updates.md): the launcher, releases of the core, updating and rolling back.
 - [Authentication](architecture/authentication.md): sessions, the authorization server, the relay, consent, sign-out.
 - [Entities](architecture/entities/README.md): entity types, the envelope, permissions and sharing, operations, providers.
 - [Assistant](architecture/assistant.md): the app offering itself as the assistant, its dock in every app, the bridge, page context and actions.

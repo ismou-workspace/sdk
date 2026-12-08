@@ -25,14 +25,28 @@ A repository is an address the core reads files from (`repositoryFilesUrl`): a G
 | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `id`, `name`           | The app's id (its manifest's) and name.                                                                        |
 | `description`          | Shown in the marketplace.                                                                                      |
-| `version`              | Shown, and compared with what is installed (an update is offered when they differ).                            |
+| `version`              | Shown, and compared with what is installed (an update is offered when it is later).                            |
+| `core`                 | The core version the app was built for (`ismou-pack-app` requires it in the source file): see below.           |
+| `format`               | The file's own format (`APP_PACKAGE_FORMAT = 2`), written by `ismou-pack-app`.                                 |
 | `icon`                 | An SVG of the repository, from the file's folder.                                                              |
 | `runtime`              | The runtime the bundle was built for (`APP_RUNTIME`, below). Another one is listed as unavailable, saying why. |
 | `bundle.url`, `sha256` | The bundle: an https URL, or a path of the repository. The core refuses a file without that SHA-256.           |
 
 Repositories are listed with what they offer, read again every few minutes; one that can't be read says why. Removing a repository keeps its apps running.
 
-**Built-in repositories.** Every core lists Ismou's own apps (Artemis, Calendar, Contacts, Drive, Google, Mail, Notes, Office): the core's list of them is a file of its own, read at start. A built-in repository (`builtIn`) can't be removed. Where an administrator added one already, by an address the core reads the same files from, that one becomes built-in, and the apps installed from it stay as they are.
+**Formats.** A core reads the package format it knows (`APP_PACKAGE_FORMAT`) only. An older one is listed as unavailable ("packed for an older Ismou": the app's repository needs a new release); a newer one too ("newer than this Ismou reads": the core needs an update).
+
+**Compatibility with the core** (`coreCompatibility(builtFor, core)`): a package runs on a core of the same breaking line, the first non-zero number of their versions, as Cargo reads semver (`1.4.2` and `1.9.0` share one, `0.11.3` and `0.12.0` don't), and no older than the minor version it was built for:
+
+| `coreCompatibility` | When                                                         | The marketplace                                                                        |
+| ------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| `compatible`        | same breaking line, the core at the package's minor or later | installs it, offers it as an update                                                    |
+| `core-outdated`     | the package was built for a later core                       | doesn't offer it: "Needs Ismou <version>", the core's update first                     |
+| `app-outdated`      | the package was built for an earlier breaking line           | doesn't offer it: "Made for an older Ismou", until the app's repository releases again |
+
+Listings carry it (`compatibility`), installations their offered update with it (`update: { version, core, compatibility }`), and the core refuses an incompatible install or update (`409`) whatever the client says. An installed app whose package doesn't fit the core it now runs on (the core was updated across a breaking line) isn't started: it is `incompatible`, until its repository offers a package that fits.
+
+**Built-in repositories.** Every core lists Ismou's own apps (Drive, Mail, Artemis, Calendar, Contacts, Notes, Office, the Google bridge, in that order, first in the marketplace): the core's list of them is a file of its own, read at start. A built-in repository (`builtIn`) can't be removed. Where an administrator added one already, by an address the core reads the same files from, that one becomes built-in, and the apps installed from it stay as they are.
 
 **Trust.** Every repository is trusted: the core runs what it publishes, under its own origin, where an app's pages could act as anyone signed in to Ismou. Administrators add only repositories they trust as much as Ismou itself; the dialog says so. An app from elsewhere goes the external way, on its own origin.
 
@@ -53,9 +67,9 @@ The **runtime** is what the core gives the apps it runs, which bundles count on 
 3. It starts the server (`starting`): a process of its own (`app-process.supervisor.ts`), in the app's data folder `<APPS_FOLDER>/<id>/data/` (its working directory: its SQLite database goes there), on a free port of the loopback interface, with `PORT`, `PUBLIC_URL` (`<core URL>/apps/<id>`), `CORE_URL`, `CORE_INTERNAL_URL` (`http://127.0.0.1:<core port>`) and `NODE_ENV`, nothing else of the core's environment. It runs once its manifest answers.
 4. It removes the app's previous files, and enrolls the app from its address, as the administrator who installed it (`running`). If that fails (its types conflict with another app's), it runs unenrolled, and the marketplace offers **Enroll**, which opens the review.
 
-The marketplace shows each installation's state (`installing`, `starting`, `running`, `stopped`, `failed`, with why) and asks again while one settles.
+The marketplace shows each installation's state (`installing`, `starting`, `running`, `stopped`, `failed`, with why, `incompatible`) and asks again while one settles.
 
-**Updating** downloads the repository's current bundle, stops the running server and starts the new one; its data stays. The app's new manifest applies as any update does: what widens its trust waits for an administrator (see [Enrollment](enrollment.md)). **Automatic updates** (Admin › Marketplace, on unless switched off; `MARKETPLACE_API_PATHS.updatePolicy`): every 15 minutes, the core installs the patch release (`0.7.0` → `0.7.1`) each installed app's repository offers, as an administrator's update would; other releases wait for an administrator. The first-party apps publish one by themselves when a release of the platform's packages within their ranges comes out (their `sdk-refresh` workflow), so a fix of `@ismou-workspace/ui` reaches every core without anyone bumping an app. **Restart** starts the installed version again (after a failure, or once its repository is gone). **Uninstalling** revokes the app, stops its server and removes its files; with **delete its data**, its data folder and its files on the core too.
+**Updating** downloads the repository's current bundle, stops the running server and starts the new one; its data stays. The app's new manifest applies as any update does: what widens its trust waits for an administrator (see [Enrollment](enrollment.md)). Updates wait for an administrator, always: on Admin › Applications (above the apps, from one update on, a bar updating them all) and in the marketplace. No app is installed, updated or uninstalled while the core updates itself, nor the core while an app installs or updates (see [Core updates](core-updates.md)). The first-party apps publish a release by themselves when one of the platform's packages within their ranges comes out (their `sdk-refresh` workflow). **Restart** starts the installed version again (after a failure, or once its repository is gone). **Uninstalling** revokes the app, stops its server and removes its files; with **delete its data**, its data folder and its files on the core too.
 
 When the core starts, it starts every installed app (`startInstalled`). When it stops, they stop; killed outright, its IPC channel to them closes and they stop themselves (`startHttpServer`).
 

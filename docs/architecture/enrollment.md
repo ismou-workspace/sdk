@@ -18,9 +18,10 @@ Enrolling an app id again replaces its manifest and client, and drops every gran
 
 The core tells apps what happened to the platform with **Security Event Tokens** (RFC 8417) pushed to `APP_PROTOCOL_PATHS.events` (RFC 8935: `POST`, `Content-Type: application/secevent+jwt`, the JWT as body, `202` once handled). Each token is signed by the core's OIDC signing key, addressed to one app (`iss` the core's issuer, `aud` the app id) and carries one event (`SECURITY_EVENTS`):
 
-| Event             | `sub`       | The app                                                                                     |
-| ----------------- | ----------- | ------------------------------------------------------------------------------------------- |
-| `account-deleted` | the account | forgets it (see [Account deletion](account-deletion.md)).                                   |
-| `app-revoked`     | the app id  | becomes unenrolled: drops its sessions and pending sign-ins, shows its manifest page again. |
+| Event             | `sub`       | The app                                                                                                                                            |
+| ----------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `account-deleted` | the account | forgets it (see [Account deletion](account-deletion.md)).                                                                                          |
+| `app-revoked`     | the app id  | becomes unenrolled: drops its sessions and pending sign-ins, shows its manifest page again.                                                        |
+| `account-updated` | the account | expires its sessions' grants of it: their next request refreshes, the new ID token carrying the account as it is now (its name, avatar, language). |
 
 `@ismou-workspace/app-server` verifies them against the core's JWKS (`jose`); handling the same event twice is harmless.
