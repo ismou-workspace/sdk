@@ -112,8 +112,7 @@ export function startLiveUpdates({
     refetch(...touchedTypes(queryClient, notice.type).map(entityQueryKeys.lists));
   }
 
-  function onMessage({ event, data, id }: EventSourceMessage) {
-    if (id) lastEventId = id;
+  function onMessage({ event, data }: EventSourceMessage) {
     let body: unknown;
     try {
       body = JSON.parse(data);
@@ -172,7 +171,14 @@ export function startLiveUpdates({
       }
       if (!response.ok || !response.body) return;
       openedAt = Date.now();
-      const parser = createParser({ onEvent: onMessage });
+      // Every id counts, the position the core gives first included: a page that heard
+      // nothing yet resumes from there.
+      const parser = createParser({
+        onEvent: onMessage,
+        onId: (id) => {
+          lastEventId = id;
+        },
+      });
       const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
       for (;;) {
         const { done, value } = await reader.read();

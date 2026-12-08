@@ -56,7 +56,7 @@ The core reports its own changes itself: a share given or taken (`access`, to th
 | `reset`    | `{}`                                         | every query                                                             |
 
 - **Who hears what.** An entity notice reaches a stream whose account is in the audience and whose token's scope reads the type: the calendar's pages hear of contacts, mail's don't hear of files.
-- **Resuming.** Each event has an `id`; a stream opened with `Last-Event-ID` gets what it missed, from the last 2048 notices of the last 5 minutes (`CHANGE_LIMITS`), else a `reset`.
+- **Resuming.** Each event has an `id`, and a stream starts with where it stands (an `id:` alone), so a page that heard nothing yet resumes too. A stream opened with `Last-Event-ID` gets what it missed, from the last 2048 notices of the last 5 minutes (`CHANGE_LIMITS`), else a `reset`.
 - **Kept short.** A comment every 25 s keeps proxies from closing it. The core ends it as its token expires (the page opens it again through the relay, which renews the token, and resumes), and at once when the app is revoked, the account's permissions change, it is deleted or signs out. At most 32 streams per account and app: past it, the oldest closes.
 
 ## Pages (`@ismou-workspace/app-react`)

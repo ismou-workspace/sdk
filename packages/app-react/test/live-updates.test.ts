@@ -17,6 +17,8 @@ interface OpenedStream {
   headers: Headers;
   signal: AbortSignal;
   send(event: string, data: unknown, id?: string): void;
+  /** Where the stream stands, as the core says it first. */
+  position(id: string): void;
   end(): void;
 }
 
@@ -45,6 +47,7 @@ function stubStream(answer: () => Response | undefined = () => undefined) {
             `${id ? `id: ${id}\n` : ''}event: ${event}\ndata: ${JSON.stringify(data)}\n\n`,
           ),
         ),
+      position: (id) => controller.enqueue(encoder.encode(`id: ${id}\n\n`)),
       end: () => controller.close(),
     });
     return new Response(body, { headers: { 'content-type': 'text/event-stream' } });
@@ -169,6 +172,19 @@ describe('live updates', () => {
     expect(fetchMock).toHaveBeenCalledTimes(3);
     await vi.advanceTimersByTimeAsync(LIVE_RETRY_MS.first);
     expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it('resume from where the stream stood, though it heard nothing', async () => {
+    const { streams, stop } = setUp();
+    stopLive = stop;
+    await vi.advanceTimersByTimeAsync(0);
+
+    streams[0]?.position('boot.4');
+    await vi.advanceTimersByTimeAsync(0);
+    streams[0]?.end();
+    await vi.advanceTimersByTimeAsync(LIVE_RETRY_MS.first);
+
+    expect(streams[1]?.headers.get('last-event-id')).toBe('boot.4');
   });
 
   it('read the session again when the relay asks to sign in', async () => {
