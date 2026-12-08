@@ -9,6 +9,7 @@ import {
   pointerWithin,
   TouchSensor,
   useDndContext,
+  useDndMonitor,
   useDraggable,
   useDroppable,
   useSensor,
@@ -161,17 +162,27 @@ export function DragDropProvider({ children }: { children: React.ReactNode }) {
 export interface DragSourceOptions {
   /** Not draggable, e.g. when the account may not move it. */
   disabled?: boolean;
+  /**
+   * The drag starts: e.g. an item dragged while not picked becomes the only one picked, as in a
+   * mail client, so what moves is what shows picked.
+   */
+  onStart?: () => void;
 }
 
 /**
  * Makes an element draggable as `item`: spread `props` on it and give it `ref`. Works on links:
  * the browser's own link dragging is turned off.
  */
-export function useDragSource(item: DragItem, { disabled = false }: DragSourceOptions = {}) {
-  const { setNodeRef, listeners, isDragging } = useDraggable({
-    id: `${item.type}:${item.id}`,
-    data: { item },
-    disabled,
+export function useDragSource(
+  item: DragItem,
+  { disabled = false, onStart }: DragSourceOptions = {},
+) {
+  const id = `${item.type}:${item.id}`;
+  const { setNodeRef, listeners, isDragging } = useDraggable({ id, data: { item }, disabled });
+  useDndMonitor({
+    onDragStart: ({ active }) => {
+      if (active.id === id) onStart?.();
+    },
   });
   return {
     ref: setNodeRef,

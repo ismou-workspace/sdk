@@ -28,6 +28,11 @@ export interface RowListItemProps extends React.ComponentProps<'li'> {
   dropState?: DropState;
   /** The entity is on its way elsewhere (cut, waiting to be pasted): faded. */
   dimmed?: boolean;
+  /**
+   * The entity was already seen (an email read): its content — picture, texts, meta — shows at
+   * 75%, never its tint, outline nor actions.
+   */
+  read?: boolean;
 }
 
 /**
@@ -39,6 +44,7 @@ export function RowListItem({
   selected = false,
   dropState,
   dimmed = false,
+  read = false,
   className,
   ...props
 }: RowListItemProps) {
@@ -46,6 +52,7 @@ export function RowListItem({
     <li
       data-slot="row-list-item"
       data-selected={selected || undefined}
+      data-read={read || undefined}
       data-drop={dropState}
       className={cn(
         'group/row flex min-w-0 items-center transition-colors hover:bg-muted/60 data-[state=open]:bg-muted/60',
@@ -112,6 +119,8 @@ export function RowTarget({ asChild = false, className, ...props }: RowTargetPro
         'flex min-w-0 flex-1 items-center gap-3.5 px-3 py-2.5 text-left text-sm outline-none focus-ring',
         // Being dragged (`useDragSource`): the row stays in place, faded.
         'rounded-lg transition-opacity data-dragging:opacity-40',
+        // A row already seen (`RowListItem` `read`): its content quieter.
+        'group-data-read/row:not-data-dragging:opacity-75',
         className,
       )}
       {...props}
@@ -149,12 +158,39 @@ export function RowSelect({ label, checked, onCheckedChange, selecting = false }
   );
 }
 
+/**
+ * What comes before a row's `RowTarget` and acts by itself, outside its link: the picture picking
+ * the row (a `LetterMark` with `onCheckedChange`). As far from the target's text as an
+ * `Identity`'s picture from its name; faded with the content of a `read` row.
+ */
+export function RowLead({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="row-lead"
+      className={cn(
+        'flex shrink-0 items-center pr-0.5 pl-3 transition-opacity group-data-read/row:opacity-75',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+export interface RowMetaProps extends React.ComponentProps<'span'> {
+  /** What is new to the reader (an unread email's time): semibold. */
+  strong?: boolean;
+}
+
 /** A short value at the end of a `RowTarget`, e.g. a phone number. */
-export function RowMeta({ className, ...props }: React.ComponentProps<'span'>) {
+export function RowMeta({ strong = false, className, ...props }: RowMetaProps) {
   return (
     <span
       data-slot="row-meta"
-      className={cn('ml-auto shrink-0 text-muted-foreground text-xs tabular-nums', className)}
+      className={cn(
+        'ml-auto shrink-0 text-muted-foreground text-xs tabular-nums',
+        strong && 'font-semibold',
+        className,
+      )}
       {...props}
     />
   );

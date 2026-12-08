@@ -27,6 +27,11 @@ export interface IdentityProps
   badge?: React.ReactNode;
   /** The line under the name, muted (an email, an address). */
   description?: React.ReactNode;
+  /**
+   * How much the name and its line weigh in a row: `strong`, both bold (what is new: an unread
+   * email's sender and subject); `plain`, the name in the body weight (what was seen).
+   */
+  emphasis?: 'strong' | 'plain';
 }
 
 /** Who or what an entity is: its picture, its name and what helps recognize it. */
@@ -37,6 +42,7 @@ export function Identity({
   badge,
   description,
   size,
+  emphasis,
   className,
   ...props
 }: IdentityProps) {
@@ -46,11 +52,29 @@ export function Identity({
       <span className="flex min-w-0 flex-col">
         <span data-slot="identity-line" className="flex min-w-0 items-center gap-2">
           {icon && <span className="flex shrink-0">{icon}</span>}
-          <span className={cn('truncate', size !== 'sm' && 'font-medium')}>{title}</span>
+          <span
+            className={cn(
+              'truncate',
+              emphasis === 'strong'
+                ? 'font-bold'
+                : emphasis === 'plain'
+                  ? 'font-normal'
+                  : size !== 'sm' && 'font-medium',
+            )}
+          >
+            {title}
+          </span>
           {badge}
         </span>
         {description && (
-          <span className="truncate text-muted-foreground text-xs">{description}</span>
+          <span
+            className={cn(
+              'truncate text-muted-foreground text-xs',
+              emphasis === 'strong' && 'font-bold',
+            )}
+          >
+            {description}
+          </span>
         )}
       </span>
     </div>

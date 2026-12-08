@@ -315,6 +315,7 @@ export {
 export { Text, type TextProps } from './components/text.tsx';
 export { TextLink, type TextLinkProps } from './components/text-link.tsx';
 export { Toaster, toast } from './components/toaster.tsx';
+export { UnreadDot, type UnreadDotProps } from './components/unread-dot.tsx';
 export {
   ViewerAction,
   type ViewerActionProps,
@@ -343,6 +344,7 @@ export {
   RowCell,
   type RowCellProps,
   RowColumns,
+  RowLead,
   RowList,
   RowListGroup,
   type RowListGroupProps,
@@ -352,6 +354,7 @@ export {
   RowListSkeleton,
   type RowListSkeletonProps,
   RowMeta,
+  type RowMetaProps,
   RowSelect,
   type RowSelectProps,
   RowTarget,
