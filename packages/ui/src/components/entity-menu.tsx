@@ -36,6 +36,11 @@ export interface EntityMenuAction {
   icon?: React.ReactNode;
   /** An action that destroys or revokes: drawn in red, after the other ones and a divider. */
   destructive?: boolean;
+  /**
+   * An action that puts the entity aside without destroying it (archive): after the divider,
+   * before the destructive ones, not in red.
+   */
+  aside?: boolean;
   disabled?: boolean;
   /** What the action does. Leave it out when `choices` opens a submenu instead. */
   onSelect?: () => void;
@@ -166,8 +171,12 @@ export function EntityMenu({ label, actions, children, onOpen }: EntityMenuProps
 
   if (actions.length === 0) return children;
 
-  const regular = actions.filter((action) => !action.destructive);
-  const destructive = actions.filter((action) => action.destructive);
+  const regular = actions.filter((action) => !action.destructive && !action.aside);
+  // After the divider: what puts the entity aside, then what destroys it.
+  const destructive = [
+    ...actions.filter((action) => action.aside && !action.destructive),
+    ...actions.filter((action) => action.destructive),
+  ];
 
   return (
     <EntityMenuContext.Provider value={context}>

@@ -40,6 +40,24 @@ describe('EntityMenu', () => {
     expect(onRename).toHaveBeenCalledTimes(1);
   });
 
+  it('puts what sets the entity aside after the divider, before what destroys it', async () => {
+    renderRow([
+      { id: 'delete', label: 'Delete', destructive: true, onSelect: vi.fn() },
+      { id: 'archive', label: 'Archive', aside: true, onSelect: vi.fn() },
+      { id: 'rename', label: 'Rename', onSelect: vi.fn() },
+    ]);
+
+    fireEvent.contextMenu(screen.getByText('Ada Lovelace'));
+
+    const menu = await screen.findByRole('menu', { name: 'Actions for Ada' });
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => item.textContent),
+    ).toEqual(['Rename', 'Archive', 'Delete']);
+    expect(within(menu).getAllByRole('separator')).toHaveLength(1);
+  });
+
   it('opens the same menu from its "More" button', async () => {
     renderRow([{ id: 'rename', label: 'Rename', onSelect: vi.fn() }]);
 
