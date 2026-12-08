@@ -21,8 +21,3 @@ export const AccountPreferencesSchema = z.object({
 });
 
 export type AccountPreferences = z.infer<typeof AccountPreferencesSchema>;
-
-/** PATCH on the current account's preferences: what changes. */
-export const AccountPreferencesUpdateSchema = AccountPreferencesSchema.partial();
-
-export type AccountPreferencesUpdate = z.infer<typeof AccountPreferencesUpdateSchema>;

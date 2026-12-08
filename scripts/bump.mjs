@@ -81,4 +81,18 @@ for (const [name, { file, manifest, from }] of packages) {
   await writeFile(file, `${JSON.stringify(manifest, null, 2)}\n`);
   console.info(`${name} ${from} → ${manifest.version} (${raised.get(name).reason})`);
 }
+
+// The contracts' version is the platform's: `PLATFORM_VERSION` follows it.
+const contracts = packages.get(`${SCOPE}contracts`);
+if (raised.has(contracts.manifest.name)) {
+  const file = join('packages', 'contracts', 'src', 'platform.ts');
+  const source = await readFile(file, 'utf8');
+  await writeFile(
+    file,
+    source.replace(
+      /PLATFORM_VERSION = '[^']*'/,
+      `PLATFORM_VERSION = '${contracts.manifest.version}'`,
+    ),
+  );
+}
 console.info('Commit and push to main: the release workflow publishes them.');

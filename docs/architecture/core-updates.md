@@ -8,11 +8,12 @@ The core updates itself from Admin › Applications, without anyone touching its
 
 ## Releases
 
-A release of the core is a `.tar.gz` laid out like the image's `/app` (`dist/server.mjs`, `drizzle/`, `web/`, `version.json`), attached to a GitHub release, and `ismou-core.json` on the core repository's `main` (`CORE_RELEASES_URL` overrides it), naming it:
+A release of the core is a `.tar.gz` laid out like the image's `/app` (`dist/server.mjs`, `drizzle/`, `web/`, `version.json`), attached to a GitHub release, and `ismou-core.json` on the core repository's `main` (`CORE_RELEASES_URL` overrides it), naming it (fields a core doesn't know are ignored):
 
 | Field                  | What                                                                                   |
 | ---------------------- | -------------------------------------------------------------------------------------- |
 | `version`              | The core's version.                                                                    |
+| `platform`             | The platform version it speaks (`PLATFORM_VERSION`): which apps run on it.             |
 | `runtime`              | What the release needs of the image (`CORE_RUNTIME = 1`: Node 26, its native modules). |
 | `notes`                | The release's page, linked from the update.                                            |
 | `bundle.url`, `sha256` | The bundle; the core refuses a file without that SHA-256.                              |
@@ -21,7 +22,7 @@ A version tag (`v0.11.0`) makes the core's release workflow build the image, pac
 
 ## Updating
 
-`GET /api/core/update` (`CORE_UPDATE_API_PATHS.update`, `admin:apps:read`; `?fresh=true` reads the release again, cached 10 minutes otherwise) answers `CoreStatus`: the running version, whether this core can update itself (`updatable`: it runs under the launcher), the latest release (`up-to-date`, `available` with the installed apps that release would stop, `unavailable` with why), the update in progress, and the last one's outcome.
+`GET /api/core/update` (`CORE_UPDATE_API_PATHS.update`, `admin:apps:read`; `?fresh=true` reads the release again, cached 10 minutes otherwise) answers `CoreStatus`: the running version, whether this core can update itself (`updatable`: it runs under the launcher), the latest release (`up-to-date`, `available` with the installed apps that don't run on it as they are, `unavailable` with why), the update in progress, and the last one's outcome.
 
 `POST` (`admin:apps:write`) starts it (`202`), refused (`409`) without a launcher, while one runs, while an app installs or updates, or with nothing to update to. In the background, the core:
 
@@ -37,4 +38,4 @@ The web client asks again every moment while the update runs and the core restar
 
 ## With the apps
 
-Each package names the core version it was built for (see [Marketplace](marketplace.md#app-repositories)): before updating, the dialog names the installed apps the release would stop (another breaking line); they wait, `incompatible`, for releases of their own. An app update waiting for a later core says so, beside it and in the updates bar. The core and the apps never update at the same time: the API refuses it (`409`), and the buttons wait, saying why.
+Each package names the platform version it speaks, and each core release its own (see [Marketplace](marketplace.md#app-repositories)). Before updating, the core lists the installed apps that don't run on the release as they are (`apps`): with the release of each that does, which the core installs right after restarting (`updatesTo`), or none yet: that app waits (`waiting`) and installs its release once its repository offers it. Every other app keeps running. One button updates Ismou and brings them along. An app update needing a later core says so, beside it and in the updates bar. The core and the apps never update at the same time: the API refuses it (`409`), and the buttons wait, saying why.

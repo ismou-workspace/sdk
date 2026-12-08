@@ -26,25 +26,31 @@ A repository is an address the core reads files from (`repositoryFilesUrl`): a G
 | `id`, `name`           | The app's id (its manifest's) and name.                                                                        |
 | `description`          | Shown in the marketplace.                                                                                      |
 | `version`              | Shown, and compared with what is installed (an update is offered when it is later).                            |
-| `core`                 | The core version the app was built for (`ismou-pack-app` requires it in the source file): see below.           |
-| `format`               | The file's own format (`APP_PACKAGE_FORMAT = 2`), written by `ismou-pack-app`.                                 |
+| `platform`             | The platform version the app speaks, written by `ismou-pack-app`: see below.                                   |
+| `format`               | The file's own format (`APP_PACKAGE_FORMAT = 3`), written by `ismou-pack-app`.                                 |
 | `icon`                 | An SVG of the repository, from the file's folder.                                                              |
 | `runtime`              | The runtime the bundle was built for (`APP_RUNTIME`, below). Another one is listed as unavailable, saying why. |
 | `bundle.url`, `sha256` | The bundle: an https URL, or a path of the repository. The core refuses a file without that SHA-256.           |
+
+An app's repository holds the file as written by hand (`AppPackageSourceSchema`: `id`, `name`, `description`, `version`, `icon`); `ismou-pack-app` adds the rest, never written by hand (`PACKED_FIELDS`), and its release workflow commits the result. A core ignores fields it doesn't know: a later format may add some without cutting older cores off, and changes `format` only to break.
 
 Repositories are listed with what they offer, read again every few minutes; one that can't be read says why. Removing a repository keeps its apps running.
 
 **Formats.** A core reads the package format it knows (`APP_PACKAGE_FORMAT`) only. An older one is listed as unavailable ("packed for an older Ismou": the app's repository needs a new release); a newer one too ("newer than this Ismou reads": the core needs an update).
 
-**Compatibility with the core** (`coreCompatibility(builtFor, core)`): a package runs on a core of the same breaking line, the first non-zero number of their versions, as Cargo reads semver (`1.4.2` and `1.9.0` share one, `0.11.3` and `0.12.0` don't), and no older than the minor version it was built for:
+**The platform version.** What the core and the apps say to each other is `@ismou-workspace/contracts`, and only that: the core's own pages speak a language of its own, in its repository. So the contracts' version is the protocol's (`PLATFORM_VERSION`, which `pnpm bump` writes): an app speaks the one its server was built with (`ismou-pack-app` reads it, `platform`), a core the one it was built with (its release file says it too). The core's own version doesn't matter to the apps: a release of it that changes nothing they share leaves them be.
 
-| `coreCompatibility` | When                                                         | The marketplace                                                                        |
-| ------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| `compatible`        | same breaking line, the core at the package's minor or later | installs it, offers it as an update                                                    |
-| `core-outdated`     | the package was built for a later core                       | doesn't offer it: "Needs Ismou <version>", the core's update first                     |
-| `app-outdated`      | the package was built for an earlier breaking line           | doesn't offer it: "Made for an older Ismou", until the app's repository releases again |
+**Compatibility** (`platformCompatibility(app, core)`): an app runs on a core speaking the same breaking line, the first non-zero number of their platform versions, as Cargo reads semver (`1.4.2` and `1.9.0` share one, `0.11.3` and `0.12.0` don't), and no older than the version it speaks (it may use what that one added). The core and the apps take the platform's patches by themselves (their `sdk-refresh` workflow), so a core speaking an app's patch comes out with it:
 
-Listings carry it (`compatibility`), installations their offered update with it (`update: { version, core, compatibility }`), and the core refuses an incompatible install or update (`409`) whatever the client says. An installed app whose package doesn't fit the core it now runs on (the core was updated across a breaking line) isn't started: it is `incompatible`, until its repository offers a package that fits.
+| `platformCompatibility` | When                                                       | The marketplace                                                                        |
+| ----------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `compatible`            | same breaking line, the core at the app's version or later | installs it, offers it as an update                                                    |
+| `core-outdated`         | the app speaks a later version                             | doesn't offer it: "Needs the Ismou update", the core's update first                    |
+| `app-outdated`          | the app speaks an earlier breaking line                    | doesn't offer it: "Made for an older Ismou", until the app's repository releases again |
+
+Listings carry it (`compatibility`), installations their offered update with it (`update: { version, platform, compatibility }`), and the core refuses an incompatible install or update (`409`) whatever the client says. An installed app that doesn't run on the core (the core was updated across a breaking line) isn't started: it is `waiting`, and the core installs the release of it that does as soon as its repository offers one (at start, and each time it reads the repositories), with no administrator: they chose the app, and it can't run otherwise. Every other update waits for an administrator.
+
+**Icons.** The core serves every app's icon itself, from a copy it takes from the app (`APP_PROTOCOL_PATHS.icon`) each time the app starts: an app that is stopped, updating or waiting keeps its icon everywhere.
 
 **Built-in repositories.** Every core lists Ismou's own apps (Drive, Mail, Artemis, Calendar, Contacts, Notes, Office, the Google bridge, in that order, first in the marketplace): the core's list of them is a file of its own, read at start. A built-in repository (`builtIn`) can't be removed. Where an administrator added one already, by an address the core reads the same files from, that one becomes built-in, and the apps installed from it stay as they are.
 

@@ -1,15 +1,12 @@
 {
   "name": "@ismou-workspace/contracts",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Ismou's platform language: accounts, permissions, entity types, protocol paths and payloads.",
   "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts",
-    "./contacts": "./src/contacts/index.ts",
-    "./google": "./src/google/index.ts",
-    "./office": "./src/office/index.ts"
+    ".": "./src/index.ts"
   },
   "scripts": {
     "build": "tsc --project tsconfig.build.json",
@@ -38,18 +35,6 @@
       ".": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
-      },
-      "./contacts": {
-        "types": "./dist/contacts/index.d.ts",
-        "default": "./dist/contacts/index.js"
-      },
-      "./google": {
-        "types": "./dist/google/index.d.ts",
-        "default": "./dist/google/index.js"
-      },
-      "./office": {
-        "types": "./dist/office/index.d.ts",
-        "default": "./dist/office/index.js"
       }
     }
   }
