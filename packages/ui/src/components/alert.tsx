@@ -3,7 +3,11 @@ import type * as React from 'react';
 import { cn } from '../lib/cn.ts';
 
 export const alertVariants = cva(
-  'relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current',
+  [
+    'relative grid w-full grid-cols-[0_1fr] items-start gap-y-0.5 rounded-lg border px-4 py-3 text-sm has-[>svg]:grid-cols-[calc(var(--spacing)*4)_1fr] has-[>svg]:gap-x-3 [&>svg]:size-4 [&>svg]:translate-y-0.5 [&>svg]:text-current',
+    // An action (`AlertAction`): a third column, at the end of the line.
+    'has-[[data-slot=alert-action]]:grid-cols-[0_1fr_auto] has-[>svg]:has-[[data-slot=alert-action]]:grid-cols-[calc(var(--spacing)*4)_1fr_auto]',
+  ],
   {
     variants: {
       variant: {
@@ -57,6 +61,23 @@ export function AlertDescription({ className, ...props }: React.ComponentProps<'
       data-slot="alert-description"
       className={cn(
         'col-start-2 grid justify-items-start gap-1 text-muted-foreground text-sm [&_p]:leading-relaxed',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
+/**
+ * What the alert asks to do (a `Button`, size `sm`), at the end of its line, beside its title
+ * and description: "Your domain is ready — Create an address".
+ */
+export function AlertAction({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="alert-action"
+      className={cn(
+        'col-start-3 row-span-2 row-start-1 flex items-center gap-2 self-center pl-3',
         className,
       )}
       {...props}

@@ -32,6 +32,7 @@ export { BrandSurface, type BrandSurfaceProps } from './brand/brand-surface.tsx'
 export { AccountMenu, type AccountMenuProps } from './components/account-menu.tsx';
 export {
   Alert,
+  AlertAction,
   AlertDescription,
   type AlertProps,
   AlertTitle,
