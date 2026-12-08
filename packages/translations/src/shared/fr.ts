@@ -105,6 +105,7 @@ export const sharedFr: Translation<SharedMessages> = {
       sendDictation: 'Envoyer ce que vous avez dit',
       recording: 'Enregistrement',
       transcribing: 'Transcription',
+      working: 'Travail en cours…',
     },
     chatThread: {
       scrollToLatest: 'Aller au dernier message',

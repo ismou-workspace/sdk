@@ -416,6 +416,96 @@
 }
 
 /*
+ * An assistant's bar while it works (`ChatComposer layout="bar" running`): a rainbow of the
+ * palette goes round it, as an outline where the focus ring would be, in place of its border.
+ * It goes at one pace on every side: its top half moves right and its bottom half left, each a
+ * gradient twice the bar's width (one rainbow round the whole outline), so the halves meet at
+ * both ends whatever its width. Reduced motion holds it still.
+ */
+@layer components {
+  [data-slot="chat-composer-outline"] {
+    @apply pointer-events-none invisible absolute -inset-1 opacity-0;
+    /* Hidden once faded out: nothing is drawn while the bar rests. */
+    transition:
+      opacity 500ms,
+      visibility 0s 500ms;
+    border-radius: calc(var(--radius-xl) + 3px);
+    padding: 3px;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+  [data-slot="chat-composer"][data-working] > [data-slot="chat-composer-outline"] {
+    @apply visible opacity-75;
+    transition: opacity 500ms;
+  }
+  [data-slot="chat-composer-outline"]::before,
+  [data-slot="chat-composer-outline"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-size: 200% 100%;
+    animation: 4s linear infinite;
+  }
+  [data-slot="chat-composer-outline"]::before {
+    clip-path: inset(0 0 50% 0);
+    animation-name: chat-composer-outline-top;
+    background-image: linear-gradient(
+      to right,
+      var(--red),
+      var(--orange),
+      var(--yellow),
+      var(--green),
+      var(--cyan),
+      var(--blue),
+      var(--violet),
+      var(--pink),
+      var(--red)
+    );
+  }
+  [data-slot="chat-composer-outline"]::after {
+    clip-path: inset(50% 0 0 0);
+    animation-name: chat-composer-outline-bottom;
+    background-image: linear-gradient(
+      to left,
+      var(--red),
+      var(--orange),
+      var(--yellow),
+      var(--green),
+      var(--cyan),
+      var(--blue),
+      var(--violet),
+      var(--pink),
+      var(--red)
+    );
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="chat-composer-outline"]::before,
+    [data-slot="chat-composer-outline"]::after {
+      animation: none;
+    }
+  }
+}
+
+@keyframes chat-composer-outline-top {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: -200%;
+  }
+}
+
+@keyframes chat-composer-outline-bottom {
+  from {
+    background-position-x: 0%;
+  }
+  to {
+    background-position-x: 200%;
+  }
+}
+
+/*
  * The content of a rich text editor (`EditorSurface`): ProseMirror's own markup (Tiptap's), a
  * blank page drawn like the design system's Markdown, a little roomier for writing.
  */

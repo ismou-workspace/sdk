@@ -21,7 +21,7 @@ function renderComposer(props: Partial<React.ComponentProps<typeof ChatComposer>
       {...props}
     />,
   );
-  return { onSubmit, onStop, input: screen.getByPlaceholderText('Message') };
+  return { onSubmit, onStop, input: screen.getByRole('textbox') };
 }
 
 describe('ChatComposer', () => {
@@ -88,10 +88,57 @@ describe('ChatComposer', () => {
     // Without an icon, a spinner stands for it; the busy form says it, the spinner is only seen.
     renderComposer({ layout: 'bar', running: true });
     expect(screen.getByRole('status', { hidden: true })).toBeTruthy();
-    expect(screen.getByPlaceholderText('Message').closest('form')?.getAttribute('aria-busy')).toBe(
-      'true',
-    );
+    expect(screen.getByRole('textbox').closest('form')?.getAttribute('aria-busy')).toBe('true');
     expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
+  });
+
+  it('makes a bar wait for its answer: no text to write, no microphone, its outline shown', () => {
+    const dictation = { transcribe: async () => '' };
+    const { input } = renderComposer({ layout: 'bar', dictation });
+    expect(input).toHaveProperty('disabled', false);
+    expect(screen.getByRole('button', { name: 'Dictate' })).toBeTruthy();
+    expect((input.closest('form') as HTMLFormElement).dataset.working).toBeUndefined();
+    cleanup();
+
+    render(
+      <ChatComposer
+        layout="bar"
+        value=""
+        onValueChange={() => {}}
+        onSubmit={() => {}}
+        onStop={() => {}}
+        placeholder="Message"
+        dictation={dictation}
+        running
+      />,
+    );
+    const working = screen.getByPlaceholderText('Working…');
+    expect(working).toHaveProperty('disabled', true);
+    expect(screen.queryByRole('button', { name: 'Dictate' })).toBeNull();
+    expect((working.closest('form') as HTMLFormElement).dataset.working).toBe('true');
+  });
+
+  it("lets a conversation's page write and dictate while the answer is written", () => {
+    const { input } = renderComposer({ running: true, dictation: { transcribe: async () => '' } });
+
+    expect(input).toHaveProperty('disabled', false);
+    expect(screen.getByRole('button', { name: 'Dictate' })).toBeTruthy();
+    expect((input.closest('form') as HTMLFormElement).dataset.working).toBeUndefined();
+  });
+
+  it('gives a bar its focus back once the answer is written', () => {
+    const props = {
+      layout: 'bar' as const,
+      value: '',
+      onValueChange: () => {},
+      onSubmit: () => {},
+      onStop: () => {},
+      placeholder: 'Message',
+    };
+    const { rerender } = render(<ChatComposer {...props} running />);
+    rerender(<ChatComposer {...props} running={false} />);
+
+    expect(document.activeElement).toBe(screen.getByPlaceholderText('Message'));
   });
 
   it('hands pasted files over instead of pasting them as text', () => {

@@ -27,7 +27,11 @@ export interface ChatComposerProps {
   onValueChange: (value: string) => void;
   /** Sends the message: the button, or Enter (Shift+Enter starts a new line). */
   onSubmit: () => void;
-  /** An answer is being written: the send button becomes a stop button calling `onStop`. */
+  /**
+   * An answer is being written: the send button becomes a stop button calling `onStop`. A bar
+   * also waits for it: its text can't be written ("Working…"), its microphone hides, and a
+   * rainbow outline goes round it in place of its border.
+   */
   running?: boolean;
   onStop?: () => void;
   /** Whether the message may be sent (something written, attachments ready). */
@@ -93,7 +97,21 @@ export function ChatComposer({
 }: ChatComposerProps) {
   const t = useSharedMessages().ui.chatComposer;
   const sendable = canSubmit && !running && !disabled;
+  // A bar (an assistant over another page) waits for its answer; a conversation's page doesn't.
+  const working = running && layout === 'bar';
+  const formRef = React.useRef<HTMLFormElement>(null);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
+  // The answer written, the text takes the focus back, unless it went elsewhere meanwhile.
+  const wasWorking = React.useRef(working);
+  React.useEffect(() => {
+    if (wasWorking.current && !working && document.hasFocus()) {
+      const active = document.activeElement;
+      if (!active || active === document.body || formRef.current?.contains(active)) {
+        inputRef.current?.focus();
+      }
+    }
+    wasWorking.current = working;
+  }, [working]);
   React.useEffect(() => {
     if (focusRequest) inputRef.current?.focus();
   }, [focusRequest]);
@@ -194,10 +212,10 @@ export function ChatComposer({
       onSelect={rememberCaret}
       onKeyDown={onKeyDown}
       onPaste={onPaste}
-      placeholder={placeholder}
+      placeholder={working ? t.working : placeholder}
       // biome-ignore lint/a11y/noAutofocus: opening a conversation is opening its composer.
       autoFocus={autoFocus}
-      disabled={disabled}
+      disabled={disabled || working}
       rows={1}
       className={cn(
         'field-sizing-content w-full resize-none bg-transparent px-2 py-1.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm',
@@ -253,7 +271,7 @@ export function ChatComposer({
 
   const buttons = (
     <div className="flex shrink-0 items-center gap-1">
-      {dictation && (
+      {dictation && !working && (
         <Button
           type="button"
           size="icon-sm"
@@ -294,18 +312,26 @@ export function ChatComposer({
 
   return (
     <form
+      ref={formRef}
       data-slot="chat-composer"
       data-layout={layout}
+      data-working={working || undefined}
       aria-busy={running || undefined}
       onSubmit={submit}
       className={cn(
-        'flex flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-xs transition-[color,box-shadow] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
+        'relative flex flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-xs transition-[color,box-shadow,border-color]',
+        // Working, the outline is its only edge: no border, no focus ring.
+        working
+          ? 'border-transparent'
+          : 'focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
         layout === 'bar' && 'p-2 shadow-lg',
         // A bar floats over the page: it stays opaque, its controls saying it is disabled.
         disabled && layout !== 'bar' && 'opacity-50',
         className,
       )}
     >
+      {/* The outline a bar shows while it works (drawn by the stylesheet). */}
+      {layout === 'bar' && <span data-slot="chat-composer-outline" aria-hidden />}
       {attachments && <div className="flex flex-wrap gap-2">{attachments}</div>}
       {layout === 'bar' ? (
         dictating ? (

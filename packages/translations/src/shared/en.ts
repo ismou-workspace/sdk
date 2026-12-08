@@ -112,6 +112,7 @@ export const sharedEn = {
       sendDictation: 'Send what you said',
       recording: 'Recording',
       transcribing: 'Transcribing',
+      working: 'Working…',
     },
     chatThread: {
       scrollToLatest: 'Scroll to the latest message',
