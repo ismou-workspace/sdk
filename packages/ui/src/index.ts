@@ -214,6 +214,7 @@ export {
   type ChecklistItemProps,
 } from './components/item-list.tsx';
 export { Label } from './components/label.tsx';
+export { initialOf, LetterMark, type LetterMarkProps } from './components/letter-mark.tsx';
 export { MiniMonth, type MiniMonthProps } from './components/mini-month.tsx';
 export {
   PickerDialog,
