@@ -30,7 +30,13 @@ describe('change reports', () => {
   } as const;
 
   it('carry entities and topics', () => {
-    const report = { changes: [entity, { kind: 'topic', accountId: 'owner', topic: 'labels' }] };
+    const report = {
+      changes: [
+        entity,
+        { kind: 'topic', accountId: 'owner', topic: 'labels' },
+        { kind: 'topic', accountId: null, topic: 'settings' },
+      ],
+    };
     expect(ChangeReportSchema.parse(report)).toEqual(report);
   });
 

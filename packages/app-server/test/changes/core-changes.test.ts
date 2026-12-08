@@ -5,8 +5,10 @@ import {
   type ProviderEntity,
   type TypePermission,
 } from '@ismou-workspace/contracts';
+import { createSilentLogger } from '@ismou-workspace/server-kit';
 import { HTTPException } from 'hono/http-exception';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { createCoreChangesClient } from '../../src/changes/core-changes.client.ts';
 import type { ProviderCall, Providers } from '../../src/providers/provider.routes.ts';
 import { NoteSchema } from '../support/note-types.ts';
 import { createTestPlatform, testAccount } from '../support/test-platform.ts';
@@ -158,13 +160,49 @@ describe('platform.changes', () => {
       id: 'n1',
       change: 'updated',
     });
+    void platform.changes.topic(null, 'settings');
     await platform.changes.topic(OWNER, 'labels');
 
     expect(core.state.changeReports).toHaveLength(1);
     expect(await core.changes()).toEqual([
       change('n1', 'updated', 'f1'),
+      { kind: 'topic', accountId: null, topic: 'settings' },
       { kind: 'topic', accountId: OWNER, topic: 'labels' },
     ]);
+
+    await core.clearChanges();
+    await platform.changes.topic(OWNER, 'labels');
+    expect(await core.changes()).toEqual([{ kind: 'topic', accountId: OWNER, topic: 'labels' }]);
+  });
+
+  it('sends a report the core finds too fast again, after the wait it asks', async () => {
+    vi.useFakeTimers();
+    try {
+      const statuses = [429, 429, 202];
+      const sent: number[] = [];
+      const changes = createCoreChangesClient({
+        appId: 'notes',
+        types: [],
+        providers: {},
+        coreApi: {
+          asApp: async () => {
+            sent.push(Date.now());
+            const status = statuses.shift() ?? 202;
+            return new Response(null, { status, headers: { 'retry-after': '3' } });
+          },
+        },
+        logger: createSilentLogger(),
+      });
+
+      const reported = changes.topic(OWNER, 'labels');
+      await vi.advanceTimersByTimeAsync(10_000);
+      await reported;
+
+      expect(sent).toHaveLength(3);
+      expect(sent.map((at) => at - (sent[0] ?? 0))).toEqual([0, 3000, 6000]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('names some entities of a type within the parent given', async () => {

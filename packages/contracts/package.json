@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/contracts",
-  "version": "0.8.1",
+  "version": "0.8.2",
   "description": "Ismou's platform language: accounts, permissions, entity types, protocol paths and payloads.",
   "license": "MIT",
   "type": "module",

@@ -14,6 +14,11 @@ import type { ProviderCall, Providers } from '../providers/provider.routes.ts';
 /** Changes reported within this delay go to the core together. */
 const BATCH_DELAY_MS = 50;
 
+/** A report the core finds too fast (`429`) is sent again, after the wait it asks, this often. */
+const REPORT_RETRIES = 8;
+/** The wait between retries, whatever the core asks: from a second to a minute. */
+const RETRY_WAIT_MS = { least: 1000, most: 60_000 } as const;
+
 /** One entity of a type the app provides changed (see `CoreChangesClient.entity`). */
 export interface EntityChangeInput {
   type: string;
@@ -120,15 +125,26 @@ export function createCoreChangesClient({
     };
   }
 
+  /** Sends a report; one the core finds too fast (a folder of thousands deleted) waits and goes again. */
   async function send(changes: ReportedChange[]): Promise<void> {
     try {
-      const response = await coreApi.asApp(CORE_CHANGE_PATHS.reports, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ changes } satisfies ChangeReport),
-      });
-      if (!response.ok) {
-        logger.warn({ status: response.status }, 'The core refused a change report');
+      for (let attempt = 0; ; attempt += 1) {
+        const response = await coreApi.asApp(CORE_CHANGE_PATHS.reports, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ changes } satisfies ChangeReport),
+        });
+        if (response.ok) return;
+        if (response.status !== 429 || attempt === REPORT_RETRIES) {
+          logger.warn({ status: response.status }, 'The core refused a change report');
+          return;
+        }
+        const asked = Number(response.headers.get('retry-after')) * 1000;
+        const wait = Math.min(
+          RETRY_WAIT_MS.most,
+          Math.max(RETRY_WAIT_MS.least, Number.isFinite(asked) ? asked : 0),
+        );
+        await new Promise((settle) => setTimeout(settle, wait));
       }
     } catch (error) {
       logger.warn({ err: error }, 'Changes not reported: the core is unreachable');
@@ -165,8 +181,11 @@ export function createCoreChangesClient({
       return enqueue(resolve(input));
     },
 
-    /** A topic of the app's own data changed for an account (its labels, its preferences). */
-    topic(accountId: string, topic: LiveTopic): Promise<void> {
+    /**
+     * A topic of the app's own data changed for an account (its labels, its preferences), or
+     * for every account using the app (`null`: settings for all, what administrators share).
+     */
+    topic(accountId: string | null, topic: LiveTopic): Promise<void> {
       return enqueue(Promise.resolve({ kind: 'topic', accountId, topic }));
     },
   };

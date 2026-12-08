@@ -29,8 +29,8 @@ Pages refresh by themselves when what they show changes: on another device, in a
 - **Writes through the core report themselves.** The provider routes report every write that succeeded: a creation (`created`), an update (`updated`; a move also within the place it left), a deletion (`deleted`, within where it was), and an operation declared as a write (any permission but `read`) sent by any method but `GET` (`updated`, its entity).
 - **The app reports the rest** with `platform.changes`, right after the change is stored: what its jobs, its inbound paths (a mail delivered) and its own routes change, and what its operations change besides their entity (a copy, a folder's emails):
   - `platform.changes.entity({ type, ownerId, id, change, parentId? })`: `id: null` names some entities of the type, too many to name, within `parentId` (a folder emptied, a mailbox's emails marked read). `parentId` is where it lies; left out, the provider's `read` says (give it for a deletion, which can't be read anymore).
-  - `platform.changes.topic(accountId, topic)`: data of the app's own (its labels, its preferences), not entities. A topic is the root of the query keys of that data in the app's web client (`['labels', …]`), lowercase kebab-case, never one of the platform's (`RESERVED_TOPICS`), and declared in the app's contracts.
-- **Fire and forget.** Reports never throw nor slow a request: they leave in batches every 50 ms, each change once, and failures are logged.
+  - `platform.changes.topic(accountId, topic)`: data of the app's own (its labels, its preferences), not entities; `accountId: null` for data every account using the app shows (settings for all, what administrators share). A topic is the root of the query keys of that data in the app's web client (`['labels', …]`), lowercase kebab-case, never one of the platform's (`RESERVED_TOPICS`), and declared in the app's contracts.
+- **Fire and forget.** Reports never throw nor slow a request: they leave in batches every 50 ms, each change once, and failures are logged. A report past the core's rate waits the `Retry-After` it answers and goes again.
 - **Ancestors.** Whoever holds a share on an entity or on what it lies within hears of its changes: the platform names those entities (`ancestors`, nearest first), reading them parent by parent with the provider's `read`. A provider answering in one query (a folder tree) or whose reads are dear (a bridge) implements `TypeProvider.ancestors`.
 
 ## Routing (the core)
@@ -38,8 +38,8 @@ Pages refresh by themselves when what they show changes: on another device, in a
 `POST /api/change-reports` (`CORE_CHANGE_PATHS.reports`), with the app's `client_credentials` token:
 
 - an entity change is kept only for a type the app provides, whose ancestors are of the type's parent types, for an owner who allowed the app to read that type. It goes to the owner, and to the accounts holding a share on the entity or on one of its ancestors;
-- a topic goes to that app's own streams of that account, if it allowed the app;
-- at most 500 changes a report, and a rate per app (`429` past it).
+- a topic goes to that app's own streams of that account, if it allowed the app, or of every account (`accountId: null`);
+- at most 500 changes a report, and a rate per app (`429` past it, with `Retry-After`).
 
 The core reports its own changes itself: a share given or taken (`access`, to the account it concerns and the owner), the apps changing (`platform: apps`, to every stream), an account changing (`platform: account`, to its streams).
 

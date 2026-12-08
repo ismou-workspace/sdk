@@ -4,4 +4,4 @@
  * protocol's: a core and an app each speak the one they were built with, and the core runs an
  * app when `platformCompatibility` says so. The core's own releases don't matter to the apps.
  */
-export const PLATFORM_VERSION = '0.8.1';
+export const PLATFORM_VERSION = '0.8.2';

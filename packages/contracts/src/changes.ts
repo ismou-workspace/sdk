@@ -92,7 +92,8 @@ export type EntityChangeReport = z.infer<typeof EntityChangeReportSchema>;
 /** A topic of the reporting app changed for an account: its own pages refresh it. */
 export const TopicChangeReportSchema = z.object({
   kind: z.literal('topic'),
-  accountId: z.string().min(1).max(64),
+  /** `null`: every account using the app (settings for all, what administrators share). */
+  accountId: z.string().min(1).max(64).nullable(),
   topic: LiveTopicSchema,
 });
 

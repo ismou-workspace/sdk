@@ -222,6 +222,11 @@ export function createTestCore({
       await new Promise((settle) => setTimeout(settle, CHANGE_REPORT_SETTLE_MS));
       return state.changeReports.flatMap((report) => report.changes);
     },
+    /** Forgets the changes reported so far (once settled), to look at the next step's alone. */
+    async clearChanges(): Promise<void> {
+      await new Promise((settle) => setTimeout(settle, CHANGE_REPORT_SETTLE_MS));
+      state.changeReports.length = 0;
+    },
     enroll: () => {
       state.enrolled = true;
     },
