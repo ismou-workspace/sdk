@@ -18,7 +18,7 @@ export interface SelectionBarProps {
 
 /**
  * The actions on the entities picked in a list (move, download, delete): floats at the bottom of
- * the list's panel, like the `Fab`, while some are picked.
+ * the list's panel while some are picked.
  */
 export function SelectionBar({ count, label, onClear, children, className }: SelectionBarProps) {
   const t = useSharedMessages().ui.selectionBar;

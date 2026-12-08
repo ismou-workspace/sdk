@@ -2,6 +2,7 @@ import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { CaretRightIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import * as React from 'react';
+import { useSidebarCollapsed } from '../layout/app-frame-context.ts';
 import { cn } from '../lib/cn.ts';
 import { isModShortcut, modShortcutAria } from '../lib/keyboard.ts';
 import { Button } from './button.tsx';
@@ -246,6 +247,7 @@ export function SearchPalette({
   const t = useSharedMessages();
   const m = t.ui.searchPalette;
   const placeholder = placeholderProp ?? m.search;
+  const collapsed = useSidebarCollapsed();
   const [open, setOpenState] = React.useState(false);
   const [activeIndex, setActiveIndex] = React.useState(0);
   const listId = React.useId();
@@ -339,11 +341,17 @@ export function SearchPalette({
           type="button"
           data-slot="search-palette-trigger"
           aria-keyshortcuts={shortcut ? modShortcutAria('k') : undefined}
-          className="flex h-9 w-full min-w-0 items-center gap-2 rounded-md bg-panel px-3 text-left text-muted-foreground text-sm shadow-xs shadow-foreground/2 outline-none transition-colors hover:text-foreground focus-ring"
+          aria-label={collapsed ? placeholder : undefined}
+          title={collapsed ? placeholder : undefined}
+          className={cn(
+            'flex h-9 w-full min-w-0 items-center gap-2 rounded-md bg-panel px-3 text-left text-muted-foreground text-sm shadow-xs shadow-foreground/2 outline-none transition-colors hover:text-foreground focus-ring',
+            // The collapsed sidebar's rail: the magnifier alone.
+            collapsed && 'size-9 justify-center px-0',
+          )}
         >
           <MagnifyingGlassIcon aria-hidden className="size-4 shrink-0" />
-          <span className="min-w-0 flex-1 truncate">{placeholder}</span>
-          {shortcut && <ShortcutHint letter="k" />}
+          {!collapsed && <span className="min-w-0 flex-1 truncate">{placeholder}</span>}
+          {shortcut && !collapsed && <ShortcutHint letter="k" />}
         </button>
       </DialogPrimitive.Trigger>
       <DialogPrimitive.Portal>

@@ -181,7 +181,6 @@ export {
 } from './components/entity-menu.tsx';
 export { ErrorAlert, type ErrorAlertProps } from './components/error-alert.tsx';
 export { EventChip, type EventChipProps } from './components/event-chip.tsx';
-export { Fab, type FabProps } from './components/fab.tsx';
 export {
   FileDropZone,
   type FileDropZoneProps,
@@ -215,6 +214,7 @@ export {
 } from './components/item-list.tsx';
 export { Label } from './components/label.tsx';
 export { initialOf, LetterMark, type LetterMarkProps } from './components/letter-mark.tsx';
+export { MainAction, type MainActionProps } from './components/main-action.tsx';
 export { MiniMonth, type MiniMonthProps } from './components/mini-month.tsx';
 export {
   PickerDialog,
@@ -325,6 +325,7 @@ export {
   ViewerVideo,
 } from './components/viewer-dialog.tsx';
 export { AppFrame, type AppFrameProps } from './layout/app-frame.tsx';
+export { useSidebarCollapsed } from './layout/app-frame-context.ts';
 export { AppShell, type AppShellProps } from './layout/app-shell.tsx';
 export { ChatThread, type ChatThreadProps } from './layout/chat-thread.tsx';
 export { DocumentTitle, documentTitle, usePageTitle } from './layout/document-title.tsx';

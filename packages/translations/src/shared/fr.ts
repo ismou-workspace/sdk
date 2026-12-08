@@ -46,6 +46,8 @@ export const sharedFr: Translation<SharedMessages> = {
       navigation: 'Navigation',
       openNavigation: 'Ouvrir la navigation',
       closeNavigation: 'Fermer la navigation',
+      collapseSidebar: 'Réduire la barre latérale',
+      expandSidebar: 'Déployer la barre latérale',
     },
     appSwitcher: {
       label: 'Applications',

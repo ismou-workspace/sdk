@@ -1,6 +1,8 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { SignOutIcon, UserCircleIcon } from '@phosphor-icons/react';
 import * as React from 'react';
+import { useSidebarCollapsed } from '../layout/app-frame-context.ts';
+import { cn } from '../lib/cn.ts';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,18 +42,27 @@ export function AccountMenu({
 }: AccountMenuProps) {
   const t = useSharedMessages().ui.accountMenu;
   const descriptionId = React.useId();
+  const collapsed = useSidebarCollapsed();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         data-slot="account-menu-trigger"
         aria-describedby={descriptionId}
-        className="flex h-12 w-full min-w-0 items-center gap-2.5 rounded-full px-2 text-left outline-none transition-colors hover:bg-panel/60 focus-ring data-[state=open]:bg-panel/60"
+        aria-label={collapsed ? name : undefined}
+        title={collapsed ? name : undefined}
+        className={cn(
+          'flex h-12 w-full min-w-0 items-center gap-2.5 rounded-full px-2 text-left outline-none transition-colors hover:bg-panel/60 focus-ring data-[state=open]:bg-panel/60',
+          // The collapsed sidebar's rail: the avatar alone.
+          collapsed && 'w-auto',
+        )}
       >
         <EntityAvatar name={avatarSeed} imageUrl={avatarUrl} size={32} />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-medium text-foreground text-sm">{name}</span>
-          <span className="truncate text-muted-foreground text-xs">{email}</span>
-        </span>
+        {!collapsed && (
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate font-medium text-foreground text-sm">{name}</span>
+            <span className="truncate text-muted-foreground text-xs">{email}</span>
+          </span>
+        )}
         <span id={descriptionId} hidden>
           {t.label}
         </span>

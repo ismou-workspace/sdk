@@ -2,10 +2,21 @@ import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { CaretRightIcon, IconContext, type IconProps } from '@phosphor-icons/react';
 import { Slot as SlotPrimitive } from 'radix-ui';
 import type * as React from 'react';
-import { useId } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { DROP_TARGET_CLASS_NAME, type DropState } from '../components/drag-and-drop.tsx';
 import { SectionLabel } from '../components/section-label.tsx';
 import { cn } from '../lib/cn.ts';
+import { useSidebarCollapsed } from './app-frame-context.ts';
+
+/** The text an item shows (its label), without its icon and its badge. */
+function shownText(item: Element): string {
+  let text = '';
+  for (const node of item.childNodes) {
+    if (node instanceof HTMLElement && (node.hidden || node.getAttribute('aria-hidden'))) continue;
+    text += node.textContent ?? '';
+  }
+  return text.trim();
+}
 
 // Full context values: a provider replaces Phosphor's defaults rather than merging with them.
 const REGULAR_ICONS: IconProps = {
@@ -51,13 +62,15 @@ export function SidebarNavSection({
   children,
   ...props
 }: SidebarNavSectionProps) {
+  // The rail shows the items' icons only: no heading.
+  const collapsed = useSidebarCollapsed();
   return (
     <div
       data-slot="sidebar-nav-section"
       className={cn('flex flex-col gap-1', className)}
       {...props}
     >
-      {label && (
+      {label && !collapsed && (
         <div className="flex min-h-6 items-center justify-between gap-2 pb-1 pl-2.5">
           <SectionLabel asChild>
             <span>{label}</span>
@@ -156,11 +169,21 @@ export function SidebarNavItem({
 }: SidebarNavItemProps) {
   const Comp = asChild ? SlotPrimitive.Slot : 'button';
   const badgeId = useId();
+  const collapsed = useSidebarCollapsed();
+  const rowRef = useRef<HTMLLIElement>(null);
+  // In the rail the label is out of sight: the item's tooltip names it.
+  const [railTitle, setRailTitle] = useState<string>();
+  useLayoutEffect(() => {
+    const item = rowRef.current?.querySelector('[data-slot="sidebar-nav-item"]');
+    setRailTitle(collapsed && item ? shownText(item) || undefined : undefined);
+  });
   const hasBadge = badge != null;
   const depth = Math.min(level, LEVEL_PADDING.length - 1);
-  const expandable = onExpandedChange !== undefined;
+  const expandable = onExpandedChange !== undefined && !collapsed;
+  // The rail holds the top level only: an item's children wait for the sidebar to unfold.
+  if (collapsed && level > 0) return null;
   return (
-    <li className="group/nav-row relative">
+    <li ref={rowRef} title={railTitle} className="group/nav-row relative">
       <Comp
         data-slot="sidebar-nav-item"
         data-active={active || undefined}
@@ -177,6 +200,9 @@ export function SidebarNavItem({
           'data-[active]:bg-panel data-[active]:font-medium data-[active]:text-foreground data-[active]:shadow-xs data-[active]:shadow-foreground/2 data-[active]:hover:bg-panel',
           DROP_TARGET_CLASS_NAME,
           "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
+          // The rail: as wide as its icon and padding, the label cut out of sight past them (it
+          // stays the item's accessible name).
+          collapsed && 'mx-auto w-9 overflow-hidden',
           className,
         )}
         {...props}
@@ -199,7 +225,7 @@ export function SidebarNavItem({
           </span>
         )}
         <SlotPrimitive.Slottable>{children}</SlotPrimitive.Slottable>
-        {hasBadge && (
+        {hasBadge && !collapsed && (
           // Hidden from the name; `aria-describedby` still reads it (or its label).
           <span
             aria-hidden
@@ -240,7 +266,7 @@ export function SidebarNavItem({
           />
         </button>
       )}
-      {action && (
+      {action && !collapsed && (
         <div
           data-slot="sidebar-nav-item-action"
           className="absolute inset-y-0 right-1 flex items-center opacity-0 has-focus-visible:opacity-100 group-hover/nav-row:opacity-100 has-[[data-state=open]]:opacity-100 [@media(hover:none)]:opacity-100"
@@ -268,6 +294,8 @@ export function SidebarNavNote({
   ...props
 }: SidebarNavNoteProps) {
   const Comp = asChild ? SlotPrimitive.Slot : 'li';
+  // A sentence has no place in the rail of icons.
+  if (useSidebarCollapsed()) return null;
   return (
     <Comp
       data-slot="sidebar-nav-note"

@@ -47,6 +47,9 @@ export const sharedEn = {
       navigation: 'Navigation',
       openNavigation: 'Open navigation',
       closeNavigation: 'Close navigation',
+      /** The button folding the sidebar into a rail of icons, and back (⌘B / Ctrl B). */
+      collapseSidebar: 'Collapse sidebar',
+      expandSidebar: 'Expand sidebar',
     },
     appSwitcher: {
       label: 'Apps',

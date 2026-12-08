@@ -14,7 +14,8 @@ export interface PanelProps extends React.ComponentProps<'div'> {
 /**
  * A surface of the application frame: rounded, on the page canvas. `AppFrame` puts a page in one
  * panel; a page with `layout="panels"` lays out its own, side by side (a list, then a detail).
- * Floating elements of the page (a `Fab`) are placed against the panel, whatever its scroll.
+ * Floating elements of the page (a `SelectionBar`) are placed against the panel, whatever its
+ * scroll.
  */
 export function Panel({
   scroll = false,

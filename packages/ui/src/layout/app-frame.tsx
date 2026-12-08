@@ -1,5 +1,5 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
-import { CaretUpDownIcon, ListIcon, XIcon } from '@phosphor-icons/react';
+import { CaretUpDownIcon, ListIcon, SidebarSimpleIcon, XIcon } from '@phosphor-icons/react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import * as React from 'react';
 import { AppSwitcher, type AppSwitcherEntry } from '../components/app-switcher.tsx';
@@ -7,7 +7,12 @@ import { Button } from '../components/button.tsx';
 import { DragDropProvider } from '../components/drag-and-drop.tsx';
 import { Toaster } from '../components/toaster.tsx';
 import { cn } from '../lib/cn.ts';
-import { AppFrameSlotsContext } from './app-frame-context.ts';
+import { isModShortcut, modShortcutAria } from '../lib/keyboard.ts';
+import {
+  AppFrameSlotsContext,
+  MainActionPlacementContext,
+  SidebarCollapsedContext,
+} from './app-frame-context.ts';
 import { DocumentTitle } from './document-title.tsx';
 import { Panel } from './panel.tsx';
 import { useDocked } from './use-docked.ts';
@@ -36,13 +41,19 @@ export interface AppFrameProps {
    * sidebar ("Ismou 0.5.3").
    */
   version?: string;
-  /** The search across the app, under its name: a `SearchPalette`. */
+  /**
+   * The app's main action, the same on every page ("New contact", "Compose"): a `MainAction`,
+   * possibly inside a `DropdownMenuTrigger asChild`. It heads the sidebar, under the app's name
+   * (its icon alone in the collapsed rail), and ends the bar of narrow screens.
+   */
+  action?: React.ReactNode;
+  /** The search across the app, under its main action: a `SearchPalette`. */
   search?: React.ReactNode;
   /** The last line of the sidebar, typically an `AccountMenu`. */
   account?: React.ReactNode;
   /**
    * The platform's assistant, floating over the bottom of the panels, centred: an
-   * `AssistantDock`. Floating elements of the panels (a `Fab`, a `SelectionBar`) and toasts
+   * `AssistantDock`. Floating elements of the panels (a `SelectionBar`) and toasts
    * stand above it, and a scrolling panel's content ends past it (`--frame-clearance`).
    */
   assistant?: React.ReactNode;
@@ -61,7 +72,11 @@ function Brand({
   appName,
   apps,
   brandLink,
-}: Pick<AppFrameProps, 'appIcon' | 'appName' | 'apps' | 'brandLink'>) {
+  collapsed = false,
+}: Pick<AppFrameProps, 'appIcon' | 'appName' | 'apps' | 'brandLink'> & {
+  /** In the collapsed rail: the icon alone, the name kept as its accessible name and tooltip. */
+  collapsed?: boolean;
+}) {
   const t = useSharedMessages().ui.appSwitcher;
   // Concentric with the icon: its 9px corner (`rounded-mark` of 32px) plus the 10px padding make
   // about the `rounded-md` (20px) of the switcher's hover.
@@ -71,7 +86,7 @@ function Brand({
     <>
       {appIcon}
       {/* Optical alignment of the name with the icon. */}
-      <span className="-mb-px truncate">{appName}</span>
+      <span className={collapsed ? 'sr-only' : '-mb-px truncate'}>{appName}</span>
     </>
   );
   if (apps && apps.length > 0) {
@@ -83,35 +98,73 @@ function Brand({
             type="button"
             data-slot="app-frame-switcher"
             aria-label={t.switchFrom(appName)}
+            title={collapsed ? appName : undefined}
             className={cn(
               className,
               'w-full transition-colors hover:bg-panel/60 data-[state=open]:bg-panel/60',
             )}
           >
             {content}
-            <CaretUpDownIcon
-              aria-hidden
-              className="ml-auto size-3.5 shrink-0 text-muted-foreground"
-            />
+            {!collapsed && (
+              <CaretUpDownIcon
+                aria-hidden
+                className="ml-auto size-3.5 shrink-0 text-muted-foreground"
+              />
+            )}
           </button>
         }
       />
     );
   }
   if (brandLink) {
-    return React.cloneElement(brandLink, {
+    return React.cloneElement(brandLink as React.ReactElement<BrandLinkProps>, {
       className: cn(className, brandLink.props.className),
+      title: collapsed ? appName : undefined,
       children: content,
     });
   }
-  return <span className={className}>{content}</span>;
+  return (
+    <span className={className} title={collapsed ? appName : undefined}>
+      {content}
+    </span>
+  );
+}
+
+type BrandLinkProps = { className?: string; title?: string; children?: React.ReactNode };
+
+/** Where the folding of the sidebar is kept: the same for every app of the origin. */
+const COLLAPSED_STORAGE_KEY = 'ismou.sidebar.collapsed';
+
+function readCollapsed(): boolean {
+  try {
+    return window.localStorage.getItem(COLLAPSED_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
+
+function storeCollapsed(collapsed: boolean): void {
+  try {
+    window.localStorage.setItem(COLLAPSED_STORAGE_KEY, String(collapsed));
+  } catch {
+    // Storage refused (private browsing, quota): the folding lasts for the page only.
+  }
+}
+
+/** Whether a key press goes to something typed into, where ⌘B / Ctrl B means bold. */
+function isTyping(target: EventTarget | null): boolean {
+  return (
+    target instanceof HTMLElement &&
+    (target.isContentEditable || target.closest('input, textarea, select') !== null)
+  );
 }
 
 /**
  * The application shell, on the page canvas: the sidebar (the app's name, opening the app
  * switcher; the search across the app; the navigation; the account at the bottom) and the
- * content in rounded panels beside it. The sidebar has no surface of its own: only the panels
- * do. Under the `md` breakpoint the sidebar collapses into a sheet, opened from a slim bar that
+ * content in rounded panels beside it. The app's main action (`action`) heads the sidebar. The
+ * sidebar folds into a rail of icons (its button beside the name, or ⌘B / Ctrl B), remembered
+ * across visits. The sidebar has no surface of its own: only the panels do. Under the `md` breakpoint the sidebar collapses into a sheet, opened from a slim bar that
  * also holds the search. Inside the panels, content starts at one horizontal gutter
  * (`--frame-gutter`).
  */
@@ -123,6 +176,7 @@ export function AppFrame({
   navigation,
   sidebarFooter,
   version,
+  action,
   search,
   account,
   assistant,
@@ -134,18 +188,50 @@ export function AppFrame({
   const [assistantShown, setAssistantShown] = React.useState(false);
   const slots = React.useMemo(() => ({ setAssistantShown }), []);
   const docked = useDocked();
+  const sidebarId = React.useId();
+  const [storedCollapsed, setStoredCollapsed] = React.useState(readCollapsed);
+  // Only the docked sidebar folds: the sheet of narrow screens is always whole.
+  const collapsed = docked && storedCollapsed;
+  const toggleCollapsed = React.useCallback(() => {
+    setStoredCollapsed((current) => {
+      storeCollapsed(!current);
+      return !current;
+    });
+  }, []);
 
-  const brand = <Brand appIcon={appIcon} appName={appName} apps={apps} brandLink={brandLink} />;
+  React.useEffect(() => {
+    if (!docked) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || !isModShortcut(event, 'b') || isTyping(event.target)) return;
+      event.preventDefault();
+      toggleCollapsed();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [docked, toggleCollapsed]);
+
+  const brand = (
+    <Brand
+      appIcon={appIcon}
+      appName={appName}
+      apps={apps}
+      brandLink={brandLink}
+      collapsed={collapsed}
+    />
+  );
   const sidebarEnd = (
     <>
-      {sidebarFooter && <div className="px-3 pt-3">{sidebarFooter}</div>}
+      {sidebarFooter && !collapsed && <div className="px-3 pt-3">{sidebarFooter}</div>}
       {account && (
-        <div data-slot="app-frame-account" className="px-3 pt-3 pb-2">
+        <div
+          data-slot="app-frame-account"
+          className={cn('px-3 pt-3 pb-2', collapsed && 'flex justify-center')}
+        >
           {account}
         </div>
       )}
       {/* The platform's version, when the client knows it (the core's). */}
-      {version && (
+      {version && !collapsed && (
         <p data-slot="app-frame-credit" className="px-5 pb-2 text-muted-foreground/60 text-xs">
           {t.release(version)}
         </p>
@@ -161,29 +247,84 @@ export function AppFrame({
         <div
           data-slot="app-frame"
           data-assistant={assistantShown || undefined}
-          className="grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[3.5rem_minmax(0,1fr)] canvas-wash md:grid-cols-[15rem_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)]"
+          data-sidebar-collapsed={collapsed || undefined}
+          className={cn(
+            'grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[3.5rem_minmax(0,1fr)] canvas-wash md:grid-rows-[minmax(0,1fr)]',
+            // The rail: the brand's icon and its padding between the sidebar's.
+            collapsed
+              ? 'md:grid-cols-[4.75rem_minmax(0,1fr)]'
+              : 'md:grid-cols-[15rem_minmax(0,1fr)]',
+          )}
         >
           {docked ? (
-            <aside data-slot="app-frame-sidebar" className="hidden min-h-0 flex-col md:flex">
-              {/* Its top edge level with the panels' (`p-2` of the main area), as the account's
-                  bottom edge is level with theirs. */}
-              <div data-slot="app-frame-brand" className="shrink-0 px-3 pt-2">
-                {brand}
-              </div>
-              {search && (
-                <div data-slot="app-frame-search" className="px-3 py-2">
-                  {search}
+            <SidebarCollapsedContext.Provider value={collapsed}>
+              <aside
+                id={sidebarId}
+                data-slot="app-frame-sidebar"
+                className="hidden min-h-0 min-w-0 flex-col md:flex"
+              >
+                {/* Its top edge level with the panels' (`p-2` of the main area), as the account's
+                    bottom edge is level with theirs. The button folding the sidebar ends the
+                    brand's line, under the icon in the rail. */}
+                <div
+                  data-slot="app-frame-brand"
+                  className={cn(
+                    'flex shrink-0 gap-1 px-3 pt-2',
+                    collapsed ? 'flex-col items-center' : 'items-center',
+                  )}
+                >
+                  <div className={cn('flex min-w-0', !collapsed && 'flex-1 *:flex-1')}>{brand}</div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    data-slot="app-frame-collapse"
+                    aria-label={collapsed ? t.expandSidebar : t.collapseSidebar}
+                    title={collapsed ? t.expandSidebar : t.collapseSidebar}
+                    aria-expanded={!collapsed}
+                    aria-controls={sidebarId}
+                    aria-keyshortcuts={modShortcutAria('b')}
+                    onClick={toggleCollapsed}
+                    className="text-muted-foreground"
+                  >
+                    <SidebarSimpleIcon />
+                  </Button>
                 </div>
-              )}
-              <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3">
-                {navigation}
-              </div>
-              {sidebarEnd}
-            </aside>
+                {action && (
+                  <div
+                    data-slot="app-frame-action"
+                    className={cn('flex px-3 pt-2', collapsed && 'justify-center')}
+                  >
+                    <MainActionPlacementContext.Provider value={collapsed ? 'icon' : 'sidebar'}>
+                      {action}
+                    </MainActionPlacementContext.Provider>
+                  </div>
+                )}
+                {search && (
+                  <div
+                    data-slot="app-frame-search"
+                    className={cn('px-3 py-2', collapsed && 'flex justify-center')}
+                  >
+                    {search}
+                  </div>
+                )}
+                <div
+                  className={cn(
+                    'flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3',
+                    collapsed && 'overflow-x-hidden',
+                  )}
+                >
+                  {navigation}
+                </div>
+                {sidebarEnd}
+              </aside>
+            </SidebarCollapsedContext.Provider>
           ) : (
             <header
               data-slot="app-frame-bar"
-              className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3 px-3 md:hidden"
+              className={cn(
+                'grid items-center gap-3 px-3 md:hidden',
+                action ? 'grid-cols-[auto_minmax(0,1fr)_auto]' : 'grid-cols-[auto_minmax(0,1fr)]',
+              )}
             >
               <div className="flex items-center gap-2">
                 <DialogPrimitive.Root open={sheetOpen} onOpenChange={setSheetOpen}>
@@ -235,6 +376,12 @@ export function AppFrame({
                 </span>
               </div>
               <div className="flex min-w-0 justify-start">{search}</div>
+              {/* No sidebar to head: the main action ends the bar, its icon alone. */}
+              {action && (
+                <MainActionPlacementContext.Provider value="icon">
+                  {action}
+                </MainActionPlacementContext.Provider>
+              )}
             </header>
           )}
 
