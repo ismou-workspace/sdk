@@ -26,6 +26,7 @@ Queries stay fresh by themselves while the page is open (see [Live updates](../a
 - A query whose data comes from entities of type T has a key under `['entities', T, …]` (`entityQueryKeys`), its operations' answers included (`['entities', 'mail.mailbox', 'folders', …]`).
 - A query of the app's own data has a key whose root is a topic the app's contracts declare (`['labels', …]`), which its server reports when that data changes.
 - A page still invalidates what its own changes touched, at once: the stream only tells the others.
+- A query that starts something rather than reads it (opening an editor's session) keeps its key under the rule but never refetches: `staleTime: 'static'`, which invalidation and `reset` pass over.
 
 ## Search across the app
 
