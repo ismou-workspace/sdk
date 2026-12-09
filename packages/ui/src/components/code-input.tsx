@@ -11,6 +11,8 @@ export interface CodeInputProps {
   length?: number;
   /** Dots instead of the digits: a PIN. */
   masked?: boolean;
+  /** `sm`: smaller boxes, in a menu (a field's suggestions, unlocking them). */
+  size?: 'default' | 'sm';
   disabled?: boolean;
   autoFocus?: boolean;
   /** The first box's (`FormField` gives it, with the two below). */
@@ -35,6 +37,7 @@ export function CodeInput({
   onComplete,
   length = 6,
   masked = false,
+  size = 'default',
   disabled = false,
   autoFocus = false,
   id,
@@ -106,7 +109,7 @@ export function CodeInput({
       aria-label={label}
       aria-describedby={describedBy}
       data-slot="code-input"
-      className={cn('flex gap-2', className)}
+      className={cn('flex', size === 'sm' ? 'gap-1.5' : 'gap-2', className)}
     >
       {Array.from({ length }, (_, index) => (
         <input
@@ -139,7 +142,8 @@ export function CodeInput({
           onPaste={(event) => handlePaste(index, event)}
           data-slot="code-input-box"
           className={cn(
-            'size-10 min-w-0 rounded-md border border-input bg-card text-center font-medium text-lg shadow-xs outline-none transition-[color,box-shadow]',
+            'min-w-0 rounded-md border border-input bg-card text-center font-medium shadow-xs outline-none transition-[color,box-shadow]',
+            size === 'sm' ? 'size-8 text-base' : 'size-10 text-lg',
             'focus-visible:border-ring focus-ring',
             'aria-invalid:border-danger aria-invalid:ring-danger/20',
             'disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50',
