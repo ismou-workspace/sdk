@@ -9,6 +9,12 @@ export interface PanelProps extends React.ComponentProps<'div'> {
   scroll?: boolean;
   /** Slides in from the right when it mounts, e.g. a detail opened beside a list. */
   appear?: boolean;
+  /**
+   * Runs to the edges of a window whose frame someone else draws (a browser extension's popup):
+   * no corners nor shadow of its own, the window's own corners round it, so they stay concentric
+   * whatever the browser.
+   */
+  flush?: boolean;
 }
 
 /**
@@ -20,6 +26,7 @@ export interface PanelProps extends React.ComponentProps<'div'> {
 export function Panel({
   scroll = false,
   appear = false,
+  flush = false,
   className,
   children,
   ...props
@@ -29,7 +36,7 @@ export function Panel({
       data-slot="panel"
       className={cn(
         'relative min-h-0 min-w-0 overflow-hidden',
-        PANEL_SURFACE_CLASS_NAME,
+        flush ? 'bg-panel' : PANEL_SURFACE_CLASS_NAME,
         appear && 'fade-in-0 slide-in-from-right-2 animate-in duration-200',
         className,
       )}

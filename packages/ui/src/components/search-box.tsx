@@ -26,6 +26,11 @@ export interface SearchBoxProps {
    * default: in an app, that shortcut opens its `SearchPalette`.
    */
   shortcut?: boolean;
+  /**
+   * No surface of its own: its container is the search bar (a `Panel` `flush` band at the top of
+   * a small window), the box filling it.
+   */
+  bare?: boolean;
   id?: string;
   className?: string;
 }
@@ -44,6 +49,7 @@ export function SearchBox({
   placeholder: placeholderProp,
   label: labelProp,
   shortcut = false,
+  bare = false,
   id,
   className,
 }: SearchBoxProps) {
@@ -98,9 +104,10 @@ export function SearchBox({
           }
         }}
         className={cn(
-          PANEL_SURFACE_CLASS_NAME,
-          'peer h-9 w-full min-w-0 border border-transparent pr-16 pl-9 text-sm outline-none transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground',
-          'focus-visible:border-ring focus-ring',
+          bare
+            ? 'h-full bg-transparent'
+            : [PANEL_SURFACE_CLASS_NAME, 'h-9 focus-visible:border-ring focus-ring'],
+          'peer w-full min-w-0 border border-transparent pr-16 pl-9 text-sm outline-none transition-[background-color,border-color,box-shadow] placeholder:text-muted-foreground',
           '[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none',
         )}
       />

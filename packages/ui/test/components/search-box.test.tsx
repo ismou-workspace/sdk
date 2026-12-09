@@ -12,6 +12,13 @@ function ControlledSearch({ onSubmit }: { onSubmit?: (value: string) => void }) 
 }
 
 describe('SearchBox', () => {
+  it('has no surface of its own when bare', () => {
+    render(<SearchBox bare value="" onValueChange={() => {}} />);
+    const input = screen.getByRole('searchbox');
+    expect(input.className).toContain('bg-transparent');
+    expect(input.className).not.toContain('rounded-2xl');
+  });
+
   it('is a controlled search input', () => {
     render(<ControlledSearch />);
     const input = screen.getByRole('searchbox', { name: 'Search' }) as HTMLInputElement;
