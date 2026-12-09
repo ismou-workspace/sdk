@@ -21,6 +21,14 @@ export {
 } from './http-only-cookie.ts';
 export { type HttpServerOptions, startHttpServer } from './http-server.ts';
 export { createLogger, createSilentLogger, type Logger, type LoggerOptions } from './logger.ts';
+export {
+  fetchFromPublicWeb,
+  isPublicAddress,
+  PUBLIC_IMAGE_TYPES,
+  PublicWebError,
+  type PublicWebRequest,
+  type PublicWebResponse,
+} from './public-web.ts';
 export { createRequestLogging } from './request-logging.middleware.ts';
 export { createRoutedFetch, type InternalRoute, type RoutedFetchOptions } from './routed-fetch.ts';
 export {

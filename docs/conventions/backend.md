@@ -48,6 +48,7 @@ Every server's public URL is `PUBLIC_URL` (an app's may carry a base path: `appU
 **Errors and composition**
 
 - Errors are `HTTPException` from `hono/http-exception`, serialized by `server-kit`'s error handler.
+- A server fetching something of the web for a client (an email's remote pictures, a site's icon) goes through `fetchFromPublicWeb` (`server-kit`): public addresses only, checked at each connection and redirect (whatever a client names, the server never reaches its own network), the types and size asked only. Pictures are `PUBLIC_IMAGE_TYPES` (never SVG), served back with `Content-Security-Policy: default-src 'none'; sandbox` and `X-Content-Type-Options: nosniff`.
 - The composition root builds the server with `server-kit`'s `createApiApp`: logging, secure headers, CSRF on `/api/*`, routes, web client and JSON errors. It is the only place that wires dependencies.
 
 **Logging**
