@@ -129,6 +129,7 @@ export {
   CopyableCodeBlock,
   type CopyableCodeBlockProps,
 } from './components/code.tsx';
+export { CodeInput, type CodeInputProps } from './components/code-input.tsx';
 export { ColorDot, type ColorDotProps, PALETTE_COLORS } from './components/color-dot.tsx';
 export { CornerMark, type CornerMarkProps } from './components/corner-mark.tsx';
 export { DateRangeField, type DateRangeFieldProps } from './components/date-range-field.tsx';
