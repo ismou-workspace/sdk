@@ -77,8 +77,14 @@ describe('the public web', () => {
       await expect(
         fetchFromPublicWeb(site(path), { ...image, lookup: loopbackLookup }),
         path,
-      ).rejects.toBeInstanceOf(PublicWebError);
+      ).rejects.toMatchObject({ name: 'PublicWebError', answered: true });
     }
+  });
+
+  it('tells a site that was not reached from one that answered', async () => {
+    await expect(
+      fetchFromPublicWeb(`http://site.example:1/icon.png`, { ...image, lookup: loopbackLookup }),
+    ).rejects.toMatchObject({ name: 'PublicWebError', answered: false });
   });
 
   it("never reaches the server's own network", async () => {

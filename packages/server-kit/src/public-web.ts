@@ -19,6 +19,18 @@ export const PUBLIC_IMAGE_TYPES: ReadonlySet<string> = new Set([
 /** What the public web didn't give: refused, unreachable, too slow, too large, of another type. */
 export class PublicWebError extends Error {
   override readonly name = 'PublicWebError';
+
+  /**
+   * The site answered, though not with what was asked (a status, a type, a size, redirects):
+   * asking again won't change it. Otherwise it wasn't reached (a name, a connection, a timeout),
+   * and may be later.
+   */
+  readonly answered: boolean;
+
+  constructor(message: string, { answered = false }: { answered?: boolean } = {}) {
+    super(message);
+    this.answered = answered;
+  }
 }
 
 export interface PublicWebRequest {
@@ -130,19 +142,22 @@ export async function fetchFromPublicWeb(
     const status = response.statusCode ?? 0;
     if (status >= 300 && status < 400 && response.headers.location) {
       response.resume();
-      if (redirects >= request.maxRedirects) throw new PublicWebError('Too many redirects.');
+      if (redirects >= request.maxRedirects)
+        throw new PublicWebError('Too many redirects.', { answered: true });
       url = new URL(response.headers.location, url);
       continue;
     }
     if (status !== 200) {
       response.resume();
-      throw new PublicWebError(`The server answered ${status}.`);
+      throw new PublicWebError(`The server answered ${status}.`, { answered: true });
     }
     const contentType =
       (response.headers['content-type'] ?? '').split(';')[0]?.trim().toLowerCase() ?? '';
     if (!request.contentTypes.has(contentType)) {
       response.resume();
-      throw new PublicWebError(`Not what was asked (${contentType || 'no type'}).`);
+      throw new PublicWebError(`Not what was asked (${contentType || 'no type'}).`, {
+        answered: true,
+      });
     }
     const chunks: Buffer[] = [];
     let size = 0;
@@ -150,7 +165,7 @@ export async function fetchFromPublicWeb(
       size += (chunk as Buffer).length;
       if (size > request.maxBytes) {
         response.destroy();
-        throw new PublicWebError('Too large.');
+        throw new PublicWebError('Too large.', { answered: true });
       }
       chunks.push(chunk as Buffer);
     }
