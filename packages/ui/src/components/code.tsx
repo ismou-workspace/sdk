@@ -8,15 +8,21 @@ import { Button } from './button.tsx';
 export interface CodeProps extends React.ComponentProps<'code'> {
   /** An identifier rather than something to read: muted, and broken anywhere to fit. */
   identifier?: boolean;
+  /**
+   * `body`: a value read for itself (a password, a second-factor code), at the size of the text
+   * around it, broken anywhere to fit.
+   */
+  size?: 'small' | 'body';
 }
 
 /** A technical value inline: an action name, an id. */
-export function Code({ identifier = false, className, ...props }: CodeProps) {
+export function Code({ identifier = false, size = 'small', className, ...props }: CodeProps) {
   return (
     <code
       data-slot="code"
       className={cn(
-        'font-mono text-xs',
+        'font-mono',
+        size === 'body' ? 'break-all text-sm tracking-wide' : 'text-xs',
         identifier && 'break-all text-muted-foreground',
         className,
       )}
