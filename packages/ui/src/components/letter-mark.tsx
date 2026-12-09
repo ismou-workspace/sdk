@@ -1,5 +1,5 @@
 import { CheckIcon } from '@phosphor-icons/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { cn } from '../lib/cn.ts';
 
 export interface LetterMarkProps {
@@ -55,13 +55,11 @@ export function LetterMark({
   label,
   className,
 }: LetterMarkProps) {
-  const [failed, setFailed] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  useEffect(() => {
-    // Another picture: loaded again, from the letter.
-    setFailed(false);
-    setLoaded(false);
-  }, [src]);
+  // What became of which picture: another `src` starts again from the letter. Never reset in an
+  // effect: a picture already in memory (an object URL) may load before it runs, and stay hidden.
+  const [outcome, setOutcome] = useState<{ src: string; loaded: boolean }>();
+  const loaded = outcome !== undefined && outcome.src === src && outcome.loaded;
+  const failed = outcome !== undefined && outcome.src === src && !outcome.loaded;
 
   if (!onCheckedChange) {
     const picture = src !== undefined && !failed;
@@ -79,11 +77,17 @@ export function LetterMark({
         {!(picture && loaded) && initialOf(name)}
         {picture && (
           <img
+            // A picture loaded before React heard it (in memory, in the cache) counts too.
+            ref={(image) => {
+              if (src && !loaded && image?.complete && image.naturalWidth > 0) {
+                setOutcome({ src, loaded: true });
+              }
+            }}
             src={src}
             alt=""
             draggable={false}
-            onLoad={() => setLoaded(true)}
-            onError={() => setFailed(true)}
+            onLoad={() => src && setOutcome({ src, loaded: true })}
+            onError={() => src && setOutcome({ src, loaded: false })}
             className={cn('pointer-events-none size-6 object-contain', !loaded && 'hidden')}
           />
         )}
