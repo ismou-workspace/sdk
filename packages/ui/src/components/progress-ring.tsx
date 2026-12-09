@@ -6,8 +6,10 @@ export interface ProgressRingProps {
   value: number;
   /** Accessible name, e.g. "Uploading 3 files". */
   label: string;
-  /** Drawn in the middle of the ring, e.g. an icon. */
+  /** Drawn in the middle of the ring: an icon, or a short count (the seconds a code has left). */
   children?: React.ReactNode;
+  /** `sm` (the default, 28px) fits an icon button; `md` (36px) holds a two-digit count. */
+  size?: 'sm' | 'md';
   /** `success` once done, `danger` when something failed; the ring and its mark take it. */
   tone?: 'primary' | 'success' | 'danger';
   className?: string;
@@ -28,6 +30,7 @@ export function ProgressRing({
   label,
   children,
   tone = 'primary',
+  size = 'sm',
   className,
 }: ProgressRingProps) {
   const clamped = Math.min(100, Math.max(0, value));
@@ -40,7 +43,8 @@ export function ProgressRing({
       aria-valuenow={Math.round(clamped)}
       data-slot="progress-ring"
       className={cn(
-        'relative inline-flex size-7 shrink-0 items-center justify-center [&>svg:not([data-ring])]:size-3.5',
+        'relative inline-flex shrink-0 items-center justify-center font-medium text-xs tabular-nums [&>svg:not([data-ring])]:size-3.5',
+        size === 'sm' ? 'size-7' : 'size-9',
         tone !== 'primary' && TONES[tone],
         className,
       )}
