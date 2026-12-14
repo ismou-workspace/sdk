@@ -216,6 +216,7 @@ export {
   InlineIdentity,
   type InlineIdentityProps,
 } from './components/identity.tsx';
+export { InlineDateField, type InlineDateFieldProps } from './components/inline-date-field.tsx';
 export { InlineField, type InlineFieldProps } from './components/inline-field.tsx';
 export { InlineNote, type InlineNoteProps } from './components/inline-note.tsx';
 export { Input, type InputProps, Textarea, type TextareaProps } from './components/input.tsx';

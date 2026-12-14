@@ -136,6 +136,15 @@ export const sharedEn = {
       /** Between the two dates: "[from] to [to]". */
       separator: 'to',
     },
+    /** The three parts of a date edited in place whose year may be left out (a birthday). */
+    dateField: {
+      day: 'Day',
+      month: 'Month',
+      /** The year's placeholder. */
+      year: 'Year',
+      /** The year's accessible name. */
+      yearOptional: 'Year (optional)',
+    },
     dragAndDrop: {
       /** The name of a dragged item that has none. */
       item: 'item',

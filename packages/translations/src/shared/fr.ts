@@ -128,6 +128,12 @@ export const sharedFr: Translation<SharedMessages> = {
       to: 'Date de fin',
       separator: 'au',
     },
+    dateField: {
+      day: 'Jour',
+      month: 'Mois',
+      year: 'Année',
+      yearOptional: 'Année (facultative)',
+    },
     dragAndDrop: {
       item: 'l’élément',
       pickedUp: (item: string) => `Vous avez saisi ${item}.`,
