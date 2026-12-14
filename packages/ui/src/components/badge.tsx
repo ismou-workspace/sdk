@@ -8,7 +8,8 @@ export const badgeVariants = cva(
   {
     variants: {
       variant: {
-        default: 'border-transparent bg-primary text-primary-foreground',
+        /** The app's colour, softly: its pale tint and its text (a plain chip, never a solid block). */
+        default: 'border-transparent bg-primary-soft text-primary-dark',
         secondary: 'border-transparent bg-secondary text-secondary-foreground',
         outline: 'text-foreground',
         /** A quiet chip in a list of tags (permissions, rights). */
