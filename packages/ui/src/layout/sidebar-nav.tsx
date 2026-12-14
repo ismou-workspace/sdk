@@ -67,7 +67,12 @@ export function SidebarNavSection({
   return (
     <div
       data-slot="sidebar-nav-section"
-      className={cn('flex flex-col gap-1', className)}
+      className={cn(
+        'flex flex-col gap-1',
+        // A section none of whose items has an icon leaves no gap in the rail.
+        collapsed && '[&:not(:has(li))]:hidden',
+        className,
+      )}
       {...props}
     >
       {label && !collapsed && (
@@ -180,8 +185,9 @@ export function SidebarNavItem({
   const hasBadge = badge != null;
   const depth = Math.min(level, LEVEL_PADDING.length - 1);
   const expandable = onExpandedChange !== undefined && !collapsed;
-  // The rail holds the top level only: an item's children wait for the sidebar to unfold.
-  if (collapsed && level > 0) return null;
+  // The rail holds the top level's icons only: an item's children, and an item without an icon
+  // (a conversation, a note's title), wait for the sidebar to unfold.
+  if (collapsed && (level > 0 || !icon)) return null;
   return (
     <li ref={rowRef} title={railTitle} className="group/nav-row relative">
       <Comp

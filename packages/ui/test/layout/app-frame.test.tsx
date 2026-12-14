@@ -29,6 +29,9 @@ function renderFrame(layout: 'panel' | 'panels' = 'panel', action?: React.ReactN
               People
             </SidebarNavItem>
           </SidebarNavSection>
+          <SidebarNavSection label="Recent">
+            <SidebarNavItem>Plain entry</SidebarNavItem>
+          </SidebarNavSection>
         </SidebarNav>
       }
       search={<input aria-label="Search" />}
@@ -294,6 +297,9 @@ describe('AppFrame', () => {
       within(nav).getByRole('button', { name: 'People' }).closest('li')?.getAttribute('title'),
     ).toBe('People');
     expect(within(sidebar).queryByText('Read only')).toBeNull();
+    // An item without an icon waits for the sidebar to unfold, and so does its emptied section.
+    expect(within(nav).queryByRole('button', { name: 'Plain entry' })).toBeNull();
+    expect(within(nav).queryByText('Recent')).toBeNull();
 
     const expand = within(sidebar).getByRole('button', { name: 'Expand sidebar' });
     expect(expand.getAttribute('aria-expanded')).toBe('false');
