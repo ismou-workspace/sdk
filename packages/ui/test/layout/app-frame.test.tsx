@@ -2,7 +2,6 @@ import { HouseIcon, UsersIcon } from '@phosphor-icons/react';
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import type * as React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { AssistantDock } from '../../src/components/assistant-dock.tsx';
 import { MainAction } from '../../src/components/main-action.tsx';
 import { AppFrame } from '../../src/layout/app-frame.tsx';
 import { SidebarNav, SidebarNavItem, SidebarNavSection } from '../../src/layout/sidebar-nav.tsx';
@@ -210,37 +209,6 @@ describe('AppFrame', () => {
     expect(main.firstElementChild?.textContent).toBe('Page content');
   });
 
-  it('floats the assistant over the bottom of the panels', () => {
-    render(
-      <AppFrame appIcon={null} appName="Calendar" navigation={null} assistant={<p>Assistant</p>}>
-        <p>Page content</p>
-      </AppFrame>,
-    );
-    const main = screen.getByRole('main');
-    const panels = main.querySelector('[data-slot="app-frame-panels"]') as HTMLElement;
-    const layer = panels.querySelector('[data-slot="app-frame-assistant"]') as HTMLElement;
-
-    expect(panels.firstElementChild?.textContent).toBe('Page content');
-    expect(layer.textContent).toBe('Assistant');
-    expect(layer.className).toContain('pointer-events-none');
-  });
-
-  it('says when an assistant is shown, so floating elements stand above it', () => {
-    render(
-      <AppFrame
-        appIcon={null}
-        appName="Calendar"
-        navigation={null}
-        assistant={<AssistantDock name="Artemis" openUrl="https://artemis.example.com/" />}
-      >
-        <p>Page content</p>
-      </AppFrame>,
-    );
-
-    const frame = document.querySelector('[data-slot="app-frame"]') as HTMLElement;
-    expect(frame.hasAttribute('data-assistant')).toBe(true);
-  });
-
   it('heads the sidebar with the main action, under the app name and above the search', () => {
     const onClick = vi.fn();
     const { container } = renderFrame(
@@ -293,10 +261,19 @@ describe('AppFrame', () => {
     expect(
       within(nav).getByRole('link', { name: 'Home' }).closest('li')?.getAttribute('title'),
     ).toBe('Home');
+    // Touch-sized: a 40px square in the rail, its icon in a 20px box centred within it: the
+    // padding puts the icon in the middle, the label past the edge (clipped).
+    const home = within(nav).getByRole('link', { name: 'Home' });
+    expect(home.className).toContain('size-10');
+    expect(home.className).toContain('justify-start');
+    expect(home.className).toContain('pl-2.5');
+    expect(home.className).toContain('pr-0');
+    expect(home.firstElementChild?.className).toContain('size-5');
     expect(
       within(nav).getByRole('button', { name: 'People' }).closest('li')?.getAttribute('title'),
     ).toBe('People');
-    expect(within(sidebar).queryByText('Read only')).toBeNull();
+    // The footer (a settings button, say) stays in the rail, so it is still reachable folded.
+    expect(within(sidebar).getByText('Read only')).toBeTruthy();
     // An item without an icon waits for the sidebar to unfold, and so does its emptied section.
     expect(within(nav).queryByRole('button', { name: 'Plain entry' })).toBeNull();
     expect(within(nav).queryByText('Recent')).toBeNull();
@@ -308,6 +285,10 @@ describe('AppFrame', () => {
     expect(within(sidebar).getByRole('button', { name: 'New contact' }).textContent).toBe(
       'New contact',
     );
+    // Unfolded: taller rows, the label beside the icon.
+    const unfolded = within(sidebar).getByRole('navigation', { name: 'Main' });
+    expect(within(unfolded).getByRole('link', { name: 'Home' }).className).toContain('h-10');
+    expect(within(unfolded).getByRole('link', { name: 'Home' }).className).not.toContain('size-10');
 
     // Remembered across visits.
     fireEvent.click(within(sidebar).getByRole('button', { name: 'Collapse sidebar' }));

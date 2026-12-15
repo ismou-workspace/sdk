@@ -8,11 +8,7 @@ import { DragDropProvider } from '../components/drag-and-drop.tsx';
 import { Toaster } from '../components/toaster.tsx';
 import { cn } from '../lib/cn.ts';
 import { isModShortcut, modShortcutAria } from '../lib/keyboard.ts';
-import {
-  AppFrameSlotsContext,
-  MainActionPlacementContext,
-  SidebarCollapsedContext,
-} from './app-frame-context.ts';
+import { MainActionPlacementContext, SidebarCollapsedContext } from './app-frame-context.ts';
 import { DocumentTitle } from './document-title.tsx';
 import { Panel } from './panel.tsx';
 import { useDocked } from './use-docked.ts';
@@ -34,6 +30,16 @@ export interface AppFrameProps {
   brandLink?: React.ReactElement<{ className?: string; children?: React.ReactNode }>;
   /** The sidebar's content, typically a `SidebarNav`. */
   navigation: React.ReactNode;
+  /**
+   * The page shown, e.g. the router's path: when it changes, the page enters (see `pageDirection`).
+   * Left out, pages change without motion.
+   */
+  pageKey?: string;
+  /**
+   * Which way the page enters: `forward` (default, a link followed) from the right, `back` (the
+   * history's back) from the left.
+   */
+  pageDirection?: 'forward' | 'back';
   /** Pinned at the bottom of the sidebar, above the account (a notice, an upload's progress). */
   sidebarFooter?: React.ReactNode;
   /**
@@ -51,12 +57,6 @@ export interface AppFrameProps {
   search?: React.ReactNode;
   /** The last line of the sidebar, typically an `AccountMenu`. */
   account?: React.ReactNode;
-  /**
-   * The platform's assistant, floating over the bottom of the panels, centred: an
-   * `AssistantDock`. Floating elements of the panels (a `SelectionBar`) and toasts
-   * stand above it, and a scrolling panel's content ends past it (`--frame-clearance`).
-   */
-  assistant?: React.ReactNode;
   /**
    * - `panel` (default): the page sits in one full-width `Panel`, padded by the frame gutter,
    *   and scrolls inside it.
@@ -179,14 +179,13 @@ export function AppFrame({
   action,
   search,
   account,
-  assistant,
+  pageKey,
+  pageDirection = 'forward',
   layout = 'panel',
   children,
 }: AppFrameProps) {
   const t = useSharedMessages().ui.appFrame;
   const [sheetOpen, setSheetOpen] = React.useState(false);
-  const [assistantShown, setAssistantShown] = React.useState(false);
-  const slots = React.useMemo(() => ({ setAssistantShown }), []);
   const docked = useDocked();
   const sidebarId = React.useId();
   const [storedCollapsed, setStoredCollapsed] = React.useState(readCollapsed);
@@ -221,7 +220,10 @@ export function AppFrame({
   );
   const sidebarEnd = (
     <>
-      {sidebarFooter && !collapsed && <div className="px-3 pt-3">{sidebarFooter}</div>}
+      {/* Kept in the rail too: a settings button pinned here stays reachable when folded. */}
+      {sidebarFooter && (
+        <div className={cn('px-3 pt-3', collapsed && 'flex justify-center')}>{sidebarFooter}</div>
+      )}
       {account && (
         <div
           data-slot="app-frame-account"
@@ -246,14 +248,15 @@ export function AppFrame({
       <DragDropProvider>
         <div
           data-slot="app-frame"
-          data-assistant={assistantShown || undefined}
           data-sidebar-collapsed={collapsed || undefined}
           className={cn(
-            'grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[3.5rem_minmax(0,1fr)] canvas-wash md:grid-rows-[minmax(0,1fr)]',
-            // The rail: the brand's icon and its padding between the sidebar's.
+            // Folding the sidebar slides its column, at the pace of the sliding selection.
+            'grid h-svh grid-cols-[minmax(0,1fr)] grid-rows-[3.5rem_minmax(0,1fr)] canvas-wash transition-all duration-300 ease-out motion-reduce:transition-none md:grid-rows-[minmax(0,1fr)]',
+            // The rail: the brand's icon and its padding between the sidebar's. The docked sidebar
+            // is 17.5rem (280px), wide enough for the agents' rows (it was 15rem, 240px).
             collapsed
               ? 'md:grid-cols-[4.75rem_minmax(0,1fr)]'
-              : 'md:grid-cols-[15rem_minmax(0,1fr)]',
+              : 'md:grid-cols-[17.5rem_minmax(0,1fr)]',
           )}
         >
           {docked ? (
@@ -389,34 +392,37 @@ export function AppFrame({
             data-slot="app-frame-main"
             className="flex min-h-0 min-w-0 flex-col gap-2 p-2 md:pl-0"
           >
-            <div
-              data-slot="app-frame-panels"
-              className="relative flex min-h-0 min-w-0 flex-1 gap-2"
-            >
-              {layout === 'panel' ? (
-                <Panel scroll className="flex-1">
-                  <div className="w-full max-w-6xl px-(--frame-gutter) py-8">{children}</div>
-                </Panel>
-              ) : (
-                children
-              )}
-              {assistant && (
-                // Over the panels, letting the pointer through around the assistant. What it
-                // draws leaves room for its shadows (`AssistantSurface`): its bar ends 1rem above
-                // the panels' bottom.
-                <div
-                  data-slot="app-frame-assistant"
-                  className="pointer-events-none absolute inset-x-0 bottom-1 z-40 flex justify-center px-1 *:pointer-events-auto"
-                >
-                  <AppFrameSlotsContext.Provider value={slots}>
-                    {assistant}
-                  </AppFrameSlotsContext.Provider>
-                </div>
-              )}
+            <div data-slot="app-frame-panels" className="flex min-h-0 min-w-0 flex-1 gap-2">
+              {(() => {
+                const page =
+                  layout === 'panel' ? (
+                    <Panel scroll className="flex-1">
+                      <div className="w-full max-w-6xl px-(--frame-gutter) py-8">{children}</div>
+                    </Panel>
+                  ) : (
+                    children
+                  );
+                if (pageKey === undefined) return page;
+                // A new page enters from its side: keyed, so each page plays it once.
+                return (
+                  <div
+                    key={pageKey}
+                    data-slot="app-frame-page"
+                    className={cn(
+                      'flex min-h-0 min-w-0 flex-1 gap-2',
+                      pageDirection === 'back'
+                        ? 'motion-safe:animate-page-back'
+                        : 'motion-safe:animate-page-forward',
+                    )}
+                  >
+                    {page}
+                  </div>
+                );
+              })()}
             </div>
           </main>
         </div>
-        <Toaster raised={assistantShown} />
+        <Toaster />
       </DragDropProvider>
     </DocumentTitle>
   );

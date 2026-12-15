@@ -41,7 +41,7 @@ Every app holding things people look for gives its `AppFrame` a `search`: a `Sea
 
 ## The assistant
 
-Every app where people work on something passes `assistant={<AssistantDock />}` to its `AppFrame`, in its layout route so the dock stays across navigation (see [Assistant](../architecture/assistant.md)). What its pages tell the assistant lives in `features/assistant/use-<app>-assistant.ts`:
+Every app where people work on something renders `<AssistantDock />` beside its `AppFrame` (a sibling, not a prop), in its layout route so the dock stays across navigation (see [Assistant](../architecture/assistant.md)). What its pages tell the assistant lives in `features/assistant/use-<app>-assistant.ts`:
 
 - `useAssistantContext`: what the page shows (the view, the dates shown, the folder open) and the entities it shows or has selected, for the model, in English, short.
 - `useAssistantAction`: what the page does when asked, named in lowercase words joined by underscores (`show_date`), described in English, its input a zod schema defined at module level. An action only changes what the page shows (navigating within the app, selecting, filtering, scrolling to): data changes go through entities, never through an action.

@@ -26,7 +26,12 @@ export function MainAction({ label, icon, className, ...props }: MainActionProps
       size={iconOnly ? 'icon' : 'default'}
       aria-label={iconOnly ? label : undefined}
       title={iconOnly ? label : undefined}
-      className={cn(!iconOnly && 'w-full', className)}
+      // Its icon alone (the rail, the narrow bar): a 40px square, the icon at 20px within it.
+      className={cn(
+        !iconOnly && 'w-full',
+        iconOnly && "size-10 [&_svg:not([class*='size-'])]:size-5",
+        className,
+      )}
       {...props}
     >
       {icon ?? <PlusIcon />}

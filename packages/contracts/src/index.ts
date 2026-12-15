@@ -75,7 +75,6 @@ export {
   ActionCallIdSchema,
   ASSISTANT_BRIDGE_CHANNEL,
   ASSISTANT_BRIDGE_VERSION,
-  ASSISTANT_EMBED_COLOR_PARAM,
   ASSISTANT_LIMITS,
   type AssistantEmbedMessage,
   AssistantEmbedMessageSchema,

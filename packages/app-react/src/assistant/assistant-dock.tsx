@@ -4,7 +4,6 @@ import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { type AssistantDockStatus, AssistantDock as AssistantDockView } from '@ismou-workspace/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { isCurrentAppEntry } from '../use-launcher.ts';
-import { assistantEmbedSrc } from './assistant-color.ts';
 import { canFrameAssistant } from './assistant-framing.ts';
 import { useAssistantRegistry } from './use-assistant.ts';
 import { useAssistantBridge } from './use-assistant-bridge.ts';
@@ -20,12 +19,11 @@ const FRAME_SANDBOX =
   'allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads';
 
 /**
- * The platform's assistant over the bottom of the app: pass it as `AppFrame`'s `assistant`. It
- * shows the assistant the launcher names, unless this app is the assistant, framing its embed
- * when both are one site (a link opening it in a new tab otherwise). The embed draws its
- * composer and its answers in a transparent frame, as tall as they are; the frame loads with
- * the app and stays loaded while the app navigates. ⌘J / Ctrl J puts the focus in it; Escape
- * there gives it back. Renders nothing without an assistant.
+ * The platform's assistant over an app: render it beside `AppFrame`, not inside it. It shows the
+ * button the launcher's assistant asks for, floating bottom right, unless this app is the
+ * assistant. The button opens the assistant's embed, framed over the window when both are one site
+ * (a link opening it in a new tab otherwise). The frame stays loaded while the app navigates.
+ * ⌘J / Ctrl J opens it too. Renders nothing without an assistant.
  */
 export function AssistantDock() {
   const launcher = useLauncher();
@@ -63,37 +61,53 @@ function ConnectedDock({
   const frame = useRef<HTMLIFrameElement>(null);
   const [load, setLoad] = useState(1);
   const [status, setStatus] = useState<AssistantDockStatus>('loading');
-  const [height, setHeight] = useState(0);
-  const [focusRequest, setFocusRequest] = useState(0);
-  // Where the focus was on the page when the assistant took it: it goes back there.
+  const [open, setOpen] = useState(false);
+  const [openRequest, setOpenRequest] = useState(0);
+  // Where the focus was on the page when the assistant opened: it goes back there once closed.
   const returnFocus = useRef<HTMLElement | null>(null);
 
   const external =
     !current || !canFrameAssistant(assistant.embedUrl, window.location.href, session.coreUrl);
-  // The embed draws with this app's colour.
-  const [src] = useState(() => assistantEmbedSrc(assistant.embedUrl));
 
-  // The embed says `ready` in time, or the dock says it can't be reached.
+  const hide = useCallback(() => setOpen(false), []);
+
+  // Once the frame is hidden, the focus goes back to where it was. This runs after the render: the
+  // button it returns to is hidden while the frame is open, and can't take the focus before.
   useEffect(() => {
-    if (status !== 'loading' || external) return;
-    const timer = setTimeout(() => setStatus('unreachable'), ASSISTANT_READY_TIMEOUT_MS);
-    return () => clearTimeout(timer);
-  }, [status, external]);
-
-  const takeFocus = useCallback(() => {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && active !== frame.current && active !== document.body)
-      returnFocus.current = active;
-    frame.current?.focus();
-    setFocusRequest((previous) => previous + 1);
-  }, []);
-
-  const giveFocusBack = useCallback(() => {
+    if (open) return;
     const target = returnFocus.current;
     returnFocus.current = null;
     if (target?.isConnected) target.focus();
-    else frame.current?.blur();
+  }, [open]);
+
+  // The embed says `ready` in time, or the dock says it can't be reached, and closes the frame:
+  // a transparent frame left open would cover the window with nothing to close it.
+  useEffect(() => {
+    if (status !== 'loading' || external) return;
+    const timer = setTimeout(() => {
+      setStatus('unreachable');
+      hide();
+    }, ASSISTANT_READY_TIMEOUT_MS);
+    return () => clearTimeout(timer);
+  }, [status, external, hide]);
+
+  const show = useCallback(() => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && active !== frame.current && active !== document.body)
+      returnFocus.current = active;
+    setOpen(true);
+    setOpenRequest((previous) => previous + 1);
   }, []);
+
+  // Unreachable, the button loads the embed again rather than opening an empty frame.
+  const onOpen = useCallback(() => {
+    if (status === 'unreachable') {
+      setStatus('loading');
+      setLoad((previous) => previous + 1);
+      return;
+    }
+    show();
+  }, [status, show]);
 
   useAssistantBridge({
     frame,
@@ -105,10 +119,9 @@ function ConnectedDock({
     },
     registry,
     load,
-    focusRequest,
+    openRequest,
     onReady: () => setStatus('ready'),
-    onSize: setHeight,
-    onClose: giveFocusBack,
+    onClose: hide,
   });
 
   return (
@@ -116,25 +129,18 @@ function ConnectedDock({
       name={assistant.name}
       openUrl={openUrl}
       external={external}
+      open={open}
       status={status}
-      onFocusRequest={takeFocus}
-      onRetry={() => {
-        setStatus('loading');
-        setHeight(0);
-        setLoad((previous) => previous + 1);
-      }}
+      onOpen={onOpen}
     >
       {!external && (
         <iframe
           key={load}
           ref={frame}
-          src={src}
+          src={assistant.embedUrl}
           title={m.frameTitle(assistant.name)}
           allow={FRAME_ALLOW}
           sandbox={FRAME_SANDBOX}
-          // As tall as the embed says; transparent around what it shows.
-          style={{ height }}
-          onError={() => setStatus('unreachable')}
         />
       )}
     </AssistantDockView>

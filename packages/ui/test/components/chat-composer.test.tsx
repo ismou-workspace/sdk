@@ -53,6 +53,13 @@ describe('ChatComposer', () => {
     expect(document.activeElement).toBe(input);
   });
 
+  it('draws its send button with the icon it is given', () => {
+    renderComposer({ sendIcon: <svg data-testid="send-icon" /> });
+
+    const send = screen.getByRole('button', { name: 'Send' });
+    expect(send.querySelector('[data-testid="send-icon"]')).not.toBeNull();
+  });
+
   it('sends nothing while the text is empty', () => {
     const { onSubmit, input } = renderComposer({ value: '   ' });
 
@@ -253,5 +260,45 @@ describe('ChatComposer dictation', () => {
 
     await waitFor(() => expect(onError).toHaveBeenCalledOnce());
     expect(screen.getByRole('button', { name: 'Dictate' })).toBeTruthy();
+  });
+});
+
+describe('ChatComposer tools', () => {
+  it('shows its tools beside the text of a bar, and hides them while the answer is written', () => {
+    const tools = <button type="button">Attach</button>;
+    const { rerender } = render(
+      <ChatComposer
+        layout="bar"
+        value=""
+        onValueChange={() => {}}
+        onSubmit={() => {}}
+        placeholder="Message"
+        tools={tools}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Attach' })).toBeTruthy();
+
+    rerender(
+      <ChatComposer
+        layout="bar"
+        value=""
+        onValueChange={() => {}}
+        onSubmit={() => {}}
+        onStop={() => {}}
+        placeholder="Message"
+        tools={tools}
+        running
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Attach' })).toBeNull();
+  });
+
+  it('shows its tools in a conversation, on the row of the text', () => {
+    renderComposer({ tools: <button type="button">Attach</button> });
+
+    const attach = screen.getByRole('button', { name: 'Attach' });
+    expect(attach.closest('[data-slot="chat-composer"]')).not.toBeNull();
+    expect(attach.parentElement?.contains(screen.getByRole('textbox'))).toBe(false);
+    expect(attach.parentElement?.parentElement?.contains(screen.getByRole('textbox'))).toBe(true);
   });
 });

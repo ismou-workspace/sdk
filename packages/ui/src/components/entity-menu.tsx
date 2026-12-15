@@ -61,7 +61,7 @@ export interface EntityMenuProps {
   /** Accessible name of the menu and of its `EntityMenuButton`, e.g. "Actions for Ada". */
   label: string;
   /** What the account may do with the entity; an empty list leaves the entity without a menu. */
-  actions: EntityMenuAction[];
+  actions: readonly EntityMenuAction[];
   /**
    * The entity's element (a row, a sidebar item): right-clicking it, or pressing the context-menu
    * key while it is focused, opens the menu. It must accept a ref and event handlers.

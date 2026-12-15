@@ -10,7 +10,7 @@ export function Spinner({ className, ...props }: React.ComponentProps<typeof Cir
       data-slot="spinner"
       role="status"
       aria-label={t.common.loading}
-      className={cn('size-4 animate-spin text-muted-foreground', className)}
+      className={cn('size-4 motion-safe:animate-spin text-muted-foreground', className)}
       {...props}
     />
   );

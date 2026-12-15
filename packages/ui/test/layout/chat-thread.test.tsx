@@ -51,4 +51,35 @@ describe('ChatThread', () => {
     expect(screen.getByText('Hello')).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Message' })).toBeTruthy();
   });
+
+  it('keeps its header sticky above the messages, in the scrolling thread', () => {
+    render(
+      <ChatThread header={<p>Ada, the gardener</p>} composer={<textarea aria-label="Message" />}>
+        <p>Hello</p>
+      </ChatThread>,
+    );
+
+    const header = screen.getByText('Ada, the gardener');
+    const message = screen.getByText('Hello');
+    expect(header.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const sticky = header.closest('[data-slot="chat-thread-header"]');
+    expect(sticky?.className).toContain('sticky');
+    expect(sticky?.className).toContain('top-0');
+    expect(sticky?.className).toContain('from-panel');
+    expect(sticky?.closest('.overflow-y-auto')).not.toBeNull();
+  });
+
+  it('keeps its composer sticky to the bottom of the thread, the messages under it', () => {
+    const { container } = render(
+      <ChatThread composer={<textarea aria-label="Message" />}>
+        <p>Hello</p>
+      </ChatThread>,
+    );
+
+    const footer = container.querySelector('[data-slot="chat-thread-composer"]');
+    expect(footer?.className).toContain('sticky');
+    expect(footer?.className).toContain('bottom-0');
+    expect(footer?.contains(screen.getByRole('textbox', { name: 'Message' }))).toBe(true);
+    expect(footer?.closest('.overflow-y-auto')).not.toBeNull();
+  });
 });

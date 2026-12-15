@@ -6,6 +6,7 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { DROP_TARGET_CLASS_NAME, type DropState } from '../components/drag-and-drop.tsx';
 import { SectionLabel } from '../components/section-label.tsx';
 import { cn } from '../lib/cn.ts';
+import { useSlidingIndicator } from '../lib/use-sliding-indicator.ts';
 import { useSidebarCollapsed } from './app-frame-context.ts';
 
 /** The text an item shows (its label), without its icon and its badge. */
@@ -32,16 +33,42 @@ export interface SidebarNavProps extends React.ComponentProps<'nav'> {
   label?: string;
 }
 
-/** The app's navigation, placed in `AppFrame`'s `navigation` slot. Holds sections or items. */
+/** The selected item, which the pill slides to (see `useSlidingIndicator`). */
+const SELECTED_ITEM = '[data-slot="sidebar-nav-item"][data-active]';
+
+/**
+ * The app's navigation, placed in `AppFrame`'s `navigation` slot. Holds sections or items. The
+ * selected item's background is one pill that slides from item to item, as the segmented control's.
+ */
 export function SidebarNav({ label, className, children, ...props }: SidebarNavProps) {
   const t = useSharedMessages();
+  const listRef = useRef<HTMLElement>(null);
+  const { box, animate } = useSlidingIndicator(listRef, SELECTED_ITEM);
   return (
     <nav
+      ref={listRef}
       data-slot="sidebar-nav"
+      // Once measured, the pill draws the selected item's background, instead of the item itself.
+      data-indicator={box ? '' : undefined}
       aria-label={label ?? t.ui.sidebarNav.label}
-      className={cn('flex flex-col gap-5', className)}
+      className={cn('group/sidebar relative flex flex-col gap-5', className)}
       {...props}
     >
+      {box && (
+        <span
+          aria-hidden
+          data-slot="sidebar-nav-indicator"
+          className={cn(
+            'pointer-events-none absolute top-0 left-0 rounded-md bg-panel shadow-xs shadow-foreground/2',
+            animate && 'transition-all duration-200 ease-out motion-reduce:transition-none',
+          )}
+          style={{
+            translate: `${box.x}px ${box.y}px`,
+            width: box.width,
+            height: box.height,
+          }}
+        />
+      )}
       {children}
     </nav>
   );
@@ -91,6 +118,8 @@ export function SidebarNavSection({
 export interface SidebarNavItemProps extends React.ComponentProps<'button'> {
   /** Leading icon (a Phosphor icon): drawn regular, and in its `fill` weight while active. */
   icon?: React.ReactNode;
+  /** The icon's box: 20px for an icon, 28px for an agent's mascot, which reads better larger. */
+  iconSize?: 'default' | 'large';
   /** A different icon while active, when the filled version of `icon` is not the right mark. */
   activeIcon?: React.ReactNode;
   /**
@@ -157,6 +186,7 @@ const LEVEL_TOGGLE_OFFSET = [
  */
 export function SidebarNavItem({
   icon,
+  iconSize = 'default',
   activeIcon,
   active = false,
   badge,
@@ -198,17 +228,24 @@ export function SidebarNavItem({
         aria-describedby={hasBadge ? badgeId : undefined}
         {...(asChild ? {} : { type: 'button' as const })}
         className={cn(
-          'group/nav-item flex h-8 w-full min-w-0 items-center gap-2.5 whitespace-nowrap rounded-md pr-2.5 text-left text-sidebar-foreground text-sm outline-none transition-colors',
+          'group/nav-item flex h-10 w-full min-w-0 items-center gap-3 whitespace-nowrap rounded-md pr-3 text-left text-base text-sidebar-foreground outline-none transition-colors',
           LEVEL_PADDING[depth],
           'hover:bg-panel/60 hover:text-foreground',
           'focus-ring',
-          // The current item is a white pill lifted off the canvas, its icon in the primary.
+          // The current item is a white pill lifted off the canvas, its icon in the primary; the
+          // pill of its `SidebarNav` draws it instead once measured.
           'data-[active]:bg-panel data-[active]:font-medium data-[active]:text-foreground data-[active]:shadow-xs data-[active]:shadow-foreground/2 data-[active]:hover:bg-panel',
+          'group-data-indicator/sidebar:data-[active]:bg-transparent group-data-indicator/sidebar:data-[active]:shadow-none group-data-indicator/sidebar:data-[active]:hover:bg-transparent',
           DROP_TARGET_CLASS_NAME,
-          "[&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
-          // The rail: as wide as its icon and padding, the label cut out of sight past them (it
-          // stays the item's accessible name).
-          collapsed && 'mx-auto w-9 overflow-hidden',
+          "[&_svg:not([class*='size-'])]:size-5 [&_svg]:shrink-0",
+          // The rail: a 40px square, its icon centred in it, the label pushed past its edge and cut
+          // off (it stays the item's accessible name). The padding centres the icon: 10px for a 20px
+          // icon, 6px for a 28px one.
+          collapsed &&
+            cn(
+              'mx-auto size-10 justify-start overflow-hidden pr-0',
+              iconSize === 'large' ? 'pl-1.5' : 'pl-2.5',
+            ),
           className,
         )}
         {...props}
@@ -217,7 +254,9 @@ export function SidebarNavItem({
           <span
             aria-hidden
             className={cn(
-              'flex text-muted-foreground transition-colors group-hover/nav-item:text-foreground',
+              // A box of the icon's size, its content (an icon, an agent's mascot) centred in it.
+              'flex shrink-0 items-center justify-center text-muted-foreground transition-colors group-hover/nav-item:text-foreground',
+              iconSize === 'large' ? 'size-7' : 'size-5',
               active && 'text-primary group-hover/nav-item:text-primary',
               // The caret takes the icon's place while the row is hovered or focused with the keyboard.
               expandable &&
@@ -260,7 +299,7 @@ export function SidebarNavItem({
           title={expandLabel}
           onClick={() => onExpandedChange(!expanded)}
           className={cn(
-            'absolute top-1.5 flex size-5 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring',
+            'absolute top-2.5 flex size-5 items-center justify-center rounded-sm text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-ring',
             // Shown with the row's hover or keyboard focus, at once: it swaps places with the icon.
             'opacity-0 group-has-focus-visible/nav-row:opacity-100 group-hover/nav-row:opacity-100 [@media(hover:none)]:opacity-100',
             LEVEL_TOGGLE_OFFSET[depth],

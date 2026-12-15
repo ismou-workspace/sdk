@@ -1,12 +1,19 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
-import { CaretRightIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react';
+import {
+  CaretRightIcon,
+  DotsThreeVerticalIcon,
+  MagnifyingGlassIcon,
+  XIcon,
+} from '@phosphor-icons/react';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import * as React from 'react';
+import type { PaletteColor } from '../brand/app-brands.ts';
 import { useSidebarCollapsed } from '../layout/app-frame-context.ts';
 import { cn } from '../lib/cn.ts';
 import { isModShortcut, modShortcutAria } from '../lib/keyboard.ts';
 import { Button } from './button.tsx';
 import { DialogOverlay } from './dialog.tsx';
+import { EntityMenu, type EntityMenuAction } from './entity-menu.tsx';
 import { Identity } from './identity.tsx';
 import { SectionLabel } from './section-label.tsx';
 import { ShortcutHint } from './shortcut-hint.tsx';
@@ -25,6 +32,12 @@ export interface SearchPaletteItem {
   details?: readonly React.ReactNode[];
   /** Opens it (navigates). The palette closes after. */
   onSelect: () => void;
+  /**
+   * What may be done with it, in a menu on its row (the `EntityMenu` of the entity): a right-click
+   * on the row, the search bar's "more" button, or the context-menu key (Shift F10) while it is the
+   * highlighted result. Choosing an action leaves the palette open.
+   */
+  actions?: readonly EntityMenuAction[];
 }
 
 /** The things of one kind (Folders, Files), under its heading. */
@@ -71,6 +84,8 @@ export interface SearchPaletteProps {
   shortcut?: boolean;
   /** Told when the palette opens and closes. */
   onOpenChange?: (open: boolean) => void;
+  /** The app's colour, which the palette takes (it is drawn apart from the page). */
+  primary?: PaletteColor;
 }
 
 /** A text compared the way people type it: lower case, without accents. */
@@ -134,10 +149,17 @@ function Highlighted({ text, query }: { text: string; query: string }) {
   return parts;
 }
 
+/** The menu of a result's actions: named after the result, as its entity's menu is. */
+interface ResultMenu {
+  label: string;
+  actions: readonly EntityMenuAction[];
+}
+
 /** An option of the list: a result, or the line opening every result. */
 interface PaletteOption {
   id: string;
   onSelect: () => void;
+  menu?: ResultMenu;
 }
 
 function FilterChip({
@@ -183,19 +205,15 @@ function FilterChip({
   );
 }
 
-function OptionRow({
-  id,
-  active,
-  onActivate,
-  onSelect,
-  children,
-}: {
+interface OptionRowProps {
   id: string;
   active: boolean;
   onActivate: () => void;
   onSelect: () => void;
   children: React.ReactNode;
-}) {
+}
+
+function OptionRow({ id, active, onActivate, onSelect, children }: OptionRowProps) {
   return (
     // The input keeps the focus: rows are options it points at (`aria-activedescendant`).
     // biome-ignore lint/a11y/useFocusableInteractive: an option of a combobox, chosen from its input.
@@ -223,6 +241,21 @@ function OptionRow({
 }
 
 /**
+ * A result, its actions in a menu on its row: a right-click opens it, and so does the palette's
+ * keyboard route (see `SearchPalette`). The listbox owns only options and groups, so no button
+ * goes in it: the menu wraps the option, and its button stands in the search bar.
+ */
+function ResultRow({ menu, ...option }: OptionRowProps & { menu?: ResultMenu }) {
+  const row = <OptionRow {...option} />;
+  if (!menu) return row;
+  return (
+    <EntityMenu label={menu.label} actions={menu.actions}>
+      <div>{row}</div>
+    </EntityMenu>
+  );
+}
+
+/**
  * Search across an app, from its sidebar: an input-looking button (⌘K / Ctrl K) opening a
  * palette over the page. Its search bar on top; under it, chips narrowing the results to one
  * kind (with their counts), then the results grouped by kind, the words searched marked in
@@ -243,6 +276,7 @@ export function SearchPalette({
   onSeeAll,
   shortcut = true,
   onOpenChange,
+  primary,
 }: SearchPaletteProps) {
   const t = useSharedMessages();
   const m = t.ui.searchPalette;
@@ -278,8 +312,16 @@ export function SearchPalette({
   }, [shortcut, setOpen]);
 
   const shownGroups = groups.filter((group) => group.items.length > 0);
+  const menuOf = (item: SearchPaletteItem): ResultMenu | undefined =>
+    item.actions?.length
+      ? { label: t.common.actionsFor(item.title), actions: item.actions }
+      : undefined;
   const options: PaletteOption[] = shownGroups.flatMap((group) =>
-    group.items.map((item) => ({ id: `${group.id}:${item.id}`, onSelect: item.onSelect })),
+    group.items.map((item) => ({
+      id: `${group.id}:${item.id}`,
+      onSelect: item.onSelect,
+      menu: menuOf(item),
+    })),
   );
   if (onSeeAll && trimmed && shownGroups.length > 0)
     options.push({ id: 'see-all', onSelect: () => onSeeAll(trimmed) });
@@ -303,6 +345,26 @@ export function SearchPalette({
     option.onSelect();
   };
 
+  const activeMenu = options[active]?.menu;
+  // The actions of the active result open as a right-click on its row would: the input keeps the
+  // focus, so the menu is opened from the palette, on the row the arrow keys point at.
+  const openActiveMenu = () => {
+    const element = list.current?.querySelector<HTMLElement>(
+      `[id="${CSS.escape(optionId(active))}"]`,
+    );
+    if (!element) return;
+    const { left, bottom } = element.getBoundingClientRect();
+    element.dispatchEvent(
+      new MouseEvent('contextmenu', {
+        bubbles: true,
+        cancelable: true,
+        button: 2,
+        clientX: left,
+        clientY: bottom + 4,
+      }),
+    );
+  };
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
@@ -312,25 +374,32 @@ export function SearchPalette({
     } else if (event.key === 'Enter' && !event.nativeEvent.isComposing) {
       event.preventDefault();
       choose(options[active]);
+    } else if (
+      activeMenu &&
+      (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey))
+    ) {
+      event.preventDefault();
+      openActiveMenu();
     }
   };
 
   const showFilters = Boolean(trimmed && filters && filters.length > 1 && onFilterChange);
   const showsSomething = showFilters || options.length > 0 || Boolean(trimmed) || failed;
   let index = -1;
-  const row = (option: { id: string; onSelect: () => void }, content: React.ReactNode) => {
+  const row = (option: PaletteOption, content: React.ReactNode) => {
     index += 1;
     const at = index;
     return (
-      <OptionRow
+      <ResultRow
         key={option.id}
         id={optionId(at)}
         active={at === active}
         onActivate={() => at !== active && setActiveIndex(at)}
         onSelect={() => choose(option)}
+        menu={option.menu}
       >
         {content}
-      </OptionRow>
+      </ResultRow>
     );
   };
 
@@ -346,7 +415,7 @@ export function SearchPalette({
           className={cn(
             'flex h-9 w-full min-w-0 items-center gap-2 rounded-md bg-panel px-3 text-left text-muted-foreground text-sm shadow-xs shadow-foreground/2 outline-none transition-colors hover:text-foreground focus-ring',
             // The collapsed sidebar's rail: the magnifier alone.
-            collapsed && 'size-9 justify-center px-0',
+            collapsed && "size-10 justify-center px-0 [&_svg:not([class*='size-'])]:size-5",
           )}
         >
           <MagnifyingGlassIcon aria-hidden className="size-4 shrink-0" />
@@ -358,6 +427,7 @@ export function SearchPalette({
         <DialogOverlay />
         <DialogPrimitive.Content
           data-slot="search-palette"
+          data-primary={primary}
           aria-describedby={undefined}
           onEscapeKeyDown={(event) => {
             // Escape clears the search first, then closes.
@@ -370,7 +440,7 @@ export function SearchPalette({
             // Spans the screen's height so the results can grow, but only its two cards take
             // clicks: a click beside them falls on the overlay, which closes the palette.
             'pointer-events-none fixed inset-x-0 top-0 bottom-0 z-50 mx-auto flex w-full max-w-2xl flex-col gap-2 px-4 py-4 outline-none sm:py-20',
-            'data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-200 data-[state=closed]:animate-out data-[state=open]:animate-in',
+            'motion-safe:data-[state=open]:animate-menu-in motion-safe:data-[state=closed]:animate-menu-out',
           )}
         >
           <DialogPrimitive.Title className="sr-only">{placeholder}</DialogPrimitive.Title>
@@ -396,6 +466,22 @@ export function SearchPalette({
               onKeyDown={onKeyDown}
               className="h-full min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
             />
+            {activeMenu && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                aria-label={activeMenu.label}
+                title={t.common.moreActions}
+                aria-haspopup="menu"
+                // Pressing it keeps the focus in the search, as the rows do.
+                onPointerDown={(event) => event.preventDefault()}
+                onClick={openActiveMenu}
+                className="text-muted-foreground"
+              >
+                <DotsThreeVerticalIcon />
+              </Button>
+            )}
             {query && (
               <Button
                 variant="ghost"
@@ -464,7 +550,11 @@ export function SearchPalette({
                     </SectionLabel>
                     {group.items.map((item) =>
                       row(
-                        { id: `${group.id}:${item.id}`, onSelect: item.onSelect },
+                        {
+                          id: `${group.id}:${item.id}`,
+                          onSelect: item.onSelect,
+                          menu: menuOf(item),
+                        },
                         <Identity
                           media={item.media}
                           title={<Highlighted text={item.title} query={trimmed} />}

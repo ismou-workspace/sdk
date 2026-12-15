@@ -70,6 +70,115 @@ describe('SearchPalette', () => {
     expect(screen.queryByRole('group', { name: 'Show results of' })).toBeNull();
   });
 
+  it("takes the app's colour on its panel", () => {
+    render(
+      <SearchPalette
+        query="widget"
+        onQueryChange={() => {}}
+        groups={RESULTS}
+        primary="green"
+        placeholder="Search in Drive"
+      />,
+    );
+    openPalette();
+
+    expect(
+      document.querySelector('[data-slot="search-palette"]')?.getAttribute('data-primary'),
+    ).toBe('green');
+  });
+
+  it('offers the actions of a result from the search bar, the listbox holding no button', async () => {
+    const openInTab = vi.fn();
+    render(
+      <SearchPalette
+        query="widget"
+        onQueryChange={() => {}}
+        groups={[
+          {
+            id: 'folders',
+            label: 'Folders',
+            items: [
+              {
+                id: 'f1',
+                title: 'Widgets',
+                onSelect: openFolder,
+                actions: [{ id: 'tab', label: 'Open in a new tab', onSelect: openInTab }],
+              },
+            ],
+          },
+        ]}
+        placeholder="Search in Drive"
+      />,
+    );
+    const input = openPalette();
+
+    // The listbox owns only its options and groups: no control inside it.
+    const listbox = screen.getByRole('listbox');
+    const option = screen.getByRole('option', { name: /Widgets/ });
+    expect(listbox.querySelector('button')).toBeNull();
+
+    // The button for mouse users stands in the search bar, acting on the highlighted result.
+    fireEvent.click(screen.getByRole('button', { name: 'Actions for Widgets' }));
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Open in a new tab' }));
+    expect(openInTab).toHaveBeenCalledOnce();
+    // The results keep their keys: the arrow keys and Enter still choose from the list.
+    expect(input.getAttribute('aria-activedescendant')).toBe(option.id);
+  });
+
+  it('opens the actions of the highlighted result with the context-menu key or Shift F10', async () => {
+    const openInTab = vi.fn();
+    const copyLink = vi.fn();
+    render(
+      <SearchPalette
+        query="widget"
+        onQueryChange={() => {}}
+        groups={[
+          {
+            id: 'folders',
+            label: 'Folders',
+            items: [
+              {
+                id: 'f1',
+                title: 'Widgets',
+                onSelect: openFolder,
+                actions: [{ id: 'tab', label: 'Open in a new tab', onSelect: openInTab }],
+              },
+              {
+                id: 'f2',
+                title: 'Widget kit',
+                onSelect: openFolder,
+                actions: [{ id: 'link', label: 'Copy link', onSelect: copyLink }],
+              },
+            ],
+          },
+        ]}
+        placeholder="Search in Drive"
+      />,
+    );
+    const input = openPalette();
+
+    fireEvent.keyDown(input, { key: 'ContextMenu' });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Open in a new tab' }));
+    expect(openInTab).toHaveBeenCalledOnce();
+
+    // The arrow key moves to the next result, whose actions Shift F10 opens.
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'F10', shiftKey: true });
+    fireEvent.click(await screen.findByRole('menuitem', { name: 'Copy link' }));
+    expect(copyLink).toHaveBeenCalledOnce();
+    expect(openFolder).not.toHaveBeenCalled();
+  });
+
+  it('leaves the context-menu key alone on a result with no actions', () => {
+    render(<Search />);
+    const input = openPalette();
+    fireEvent.change(input, { target: { value: 'widget' } });
+
+    // Not prevented: the browser keeps its own menu, and the palette opens none of its own.
+    expect(fireEvent.keyDown(input, { key: 'ContextMenu' })).toBe(true);
+    expect(screen.queryByRole('menu')).toBeNull();
+  });
+
   it('opens on Ctrl K and Meta K', () => {
     render(<Search />);
 

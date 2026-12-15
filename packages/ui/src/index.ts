@@ -58,7 +58,14 @@ export {
   AssistantDock,
   type AssistantDockProps,
   type AssistantDockStatus,
+  AssistantFab,
+  type AssistantFabProps,
 } from './components/assistant-dock.tsx';
+export {
+  AssistantMascot,
+  AssistantPanel,
+  type AssistantPanelProps,
+} from './components/assistant-panel.tsx';
 export { AttachmentChip, type AttachmentChipProps } from './components/attachment-chip.tsx';
 export { Avatar, AvatarFallback } from './components/avatar.tsx';
 export {
@@ -100,10 +107,12 @@ export {
   CardTitle,
 } from './components/card.tsx';
 export {
-  ChatActivity,
-  type ChatActivityProps,
   ChatActivityStep,
   type ChatActivityStepProps,
+  ChatStatus,
+  type ChatStatusProps,
+  ChatTyping,
+  type ChatTypingProps,
 } from './components/chat-activity.tsx';
 export {
   ChatComposer,
@@ -114,11 +123,8 @@ export {
 export {
   ChatBubble,
   ChatMessage,
-  ChatMessageAction,
-  type ChatMessageActionProps,
-  ChatMessageActions,
-  type ChatMessageActionsProps,
   type ChatMessageProps,
+  ChatReply,
 } from './components/chat-message.tsx';
 export { Checkbox } from './components/checkbox.tsx';
 export { CheckboxField, type CheckboxFieldProps } from './components/checkbox-field.tsx';
@@ -131,6 +137,12 @@ export {
 } from './components/code.tsx';
 export { CodeInput, type CodeInputProps } from './components/code-input.tsx';
 export { ColorDot, type ColorDotProps, PALETTE_COLORS } from './components/color-dot.tsx';
+export {
+  ContextMenu,
+  type ContextMenuAction,
+  type ContextMenuChoice,
+  type ContextMenuProps,
+} from './components/context-menu.tsx';
 export { CornerMark, type CornerMarkProps } from './components/corner-mark.tsx';
 export { DateRangeField, type DateRangeFieldProps } from './components/date-range-field.tsx';
 export {

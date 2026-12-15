@@ -84,15 +84,18 @@ export const sharedEn = {
       another: 'Another one',
     },
     assistantDock: {
-      /** What its composer invites to write, and the link to it when it can't be framed. */
+      /** The button opening the assistant, and the link to it when it can't be framed. */
       ask: (name: string) => `Ask ${name}`,
-      /** The dock, as a region of the page. */
+      /** The frame of the assistant's page, as a region of the page. */
       label: (name: string) => `${name}, the assistant`,
       /** The title of the frame holding the assistant's page. */
       frameTitle: (name: string) => `${name}, the assistant`,
-      openIn: (name: string) => `Open in ${name}`,
-      loading: (name: string) => `Loading ${name}`,
+      /** The button, once the assistant does not answer. */
       unreachable: (name: string) => `Unable to reach ${name}`,
+    },
+    assistantPanel: {
+      /** The panel's accessible name. */
+      label: 'Assistant',
     },
     attachmentChip: {
       remove: (name: string) => `Remove ${name}`,

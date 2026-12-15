@@ -72,7 +72,16 @@ describe('bridge messages', () => {
     expect(parseEmbedMessage({ ...ready, version: ASSISTANT_BRIDGE_VERSION + 1 })).toBeUndefined();
     expect(parseEmbedMessage({ ...ready, channel: 'other' })).toBeUndefined();
     expect(parseEmbedMessage('ready')).toBeUndefined();
-    expect(parseEmbedMessage(assistantMessage({ type: 'focus' }))).toBeUndefined();
+    expect(parseEmbedMessage(assistantMessage({ type: 'open' }))).toBeUndefined();
+  });
+
+  it('let the host ask the embed to open its panel, and the embed say it closed', () => {
+    const open = assistantMessage({ type: 'open' });
+    const close = assistantMessage({ type: 'close' });
+    expect(parseHostMessage(open)).toEqual(open);
+    expect(parseEmbedMessage(close)).toEqual(close);
+    expect(parseEmbedMessage(open)).toBeUndefined();
+    expect(parseHostMessage(close)).toBeUndefined();
   });
 
   it('keep values within their size', () => {
@@ -81,14 +90,9 @@ describe('bridge messages', () => {
     expect(parseEmbedMessage(run)).toBeUndefined();
   });
 
-  it('say how tall the embed is, within the frame limit', () => {
-    const size = assistantMessage({ type: 'size', height: 56 });
-    expect(parseEmbedMessage(size)).toEqual(size);
-    expect(parseEmbedMessage({ ...size, height: -1 })).toBeUndefined();
-    expect(parseEmbedMessage({ ...size, height: 12.5 })).toBeUndefined();
-    expect(
-      parseEmbedMessage({ ...size, height: ASSISTANT_LIMITS.frameHeight + 1 }),
-    ).toBeUndefined();
+  it('no longer size the frame: the embed is the window while open', () => {
+    const size = { ...assistantMessage({ type: 'ready' }), type: 'size', height: 56 };
+    expect(parseEmbedMessage(size)).toBeUndefined();
   });
 });
 

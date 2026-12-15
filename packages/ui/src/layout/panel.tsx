@@ -44,7 +44,9 @@ export function Panel({
     >
       {scroll ? (
         // Its content ends past the assistant's bar, when one floats over the panels.
-        <div className="h-full overflow-y-auto pb-(--frame-clearance)">{children}</div>
+        <div className="scrollbar-quiet h-full overflow-y-auto pb-(--frame-clearance)">
+          {children}
+        </div>
       ) : (
         children
       )}

@@ -1,28 +1,43 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ChatActivity, ChatActivityStep } from '../../src/components/chat-activity.tsx';
+import { ChatActivityStep, ChatStatus, ChatTyping } from '../../src/components/chat-activity.tsx';
 
 afterEach(cleanup);
 
-describe('ChatActivity', () => {
-  it('tells what it is doing under its line while it goes on', () => {
-    const { rerender } = render(
-      <ChatActivity title="Working 5s" active current="Searched “weather in Lyon”">
-        <ChatActivityStep icon={null} title="Searched “weather in Lyon”" status="running" />
-      </ChatActivity>,
+describe('ChatStatus', () => {
+  it('shows the step the answer is on, shimmering, beside its mark', () => {
+    render(<ChatStatus icon={<span>Mascot</span>}>Searched “weather in Lyon”</ChatStatus>);
+
+    const status = screen.getByRole('status');
+    expect(status.textContent).toContain('Searched “weather in Lyon”');
+    expect(status.querySelector('[data-slot="chat-status-icon"]')?.textContent).toBe('Mascot');
+    expect(screen.getByText('Searched “weather in Lyon”').className).toContain('text-shimmer');
+  });
+
+  it('shows no mark when it is given none', () => {
+    const { container } = render(<ChatStatus>Working</ChatStatus>);
+
+    expect(container.querySelector('[data-slot="chat-status-icon"]')).toBeNull();
+  });
+});
+
+describe('ChatTyping', () => {
+  it('is a bubble of three dots, named for the people who cannot see them', () => {
+    const { container } = render(<ChatTyping label="Thinking…" />);
+
+    expect(screen.getByRole('status', { name: 'Thinking…' })).toBeTruthy();
+    expect(container.querySelectorAll('[data-slot="chat-typing"] > span')).toHaveLength(3);
+  });
+});
+
+describe('ChatActivityStep', () => {
+  it('lists one step of an answer, with its status', () => {
+    const { container } = render(
+      <ChatActivityStep icon={null} title="Searched “weather in Lyon”" status="done" />,
     );
 
-    expect(screen.getByRole('button').textContent).toContain('Working 5s');
-    expect(document.querySelector('[data-slot="chat-activity-current"]')?.textContent).toBe(
-      'Searched “weather in Lyon”',
-    );
-
-    rerender(
-      <ChatActivity title="Worked for 1m 32s" current="Searched “weather in Lyon”">
-        <ChatActivityStep icon={null} title="Searched “weather in Lyon”" status="done" />
-      </ChatActivity>,
-    );
-    expect(screen.getByRole('button').textContent).toContain('Worked for 1m 32s');
-    expect(document.querySelector('[data-slot="chat-activity-current"]')).toBeNull();
+    const step = container.querySelector('[data-slot="chat-activity-step"]');
+    expect(step?.textContent).toContain('Searched “weather in Lyon”');
+    expect(step?.getAttribute('data-status')).toBe('done');
   });
 });

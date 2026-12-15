@@ -37,7 +37,7 @@ export function Tooltip({ label, side = 'top', children }: TooltipProps) {
           data-slot="tooltip"
           side={side}
           sideOffset={6}
-          className="fade-in-0 zoom-in-95 data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 z-50 origin-(--radix-tooltip-content-transform-origin) animate-in rounded-md border bg-popover px-2.5 py-1 font-medium text-popover-foreground text-xs shadow-md data-[state=closed]:animate-out"
+          className="z-50 origin-(--radix-tooltip-content-transform-origin) motion-safe:data-[state=delayed-open]:animate-menu-in motion-safe:data-[state=instant-open]:animate-menu-in motion-safe:data-[state=closed]:animate-tooltip-out rounded-md border bg-popover px-2.5 py-1 font-medium text-popover-foreground text-xs shadow-md"
         >
           {label}
         </TooltipPrimitive.Content>

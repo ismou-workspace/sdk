@@ -63,7 +63,7 @@ export function SegmentedControl<Value extends string>({
           data-slot="segmented-control-indicator"
           className={cn(
             'pointer-events-none absolute top-0 left-0 rounded-md bg-panel shadow-xs',
-            animate && 'transition-all duration-300 ease-out motion-reduce:transition-none',
+            animate && 'transition-all duration-200 ease-out motion-reduce:transition-none',
           )}
           style={{
             translate: `${box.x}px ${box.y}px`,

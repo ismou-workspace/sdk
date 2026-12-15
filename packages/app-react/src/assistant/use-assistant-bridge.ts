@@ -24,22 +24,20 @@ export interface AssistantBridgeOptions {
   /** Each load of the frame: the embed says `ready` again. */
   load: number;
   /**
-   * Each new value asks the embed to focus its composer (the assistant's shortcut, on the page):
-   * at once, or as soon as it is ready. None, or 0, asks nothing.
+   * Each new value asks the embed to open its panel: at once, or as soon as it is ready. None, or
+   * 0, asks nothing.
    */
-  focusRequest?: number;
+  openRequest?: number;
   /** The embed said `ready`. */
   onReady: () => void;
-  /** The embed's height, in CSS pixels: the frame takes it. */
-  onSize: (height: number) => void;
-  /** Escape, or the assistant's shortcut, inside the frame: the focus goes back to the page. */
+  /** The embed's panel closed: the page hides the frame. */
   onClose: () => void;
 }
 
 /**
  * The host's side of the assistant bridge (see `docs/architecture/assistant.md`): answers the
  * embed's `ready` with `hello`, sends what the page shows on each change, runs the actions the
- * embed asks for, sizes its frame as the embed says, and trusts only its frame, from the
+ * embed asks for, opens the embed's panel when asked, and trusts only its frame, from the
  * embed's origin.
  */
 export function useAssistantBridge({
@@ -48,21 +46,26 @@ export function useAssistantBridge({
   host,
   registry,
   load,
-  focusRequest = 0,
+  openRequest = 0,
   onReady,
-  onSize,
   onClose,
 }: AssistantBridgeOptions): void {
   const ready = useRef(false);
-  // A focus asked for before the embed was ready: sent once it is.
-  const focusPending = useRef(false);
-  const latest = useRef({ host, registry, onReady, onSize, onClose });
-  latest.current = { host, registry, onReady, onSize, onClose };
+  // An open asked for before the embed was ready: sent once it is.
+  const openPending = useRef(false);
+  const latest = useRef({ host, registry, onReady, onClose });
+  latest.current = { host, registry, onReady, onClose };
+
+  // A new frame load: the embed says `ready` again. Declared before the listener's effect, which
+  // runs after it when the registry changes too: the embed said `ready` once for this load, and
+  // a registry change must not forget that.
+  useEffect(() => {
+    ready.current = false;
+  }, [frame, embedUrl, load]);
 
   useEffect(() => {
     const origin = originOf(embedUrl);
     if (!origin) return;
-    ready.current = false;
 
     const post = (message: AssistantHostMessage) =>
       frame.current?.contentWindow?.postMessage(message, origin);
@@ -75,10 +78,13 @@ export function useAssistantBridge({
     };
 
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const unsubscribe = latest.current.registry?.subscribe(() => {
+    const unsubscribe = registry?.subscribe(() => {
       clearTimeout(timer);
       timer = setTimeout(sendContext, CONTEXT_DEBOUNCE_MS);
     });
+    // A registry given after the embed said `ready` (or a new one) is sent at once: nothing else
+    // would send it until the next change.
+    sendContext();
 
     const runAction = async (message: Extract<AssistantEmbedMessage, { type: 'run-action' }>) => {
       const { registry } = latest.current;
@@ -109,12 +115,9 @@ export function useAssistantBridge({
           ready.current = true;
           post(assistantMessage({ type: 'hello', host: current.host, title: document.title }));
           sendContext();
-          if (focusPending.current) post(assistantMessage({ type: 'focus' }));
-          focusPending.current = false;
+          if (openPending.current) post(assistantMessage({ type: 'open' }));
+          openPending.current = false;
           current.onReady();
-          return;
-        case 'size':
-          current.onSize(message.height);
           return;
         case 'run-action':
           if (ready.current) void runAction(message);
@@ -131,16 +134,16 @@ export function useAssistantBridge({
       unsubscribe?.();
       clearTimeout(timer);
     };
-  }, [frame, embedUrl, load]);
+  }, [frame, embedUrl, load, registry]);
 
-  // Asked for, the embed puts the focus in its composer.
+  // Asked for, the embed opens its panel.
   useEffect(() => {
-    if (!focusRequest) return;
+    if (!openRequest) return;
     const origin = originOf(embedUrl);
     if (!ready.current || !origin) {
-      focusPending.current = true;
+      openPending.current = true;
       return;
     }
-    frame.current?.contentWindow?.postMessage(assistantMessage({ type: 'focus' }), origin);
-  }, [focusRequest, frame, embedUrl]);
+    frame.current?.contentWindow?.postMessage(assistantMessage({ type: 'open' }), origin);
+  }, [openRequest, frame, embedUrl]);
 }

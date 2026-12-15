@@ -120,12 +120,14 @@ function fromEmbed(
 }
 
 describe('AssistantDock', () => {
-  it('loads the frame with the app, sandboxed, a bar standing for it meanwhile', async () => {
+  it('loads the frame with the app, sandboxed and hidden until the assistant opens', async () => {
     renderDock(launcherWith(ARTEMIS));
     await findFrame();
 
-    // It tells the embed the app's colour (blue, the default).
-    expect(frame().getAttribute('src')).toBe(`${ARTEMIS.embedUrl}?color=blue`);
+    expect(frame().getAttribute('src')).toBe(ARTEMIS.embedUrl);
+    expect(frame().closest('[data-slot="assistant-dock-frame"]')?.hasAttribute('hidden')).toBe(
+      true,
+    );
     expect(frame().getAttribute('allow')).toBe('microphone; clipboard-write');
     expect(frame().getAttribute('sandbox')?.split(' ')).toEqual([
       'allow-scripts',
@@ -135,8 +137,7 @@ describe('AssistantDock', () => {
       'allow-popups-to-escape-sandbox',
       'allow-downloads',
     ]);
-    expect(screen.getByLabelText('Loading Artemis')).toBeTruthy();
-    expect(screen.getByPlaceholderText('Ask Artemis')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ask Artemis' })).toBeTruthy();
   });
 
   it('answers the embed’s ready with this app and what the page shows', async () => {
@@ -177,7 +178,7 @@ describe('AssistantDock', () => {
       }),
       ORIGIN,
     );
-    expect(screen.queryByLabelText('Loading Artemis')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Ask Artemis' })).toBeTruthy();
   });
 
   it('runs the page’s actions for the embed, its input checked', async () => {
@@ -235,49 +236,88 @@ describe('AssistantDock', () => {
     expect(post).not.toHaveBeenCalled();
   });
 
-  it('sizes its frame as the embed says', async () => {
-    renderDock(launcherWith(ARTEMIS));
-    await findFrame();
-    fromEmbed(assistantMessage({ type: 'ready' }));
-
-    fromEmbed(assistantMessage({ type: 'size', height: 220 }));
-
-    expect(frame().style.height).toBe('220px');
-  });
-
-  it('gives the embed the focus on Ctrl J, and takes it back when the embed is done', async () => {
+  it('opens the frame on Ctrl J, the open sent once the embed is ready, and gives the focus back when it closes', async () => {
     renderDock(launcherWith(ARTEMIS));
     await findFrame();
     const post = vi.spyOn(frame().contentWindow as Window, 'postMessage');
     const before = screen.getByRole('button', { name: 'Before' });
     before.focus();
 
-    // Asked for before the embed is ready, the focus is sent once it is.
+    // Asked for before the embed is ready, the open is sent once it is.
     fireEvent.keyDown(window, { key: 'j', ctrlKey: true });
     expect(post).not.toHaveBeenCalled();
     fromEmbed(assistantMessage({ type: 'ready' }));
-    expect(post).toHaveBeenLastCalledWith(assistantMessage({ type: 'focus' }), ORIGIN);
-
-    fireEvent.keyDown(window, { key: 'j', ctrlKey: true });
-    expect(post).toHaveBeenCalledTimes(4);
-    expect(post).toHaveBeenLastCalledWith(assistantMessage({ type: 'focus' }), ORIGIN);
+    expect(post).toHaveBeenLastCalledWith(assistantMessage({ type: 'open' }), ORIGIN);
+    expect(frame().closest('[data-slot="assistant-dock-frame"]')?.hasAttribute('hidden')).toBe(
+      false,
+    );
+    expect(screen.queryByRole('button', { name: 'Ask Artemis' })).toBeNull();
 
     fromEmbed(assistantMessage({ type: 'close' }));
+    expect(frame().closest('[data-slot="assistant-dock-frame"]')?.hasAttribute('hidden')).toBe(
+      true,
+    );
     expect(document.activeElement).toBe(before);
   });
 
-  it('says the assistant can’t be reached when it isn’t ready in time, with a retry', async () => {
+  it('opens the frame from the button', async () => {
+    renderDock(launcherWith(ARTEMIS));
+    await findFrame();
+    const post = vi.spyOn(frame().contentWindow as Window, 'postMessage');
+    fromEmbed(assistantMessage({ type: 'ready' }));
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Artemis' }));
+
+    expect(post).toHaveBeenLastCalledWith(assistantMessage({ type: 'open' }), ORIGIN);
+  });
+
+  it('says the assistant can’t be reached when it isn’t ready in time, and loads it again when asked', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     renderDock(launcherWith(ARTEMIS));
     await findFrame();
     const first = frame();
 
     act(() => vi.advanceTimersByTime(10_000));
-    expect(screen.getByText('Unable to reach Artemis')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Unable to reach Artemis' }));
 
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(frame()).not.toBe(first);
-    expect(screen.getByLabelText('Loading Artemis')).toBeTruthy();
+    expect(frame().closest('[data-slot="assistant-dock-frame"]')?.hasAttribute('hidden')).toBe(
+      true,
+    );
+  });
+
+  it('closes the frame opened while loading when the assistant is unreachable in time', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    renderDock(launcherWith(ARTEMIS));
+    await findFrame();
+    const section = () => frame().closest('[data-slot="assistant-dock-frame"]');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Ask Artemis' }));
+    expect(section()?.hasAttribute('hidden')).toBe(false);
+
+    act(() => vi.advanceTimersByTime(10_000));
+
+    // The transparent frame is gone: the page is clickable, and the button says what happened.
+    expect(section()?.hasAttribute('hidden')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Unable to reach Artemis' })).toBeTruthy();
+  });
+
+  it('gives the focus back to the same button that opened the frame from the keyboard', async () => {
+    renderDock(launcherWith(ARTEMIS));
+    await findFrame();
+    fromEmbed(assistantMessage({ type: 'ready' }));
+    const fab = screen.getByRole('button', { name: 'Ask Artemis' });
+    fab.focus();
+
+    fireEvent.keyDown(fab, { key: 'j', ctrlKey: true });
+    expect(frame().closest('[data-slot="assistant-dock-frame"]')?.hasAttribute('hidden')).toBe(
+      false,
+    );
+
+    fromEmbed(assistantMessage({ type: 'close' }));
+
+    expect(document.activeElement).toBe(fab);
+    expect(screen.getByRole('button', { name: 'Ask Artemis' })).toBe(fab);
   });
 
   it('is a link to a new tab when the assistant lives on another site', async () => {

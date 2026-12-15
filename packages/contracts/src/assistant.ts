@@ -11,8 +11,10 @@ import { EntityPointerSchema, EntityRefSchema } from './entities.ts';
  * expected (`embedTrustsHello`, `hostTrusts`).
  */
 
-/** Raised by any change to the messages; each side drops messages of another version. */
-export const ASSISTANT_BRIDGE_VERSION = 1;
+/**
+ * Raised by any change to the messages: each side drops the messages of another version.
+ */
+export const ASSISTANT_BRIDGE_VERSION = 2;
 
 /** Marks the bridge's messages among whatever else a page posts. */
 export const ASSISTANT_BRIDGE_CHANNEL = 'ismou-assistant';
@@ -34,16 +36,7 @@ export const ASSISTANT_LIMITS = {
   valueBytes: 16_000,
   /** Why an action failed. */
   errorLength: 500,
-  /** The height the embed asks for, in CSS pixels. */
-  frameHeight: 2_000,
 } as const;
-
-/**
- * The query parameter the dock adds to the embed's URL: the app's primary colour (its
- * `data-primary`, a palette colour's name), which the embed draws with. The embed takes only a
- * palette colour's name from it.
- */
-export const ASSISTANT_EMBED_COLOR_PARAM = 'color';
 
 /** The length in bytes of a value written as JSON (UTF-8). */
 export function jsonByteLength(value: unknown): number {
@@ -155,8 +148,8 @@ export const AssistantHostMessageSchema = z.discriminatedUnion('type', [
   /** What the page shows, sent again (debounced) whenever it changes. */
   z.object({ ...envelope, type: z.literal('context'), context: PageContextSchema }),
   ActionResultMessageSchema,
-  /** The person asked for the assistant (its shortcut): the embed focuses its composer. */
-  z.object({ ...envelope, type: z.literal('focus') }),
+  /** The person asked for the assistant (its button, its shortcut): the embed opens its panel. */
+  z.object({ ...envelope, type: z.literal('open') }),
 ]);
 
 export type AssistantHostMessage = z.infer<typeof AssistantHostMessageSchema>;
@@ -173,16 +166,7 @@ export const AssistantEmbedMessageSchema = z.discriminatedUnion('type', [
     action: PageActionNameSchema,
     input: AssistantValueSchema,
   }),
-  /**
-   * How tall the embed's content is: the dock sizes its frame to it, so it covers nothing more
-   * of the page. Sent again on each change.
-   */
-  z.object({
-    ...envelope,
-    type: z.literal('size'),
-    height: z.int().min(0).max(ASSISTANT_LIMITS.frameHeight),
-  }),
-  /** Escape, or the assistant's shortcut, inside the frame: the focus goes back to the page. */
+  /** The panel closed (Escape, a click beside it): the host hides the frame, the focus goes back. */
   z.object({ ...envelope, type: z.literal('close') }),
 ]);
 

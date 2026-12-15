@@ -13,9 +13,10 @@ const sameBox = (a: IndicatorBox, b: IndicatorBox) =>
 
 /**
  * Follows the item of `listRef` matching `selectedSelector`, for a pill that slides from one
- * selected item to the next. The list must be `relative`. `box` is `undefined` until measured (and
- * when nothing is selected): the items draw their own selected background meanwhile. The first
- * position is set without a transition; later ones slide (`animate`).
+ * selected item to the next. The list must be `relative`; the item may sit at any depth in it (its
+ * box is measured against the list, whatever its own offset parent). `box` is `undefined` until
+ * measured (and when nothing is selected): the items draw their own selected background meanwhile.
+ * The first position is set without a transition; later ones slide (`animate`).
  */
 export function useSlidingIndicator(
   listRef: React.RefObject<HTMLElement | null>,
@@ -31,11 +32,15 @@ export function useSlidingIndicator(
       const selected = list.querySelector<HTMLElement>(selectedSelector);
       setBox((current) => {
         if (!selected) return undefined;
+        // Against the list's own box, its border and scroll taken out: the item's offset parent
+        // may be a row of its own.
+        const listBox = list.getBoundingClientRect();
+        const box = selected.getBoundingClientRect();
         const next = {
-          x: selected.offsetLeft,
-          y: selected.offsetTop,
-          width: selected.offsetWidth,
-          height: selected.offsetHeight,
+          x: box.left - listBox.left - list.clientLeft + list.scrollLeft,
+          y: box.top - listBox.top - list.clientTop + list.scrollTop,
+          width: box.width,
+          height: box.height,
         };
         return current && sameBox(current, next) ? current : next;
       });
@@ -50,7 +55,7 @@ export function useSlidingIndicator(
       subtree: true,
       childList: true,
       attributes: true,
-      attributeFilter: ['data-state'],
+      attributeFilter: ['data-state', 'data-active'],
     });
     const frame = requestAnimationFrame(() => setAnimate(true));
     return () => {

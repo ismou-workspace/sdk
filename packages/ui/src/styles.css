@@ -252,15 +252,6 @@
   --frame-clearance: 0rem;
 }
 
-/*
- * The assistant's bar floats over the bottom of the panels (`AssistantDock`): floating elements
- * stand above it, and scrolling content ends past it.
- */
-[data-slot="app-frame"][data-assistant] {
-  --frame-floor: 5rem;
-  --frame-clearance: 5rem;
-}
-
 @theme inline {
   --font-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
 
@@ -283,7 +274,51 @@
   --radius-xl: 1.75rem;
   --radius-2xl: 2rem;
   --radius-3xl: 2.5rem;
+  /* The chat composer's corners: its round controls' radius (16px) plus its padding (8px), so the
+     corner stays concentric with the send button on every line. */
+  --radius-composer: 1.5rem;
   --radius-mark: 28%;
+
+  /* The widest a chat bubble grows: most of its column, the rest left to the other side. */
+  --container-bubble: 80%;
+
+  /* Motion of the chat (each one gated by `motion-safe:`, so it holds still for reduced motion). */
+  --animate-bubble-in: bubble-in 220ms ease-out both;
+  --animate-bubble-spring: bubble-spring 260ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  --animate-bubble-from-composer: bubble-from-composer 200ms ease-out both;
+  --animate-typing-dot: typing-dot 1.2s ease-in-out infinite;
+  --animate-crossfade: crossfade-in 300ms ease-out both;
+  --animate-settle: settle 200ms ease-out;
+  --animate-status-bounce: status-bounce 1.6s ease-in-out infinite;
+  --animate-happy-wiggle: happy-wiggle 700ms ease-in-out;
+  --animate-soft-in: soft-in 160ms ease-out both;
+
+  /*
+   * Motion of the platform (the rules are in the design system's "Motion"): the easing adapts to
+   * the usage. Large surfaces entering decelerate (`ease-out`) and leaving accelerate (`ease-in`);
+   * small, quick things (menus, tooltips) use `ease-out` both ways, since they must stay fast; a
+   * sliding selection runs at the pace of the segmented control and the sidebar (200 ms). The values are literal:
+   * the theme is inlined.
+   */
+  --animate-menu-in: menu-in 140ms ease-out both;
+  --animate-menu-out: menu-out 240ms cubic-bezier(0.4, 0, 0.2, 1) both;
+  --animate-tooltip-out: menu-out 120ms ease-out both;
+  /* The assistant's panel: opening answers at once (150 ms); closing confirms a choice already made
+     (190 ms, slow in and slow out). Its mascot flies to and from its button (150-180 ms). */
+  --animate-panel-enter: panel-enter 150ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-panel-exit: panel-exit 190ms cubic-bezier(0.45, 0, 0.55, 1) both;
+  --animate-backdrop-enter: crossfade-in 150ms ease-out both;
+  --animate-backdrop-exit: backdrop-exit 190ms cubic-bezier(0.45, 0, 0.55, 1) both;
+  --animate-mascot-fly-in: mascot-fly-in 180ms ease-out both;
+  --animate-mascot-fly-out: mascot-fly-out 150ms cubic-bezier(0.45, 0, 0.55, 1) both;
+  /* A page changes by a fade alone: nothing travels across the window. */
+  --animate-page-forward: page-fade 160ms ease-out both;
+  --animate-page-back: page-fade 160ms ease-out both;
+  /* A calendar view entered: a quick, faint fade with the least growth. */
+  --animate-view-in: view-in 140ms ease-out both;
+  /* Sibling tabs (a settings section): the content comes from the side of the tab's order. */
+  --animate-tab-forward: tab-forward 180ms ease-out both;
+  --animate-tab-back: tab-back 180ms ease-out both;
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -380,6 +415,26 @@
   }
 }
 
+/*
+ * A scrolling panel's bar: thin, its thumb a faint veil of the ink on a clear track, not the
+ * system's grey column.
+ */
+@utility scrollbar-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+}
+
+/*
+ * A chat thread's scroller follows its own end (`useStickToBottom`): the browser must not also move
+ * it when the content above what is in view changes size (scroll anchoring), which would look like
+ * the thread rolling back.
+ */
+@layer components {
+  [data-slot="chat-thread-scroller"] {
+    overflow-anchor: none;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -429,7 +484,7 @@
     transition:
       opacity 500ms,
       visibility 0s 500ms;
-    border-radius: calc(var(--radius-xl) + 3px);
+    border-radius: calc(var(--radius-composer) + 4px);
     padding: 3px;
     mask:
       linear-gradient(#000 0 0) content-box exclude,
@@ -502,6 +557,299 @@
   }
   to {
     background-position-x: 200%;
+  }
+}
+
+/*
+ * The chat's surfaces: a status line's label sweeps a light band over its text (`text-shimmer`).
+ */
+@utility text-shimmer {
+  background-image: linear-gradient(
+    90deg,
+    var(--muted-foreground) 35%,
+    var(--foreground) 50%,
+    var(--muted-foreground) 65%
+  );
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: text-shimmer 2.4s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    background-image: none;
+    color: var(--muted-foreground);
+    animation: none;
+  }
+}
+
+@keyframes text-shimmer {
+  from {
+    background-position: 100% 50%;
+  }
+  to {
+    background-position: 0% 50%;
+  }
+}
+
+/* A new bubble of the assistant eases in from just below. */
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A person's message just sent rises out of the composer below, quickly and without overshoot. */
+@keyframes bubble-from-composer {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A person's message springs in from the composer, a little past its size, then settles. */
+@keyframes bubble-spring {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The typing bubble's dots: each rises and falls in turn (delayed per dot). */
+@keyframes typing-dot {
+  0%,
+  60%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+/* The typing bubble's content becomes the answer: the new text fades in over it. */
+@keyframes crossfade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The latest answer, once complete: one subtle pulse of its size. */
+@keyframes settle {
+  from {
+    transform: scale(1.02);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* The status line's mascot bobs gently while the answer goes on. */
+@keyframes status-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+/* One small, happy wiggle: when an answer completes, and when the assistant button is hovered. */
+@keyframes happy-wiggle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  20% {
+    transform: rotate(-10deg);
+  }
+  40% {
+    transform: rotate(8deg);
+  }
+  60% {
+    transform: rotate(-5deg);
+  }
+  80% {
+    transform: rotate(3deg);
+  }
+}
+
+/*
+ * The assistant's panel grows out of its button, and shrinks back into it: the column scales from
+ * the point of the button (its transform-origin, set by the panel when it opens).
+ */
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A menu, a popover or a tooltip: it grows a little from its trigger, and shrinks back, both quick. */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes menu-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+@keyframes panel-exit {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/*
+ * The assistant's mascot, in its panel, flies from the corner where its button is (`--fly-x` and
+ * `--fly-y`: the way there, set by the panel). It travels along an arc, up then in, stretching a
+ * little as it moves, and lands with a small squash.
+ */
+@keyframes mascot-fly-in {
+  0% {
+    opacity: 0;
+    transform: translate(var(--fly-x), var(--fly-y)) scale(0.8);
+  }
+  35% {
+    opacity: 1;
+    transform: translate(calc(var(--fly-x) * 0.6), calc(var(--fly-y) * 0.6 - 28px))
+      scale(0.92, 1.08);
+  }
+  80% {
+    transform: scale(1.06, 0.94);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* The reverse: it leaves along the arc, stretching, and is gone as it reaches its button. */
+@keyframes mascot-fly-out {
+  0% {
+    opacity: 1;
+    transform: none;
+  }
+  30% {
+    transform: scale(0.98, 1.03);
+  }
+  65% {
+    transform: translate(calc(var(--fly-x) * 0.45), calc(var(--fly-y) * 0.45 - 28px))
+      scale(0.9, 1.08);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fly-x), var(--fly-y)) scale(0.8);
+  }
+}
+
+@keyframes backdrop-exit {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* A page entered: it fades in, in place. Its surroundings (the sidebar, the tabs) never move. */
+@keyframes page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* A calendar view entered: it fades in, growing from 99% of its size. */
+@keyframes view-in {
+  from {
+    opacity: 0;
+    transform: scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A tab's content entered from the side of the tab's order: from the right when it comes later. */
+@keyframes tab-forward {
+  from {
+    opacity: 0;
+    transform: translateX(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A tab's content entered from the left, when it comes before the one shown. */
+@keyframes tab-back {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* A small control (the scroll-down button, the assistant's button) appears quickly, without overshoot. */
+@keyframes soft-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 

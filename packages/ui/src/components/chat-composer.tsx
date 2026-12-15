@@ -2,6 +2,7 @@ import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { ArrowUpIcon, MicrophoneIcon, StopIcon, XIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 import { cn } from '../lib/cn.ts';
+import { useTypeToFocus } from '../lib/type-to-focus.ts';
 import { useAudioRecorder } from '../lib/use-audio-recorder.ts';
 import { Button } from './button.tsx';
 import { RecordingWaveform } from './recording-waveform.tsx';
@@ -43,8 +44,13 @@ export interface ChatComposerProps {
   placeholder?: string;
   /** Above the text: the attachments, as `AttachmentChip`s. */
   attachments?: React.ReactNode;
-  /** Bottom left, beside the send button: an attach button, choices for the answer. */
+  /**
+   * Beside the text, before it: an attach button, and in a conversation, choices for the answer.
+   * Hidden while an answer is written (a bar) or dictated.
+   */
   tools?: React.ReactNode;
+  /** The send button's icon. */
+  sendIcon?: React.ReactNode;
   layout?: ChatComposerLayout;
   /**
    * In a bar, before the text: whose composer it is (a `Mascot`, thinking while `running`), seen
@@ -88,6 +94,7 @@ export function ChatComposer({
   placeholder,
   attachments,
   tools,
+  sendIcon = <ArrowUpIcon />,
   layout = 'stacked',
   icon,
   autoFocus = false,
@@ -101,19 +108,22 @@ export function ChatComposer({
   const working = running && layout === 'bar';
   const formRef = React.useRef<HTMLFormElement>(null);
   const inputRef = React.useRef<HTMLTextAreaElement>(null);
+  // Typing anywhere, with no field taking the keys, types into this text.
+  useTypeToFocus(inputRef);
   // The answer written, the text takes the focus back, unless it went elsewhere meanwhile.
   const wasWorking = React.useRef(working);
   React.useEffect(() => {
     if (wasWorking.current && !working && document.hasFocus()) {
       const active = document.activeElement;
       if (!active || active === document.body || formRef.current?.contains(active)) {
-        inputRef.current?.focus();
+        // Without scrolling: the thread stays where the person reads it.
+        inputRef.current?.focus({ preventScroll: true });
       }
     }
     wasWorking.current = working;
   }, [working]);
   React.useEffect(() => {
-    if (focusRequest) inputRef.current?.focus();
+    if (focusRequest) inputRef.current?.focus({ preventScroll: true });
   }, [focusRequest]);
   const recorder = useAudioRecorder();
   const [transcribing, setTranscribing] = React.useState(false);
@@ -129,6 +139,17 @@ export function ChatComposer({
   // The text dictated to send, once the page has it as the value.
   const sendWhen = React.useRef<string | null>(null);
   const dictating = recorder.state !== 'idle' || transcribing;
+  // Where the caret goes once a dictation has written its text (the input is shown again then).
+  const writtenCaret = React.useRef<number | null>(null);
+  React.useEffect(() => {
+    const caretAt = writtenCaret.current;
+    if (caretAt === null || dictating) return;
+    writtenCaret.current = null;
+    const input = inputRef.current;
+    if (!input) return;
+    input.focus({ preventScroll: true });
+    input.setSelectionRange(caretAt, caretAt);
+  }, [dictating]);
 
   const submit = (event?: React.FormEvent) => {
     event?.preventDefault();
@@ -167,11 +188,9 @@ export function ChatComposer({
       const inserted = insertAt(current, caret.current ?? current.length, text);
       caret.current = inserted.caret;
       if (send) sendWhen.current = inserted.value;
+      // The text comes back in the composer once dictation has ended (its input mounts again).
+      writtenCaret.current = inserted.caret;
       onValueChange(inserted.value);
-      requestAnimationFrame(() => {
-        inputRef.current?.focus();
-        inputRef.current?.setSelectionRange(inserted.caret, inserted.caret);
-      });
     } catch (error) {
       if (run === dictationRun.current) dictation.onError?.(error);
     } finally {
@@ -216,10 +235,17 @@ export function ChatComposer({
       // biome-ignore lint/a11y/noAutofocus: opening a conversation is opening its composer.
       autoFocus={autoFocus}
       disabled={disabled || working}
+      // Its row shows the dictation instead, while the text stays (the same input, its caret too).
+      hidden={layout !== 'bar' && dictating}
       rows={1}
       className={cn(
-        'field-sizing-content w-full resize-none bg-transparent px-2 py-1.5 text-base outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed md:text-sm',
-        layout === 'bar' ? 'max-h-40 min-h-8 min-w-0 flex-1 py-1' : 'max-h-60 min-h-10',
+        'field-sizing-content w-full resize-none bg-transparent outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed',
+        // A line is 32px (a 24px line and 4px either side): the height of the round buttons, so on
+        // one line the text and the buttons share their centre, and as the text grows the buttons
+        // stay on its last line. The line stays 24px on every screen.
+        layout === 'bar'
+          ? 'max-h-40 min-h-8 min-w-0 flex-1 px-2 py-1 text-base leading-6 md:text-sm md:leading-6'
+          : 'max-h-60 min-h-8 min-w-0 flex-1 px-3 py-1 text-base leading-6',
       )}
     />
   );
@@ -303,8 +329,10 @@ export function ChatComposer({
           aria-label={t.send}
           title={t.send}
           disabled={!sendable}
+          // Pressed, it squashes a little, and springs back.
+          className="rounded-full transition-transform active:scale-95"
         >
-          <ArrowUpIcon />
+          {sendIcon}
         </Button>
       )}
     </div>
@@ -319,12 +347,14 @@ export function ChatComposer({
       aria-busy={running || undefined}
       onSubmit={submit}
       className={cn(
-        'relative flex flex-col gap-2 rounded-xl border bg-card p-2.5 shadow-xs transition-[color,box-shadow,border-color]',
+        'relative flex flex-col gap-2 border bg-card p-2 shadow-xs transition-[color,box-shadow,border-color]',
+        // Round controls in a field: its corners are their radius plus the padding, on every line.
+        'rounded-composer',
         // Working, the outline is its only edge: no border, no focus ring.
         working
           ? 'border-transparent'
           : 'focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50',
-        layout === 'bar' && 'p-2 shadow-lg',
+        layout === 'bar' && 'shadow-lg',
         // A bar floats over the page: it stays opaque, its controls saying it is disabled.
         disabled && layout !== 'bar' && 'opacity-50',
         className,
@@ -347,26 +377,25 @@ export function ChatComposer({
                 {icon ?? <Spinner aria-hidden className="text-primary" />}
               </span>
             )}
+            {tools && !working && <div className="flex shrink-0 items-center">{tools}</div>}
             {input}
             {buttons}
           </div>
         )
       ) : (
-        <>
+        // One row, as a messenger's: the tools, the text growing, the round send button. Its controls
+        // stay on the last line as the text grows.
+        <div className="flex items-end gap-1">
+          {!dictating && tools && <div className="flex shrink-0 items-center gap-1">{tools}</div>}
           {input}
-          {/*
-            Its buttons sit in its corners, round: its corner (`rounded-xl`) is theirs (16px)
-            plus its padding and border, so the curves run side by side.
-          */}
           {dictating ? (
-            <div className="flex items-center justify-between gap-2">{dictationControls}</div>
-          ) : (
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex min-w-0 items-center gap-1">{tools}</div>
-              {buttons}
+            <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+              {dictationControls}
             </div>
+          ) : (
+            buttons
           )}
-        </>
+        </div>
       )}
     </form>
   );

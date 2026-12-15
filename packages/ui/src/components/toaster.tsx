@@ -7,21 +7,17 @@ import { Toaster as SonnerToaster, toast } from 'sonner';
  */
 export { toast };
 
-/** Above the assistant's bar: its height, where it floats and the toasts' own gap. */
-const RAISED_OFFSET = { bottom: '5.5rem' };
-
-export interface ToasterProps {
-  /** Toasts rise above the assistant's bar at the bottom of the frame, never covering it. */
-  raised?: boolean;
-}
-
-/** Where toasts appear: one per app, already mounted by `AppFrame`. */
-export function Toaster({ raised = false }: ToasterProps) {
+/**
+ * Where toasts appear: one per app, already mounted by `AppFrame`. Bottom-centre; on narrow
+ * windows (under 600px, Sonner's breakpoint) they clear the assistant's button, bottom right
+ * (`AssistantFab`: 24px from the edge, 56px high), which a full-width toast would cover.
+ */
+export function Toaster() {
   return (
     <SonnerToaster
       position="bottom-center"
+      mobileOffset={{ bottom: '6rem' }}
       gap={8}
-      {...(raised && { offset: RAISED_OFFSET, mobileOffset: RAISED_OFFSET })}
       icons={{
         success: <CheckCircleIcon weight="fill" className="size-4 text-success" />,
         error: <WarningCircleIcon weight="fill" className="size-4 text-danger" />,

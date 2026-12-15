@@ -52,8 +52,8 @@ export function AccountMenu({
         title={collapsed ? name : undefined}
         className={cn(
           'flex h-12 w-full min-w-0 items-center gap-2.5 rounded-full px-2 text-left outline-none transition-colors hover:bg-panel/60 focus-ring data-[state=open]:bg-panel/60',
-          // The collapsed sidebar's rail: the avatar alone.
-          collapsed && 'w-auto',
+          // The collapsed sidebar's rail: the avatar alone, in the rail's 40px square.
+          collapsed && 'mx-auto size-10 justify-center p-0',
         )}
       >
         <EntityAvatar name={avatarSeed} imageUrl={avatarUrl} size={32} />

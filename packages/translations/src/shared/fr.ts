@@ -83,9 +83,10 @@ export const sharedFr: Translation<SharedMessages> = {
       ask: (name: string) => `Demander à ${name}`,
       label: (name: string) => `${name}, l’assistant`,
       frameTitle: (name: string) => `${name}, l’assistant`,
-      openIn: (name: string) => `Ouvrir dans ${name}`,
-      loading: (name: string) => `Chargement de ${name}`,
       unreachable: (name: string) => `Impossible de joindre ${name}`,
+    },
+    assistantPanel: {
+      label: 'Assistant',
     },
     attachmentChip: {
       remove: (name: string) => `Retirer ${name}`,

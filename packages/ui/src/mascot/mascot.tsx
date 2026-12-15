@@ -1,19 +1,35 @@
 import { type AvatarDefinition, validateAvatar } from 'open-bot-avatar';
 import { type MountedAvatar, mountAvatar } from 'open-bot-avatar/dom';
-import { useEffect, useRef } from 'react';
+import { fluffy } from 'open-bot-avatar/materials/fluffy';
+import { useEffect, useMemo, useRef } from 'react';
 import { cn } from '../lib/cn.ts';
 import definitionJson from './mascot.definition.json';
-import { useThinkingMotion } from './use-thinking-motion.ts';
+
+/** The mascot's own body (the platform's), in the 0..100 box. */
+export const MASCOT_BODY = definitionJson.body.path;
 
 /**
- * The Ismou mascot's shape, shipped with the package (no runtime fetch) and checked once
- * against the open-bot-avatar contract when the module loads.
+ * How many fluffy mascots may be drawn live at once on a page: each paints with WebGL, so the
+ * ones beyond draw flat (stills always do).
  */
-const MASCOT_DEFINITION: AvatarDefinition = (() => {
-  const result = validateAvatar(definitionJson);
-  if (!result.ok) throw new Error(`Invalid mascot definition: ${result.errors.join('; ')}`);
+export const FLUFFY_MASCOT_LIMIT = 14;
+
+let liveFluffy = 0;
+
+const definitions = new Map<string, AvatarDefinition>();
+
+/**
+ * The mascot's shape with `body` as its body (the platform's own by default), its eyes the
+ * platform's. Checked against the open-bot-avatar contract the first time a body is used.
+ */
+export function mascotDefinition(body: string = MASCOT_BODY): AvatarDefinition {
+  const known = definitions.get(body);
+  if (known) return known;
+  const result = validateAvatar({ ...definitionJson, body: { path: body } });
+  if (!result.ok) throw new Error(`Invalid mascot body: ${result.errors.join('; ')}`);
+  definitions.set(body, result.value);
   return result.value;
-})();
+}
 
 export interface MascotProps {
   /** Width and height in CSS pixels. */
@@ -24,19 +40,20 @@ export interface MascotProps {
   eyeColor?: string;
   /** Accessible name. Empty (the default) marks the mascot decorative. */
   label?: string;
-  /** While true the mascot spins and bounces (e.g. while something is being computed). */
+  /** While true, the mascot is thinking: its state while something is being answered. */
   thinking?: boolean;
   /** Eyes and body follow the pointer anywhere on the page. Defaults to true. */
   followPointer?: boolean;
   /** Draw one fixed pose and never animate (tiny icons, lists). */
   still?: boolean;
+  /** The body's outline, a path in the 0..100 box (a form of agent). Defaults to the platform's. */
+  body?: string;
   className?: string;
 }
 
 /**
- * The Ismou mascot: our wrapper around open-bot-avatar's `mountAvatar`. The library draws the
- * shape (idle motion, gaze, volume) and follows prefers-reduced-motion; the thinking motion is
- * applied to the host square by `useThinkingMotion`, so the shape itself never changes state.
+ * The platform's mascot: open-bot-avatar drawn with the fluffy material, idle or thinking, its
+ * eyes following the pointer. The library draws the shape and follows prefers-reduced-motion.
  */
 export function Mascot({
   size,
@@ -46,21 +63,26 @@ export function Mascot({
   thinking = false,
   followPointer = true,
   still = false,
+  body,
   className,
 }: MascotProps) {
   const host = useRef<HTMLDivElement>(null);
   const mascot = useRef<MountedAvatar | null>(null);
-  const latest = useRef({ color, eyeColor, label, followPointer });
-  latest.current = { color, eyeColor, label, followPointer };
+  const definition = useMemo(() => mascotDefinition(body), [body]);
+  const latest = useRef({ color, eyeColor, label, followPointer, thinking });
+  latest.current = { color, eyeColor, label, followPointer, thinking };
 
-  useThinkingMotion(host, thinking);
-
-  // Remounts only when `still` changes: every other option is updated in place.
+  // Remounts only when the shape or the still changes: every other option is updated in place.
   useEffect(() => {
     if (!host.current) return;
+    const fur = !still && liveFluffy < FLUFFY_MASCOT_LIMIT;
+    if (fur) liveFluffy += 1;
+    const { thinking: state, ...options } = latest.current;
     const mounted = mountAvatar(host.current, {
-      definition: MASCOT_DEFINITION,
-      ...latest.current,
+      definition,
+      ...options,
+      state: state ? 'thinking' : 'idle',
+      material: fur ? fluffy : 'flat',
       still,
       reducedMotion: 'system',
     });
@@ -68,12 +90,14 @@ export function Mascot({
     return () => {
       mounted.destroy();
       mascot.current = null;
+      if (fur) liveFluffy -= 1;
     };
-  }, [still]);
+  }, [definition, still]);
 
   useEffect(() => {
-    mascot.current?.update({ color, eyeColor, label, followPointer });
-  }, [color, eyeColor, label, followPointer]);
+    const { thinking: state, ...options } = latest.current;
+    mascot.current?.update({ ...options, state: state ? 'thinking' : 'idle' });
+  }, [color, eyeColor, label, followPointer, thinking]);
 
   return (
     <div
