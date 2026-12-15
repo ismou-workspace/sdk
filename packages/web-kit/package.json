@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/web-kit",
-  "version": "0.5.4",
+  "version": "0.5.5",
   "description": "Browser plumbing for Ismou's web clients: navigation, forms, translations of the platform's names; with @ismou-workspace/app-client's typed fetch and query client.",
   "license": "MIT",
   "type": "module",

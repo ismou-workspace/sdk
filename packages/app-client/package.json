@@ -1,6 +1,6 @@
 {
   "name": "@ismou-workspace/app-client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "What makes any client of an Ismou app, web or native, talk to it: its transport, typed calls, the app session, entities through the relay, live updates. Headless: React and TanStack Query, no DOM.",
   "license": "MIT",
   "type": "module",
