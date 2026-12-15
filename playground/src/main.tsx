@@ -3,15 +3,16 @@ import {
   AppFrame,
   AppIcon,
   type AppSwitcherEntry,
-  AssistantDock,
   type AssistantDockStatus,
+  AssistantFab,
+  AssistantPanel,
   Badge,
   ChatComposer,
+  ChatReply,
   ColorDot,
   EmptyState,
   EntityAvatar,
   FileTypeIcon,
-  FloatingCard,
   IconMark,
   Mascot,
   PageHeader,
@@ -25,10 +26,10 @@ import {
   SidebarNavSection,
   Stack,
   Text,
-  TextLink,
 } from '@ismou-workspace/ui';
 import type { AppBrand } from '@ismou-workspace/ui/brand';
 import {
+  ArrowElbowDownLeftIcon,
   CalendarDotsIcon,
   ChatCircleIcon,
   ChatsCircleIcon,
@@ -528,18 +529,20 @@ const PREVIEW_ANSWER =
   'Your week holds three events: the design review on Tuesday, lunch with Ada on Wednesday and the release on Friday.';
 
 /**
- * The assistant's dock, Artemis's page drawn in place of its frame: its composer, answering
- * a question after a moment in a closable card. `?assistant=answer` shows an answer,
- * `loading` and `unreachable` hold the dock in those states, `external` makes it a link.
+ * The assistant over this app, as the platform draws it: its floating button, and the panel it
+ * opens with the composer, answering a question after a moment in a card. `?assistant=answer`
+ * opens the panel with an answer, `loading` and `unreachable` hold the button in those states,
+ * `external` makes it a link.
  */
 function PreviewAssistant() {
   const [preset] = useState<AssistantPreset>(() => {
     const value = new URLSearchParams(window.location.search).get('assistant');
     return ASSISTANT_PRESETS.find((candidate) => candidate === value) ?? 'ready';
   });
-  const [status, setStatus] = useState<AssistantDockStatus>(
+  const [status] = useState<AssistantDockStatus>(
     preset === 'loading' || preset === 'unreachable' ? preset : 'ready',
   );
+  const [open, setOpen] = useState(preset === 'answer');
   const [value, setValue] = useState('');
   const [running, setRunning] = useState(false);
   const [answer, setAnswer] = useState(preset === 'answer' ? PREVIEW_ANSWER : '');
@@ -561,38 +564,41 @@ function PreviewAssistant() {
     });
   };
 
+  const label =
+    status === 'unreachable'
+      ? 'Unable to reach Artemis'
+      : status === 'loading'
+        ? 'Loading Artemis'
+        : 'Ask Artemis';
+  const external = preset === 'external';
+
   return (
-    <AssistantDock
-      name="Artemis"
-      openUrl="?app=artemis"
-      external={preset === 'external'}
-      status={status}
-      onRetry={() => setStatus('ready')}
-    >
-      <Stack gap="sm">
-        {answer && (
-          <FloatingCard
-            title={
-              <TextLink href="?app=artemis" external muted>
-                Your week
-              </TextLink>
-            }
-            onClose={() => setAnswer('')}
-          >
-            <Text>{answer}</Text>
-          </FloatingCard>
-        )}
-        <ChatComposer
-          layout="bar"
-          value={value}
-          onValueChange={setValue}
-          onSubmit={ask}
-          running={running}
-          icon={<Mascot size={20} thinking={running} />}
-          placeholder="Ask Artemis"
-        />
-      </Stack>
-    </AssistantDock>
+    <>
+      <AssistantFab
+        label={label}
+        thinking={status === 'loading' || running}
+        onClick={external ? undefined : () => setOpen(true)}
+        href={external ? '?app=artemis' : undefined}
+      />
+      <AssistantPanel open={open} onClose={() => setOpen(false)} primary="pink">
+        <Stack gap="sm">
+          <ChatComposer
+            value={value}
+            onValueChange={setValue}
+            onSubmit={ask}
+            running={running}
+            icon={<Mascot size={20} thinking={running} />}
+            placeholder="Ask Artemis anything…"
+            sendIcon={<ArrowElbowDownLeftIcon />}
+          />
+          {answer && (
+            <ChatReply>
+              <Text>{answer}</Text>
+            </ChatReply>
+          )}
+        </Stack>
+      </AssistantPanel>
+    </>
   );
 }
 
@@ -692,59 +698,61 @@ function Preview() {
   }));
 
   return (
-    <AppFrame
-      appIcon={<AppIcon brand={app.brand} />}
-      appName={app.name}
-      apps={apps}
-      navigation={
-        <SidebarNav>
-          <SidebarNavSection>
-            {app.nav.map((item, index) => (
-              <SidebarNavItem
-                key={item.label}
-                icon={item.icon}
-                active={index === active}
-                onClick={() => setActive(index)}
-              >
-                {item.label}
-              </SidebarNavItem>
-            ))}
-          </SidebarNavSection>
-        </SidebarNav>
-      }
-      search={app.kinds ? <PreviewSearch app={app} onOpen={setOpened} /> : undefined}
-      assistant={WITH_ASSISTANT.includes(appId) ? <PreviewAssistant /> : undefined}
-      account={
-        <AccountMenu
-          avatarSeed="preview-account"
-          name="Ada Lovelace"
-          email="ada@example.com"
-          onSignOut={() => {}}
-          manageAccountLink={<a href="#account" />}
-        />
-      }
-    >
-      <Stack gap="xl">
-        <PageHeader
-          title={app.nav[active]?.label ?? app.name}
-          description="A preview of the frame and the search, on sample data."
-        />
-        {opened ? (
-          <EmptyState
-            icon={<FolderIcon />}
-            title={`Opened: ${opened}`}
-            description="In the app, the result opens where it lives: its folder, its detail, its date."
+    <>
+      <AppFrame
+        appIcon={<AppIcon brand={app.brand} />}
+        appName={app.name}
+        apps={apps}
+        navigation={
+          <SidebarNav>
+            <SidebarNavSection>
+              {app.nav.map((item, index) => (
+                <SidebarNavItem
+                  key={item.label}
+                  icon={item.icon}
+                  active={index === active}
+                  onClick={() => setActive(index)}
+                >
+                  {item.label}
+                </SidebarNavItem>
+              ))}
+            </SidebarNavSection>
+          </SidebarNav>
+        }
+        search={app.kinds ? <PreviewSearch app={app} onOpen={setOpened} /> : undefined}
+        account={
+          <AccountMenu
+            avatarSeed="preview-account"
+            name="Ada Lovelace"
+            email="ada@example.com"
+            onSignOut={() => {}}
+            manageAccountLink={<a href="#account" />}
           />
-        ) : (
-          <Text muted>
-            {app.kinds
-              ? 'Open the search from the sidebar, or press Ctrl K (⌘K). Try “widget”, then the chips.'
-              : 'This app has nothing to search: no search in its sidebar.'}{' '}
-            Switch apps with the name at the top of the sidebar.
-          </Text>
-        )}
-      </Stack>
-    </AppFrame>
+        }
+      >
+        <Stack gap="xl">
+          <PageHeader
+            title={app.nav[active]?.label ?? app.name}
+            description="A preview of the frame and the search, on sample data."
+          />
+          {opened ? (
+            <EmptyState
+              icon={<FolderIcon />}
+              title={`Opened: ${opened}`}
+              description="In the app, the result opens where it lives: its folder, its detail, its date."
+            />
+          ) : (
+            <Text muted>
+              {app.kinds
+                ? 'Open the search from the sidebar, or press Ctrl K (⌘K). Try “widget”, then the chips.'
+                : 'This app has nothing to search: no search in its sidebar.'}{' '}
+              Switch apps with the name at the top of the sidebar.
+            </Text>
+          )}
+        </Stack>
+      </AppFrame>
+      {WITH_ASSISTANT.includes(appId) && <PreviewAssistant />}
+    </>
   );
 }
 
