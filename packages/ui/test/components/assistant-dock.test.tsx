@@ -8,7 +8,6 @@ import {
 import { mountAvatar, update } from '../support/mock-open-bot-avatar.ts';
 
 vi.mock('open-bot-avatar/dom', () => import('../support/mock-open-bot-avatar.ts'));
-vi.mock('open-bot-avatar/materials/fluffy', () => import('../support/mock-open-bot-avatar.ts'));
 
 afterEach(() => {
   cleanup();

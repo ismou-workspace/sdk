@@ -1,10 +1,9 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { FLUFFY_MASCOT_LIMIT, MASCOT_BODY, Mascot } from '../../src/mascot/mascot.tsx';
-import { destroy, fluffy, mountAvatar, update } from '../support/mock-open-bot-avatar.ts';
+import { MASCOT_BODY, Mascot } from '../../src/mascot/mascot.tsx';
+import { destroy, mountAvatar, update } from '../support/mock-open-bot-avatar.ts';
 
 vi.mock('open-bot-avatar/dom', () => import('../support/mock-open-bot-avatar.ts'));
-vi.mock('open-bot-avatar/materials/fluffy', () => import('../support/mock-open-bot-avatar.ts'));
 
 afterEach(() => {
   cleanup();
@@ -18,7 +17,7 @@ const mountOptions = (index: number) => mountAvatar.mock.calls[index]?.[1] ?? {}
 const materials = () => mountAvatar.mock.calls.map(([, options]) => options.material);
 
 describe('Mascot', () => {
-  it('mounts the bundled definition, fluffy and idle, into a square host', () => {
+  it('mounts the bundled definition, flat and idle, into a square host', () => {
     const { container } = render(<Mascot size={48} color="white" label="Ismou" />);
 
     const host = container.querySelector('[data-slot="mascot"]') as HTMLElement;
@@ -33,7 +32,7 @@ describe('Mascot', () => {
       followPointer: true,
       still: false,
       state: 'idle',
-      material: fluffy,
+      material: 'flat',
       definition: { version: 1, name: 'Mascot' },
     });
   });
@@ -78,39 +77,15 @@ describe('Mascot', () => {
     expect(definition.body.path).toBe(MASCOT_BODY);
   });
 
-  it('draws stills flat, without taking a live slot', () => {
-    render(<Mascot size={16} still />);
-    render(<Mascot size={16} still />);
+  it('draws every mascot flat, stills and live alike', () => {
     render(
       <div>
-        {Array.from({ length: FLUFFY_MASCOT_LIMIT }, (_, index) => (
-          <Mascot key={index} size={16} />
-        ))}
+        <Mascot size={16} still />
+        <Mascot size={16} />
+        <Mascot size={16} />
       </div>,
     );
 
-    expect(materials()).toEqual([
-      'flat',
-      'flat',
-      ...Array.from({ length: FLUFFY_MASCOT_LIMIT }, () => fluffy),
-    ]);
-  });
-
-  it('draws flat once the page has its fluffy mascots, and takes a slot back on destroy', () => {
-    const page = render(
-      <div>
-        {Array.from({ length: FLUFFY_MASCOT_LIMIT }, (_, index) => (
-          <Mascot key={index} size={16} />
-        ))}
-      </div>,
-    );
-    expect(materials().every((material) => material === fluffy)).toBe(true);
-
-    render(<Mascot size={16} />);
-    expect(materials().at(-1)).toBe('flat');
-
-    page.unmount();
-    render(<Mascot size={16} />);
-    expect(materials().at(-1)).toBe(fluffy);
+    expect(materials()).toEqual(['flat', 'flat', 'flat']);
   });
 });

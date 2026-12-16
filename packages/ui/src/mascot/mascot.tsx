@@ -1,20 +1,11 @@
 import { type AvatarDefinition, validateAvatar } from 'open-bot-avatar';
 import { type MountedAvatar, mountAvatar } from 'open-bot-avatar/dom';
-import { fluffy } from 'open-bot-avatar/materials/fluffy';
 import { useEffect, useMemo, useRef } from 'react';
 import { cn } from '../lib/cn.ts';
 import definitionJson from './mascot.definition.json';
 
 /** The mascot's own body (the platform's), in the 0..100 box. */
 export const MASCOT_BODY = definitionJson.body.path;
-
-/**
- * How many fluffy mascots may be drawn live at once on a page: each paints with WebGL, so the
- * ones beyond draw flat (stills always do).
- */
-export const FLUFFY_MASCOT_LIMIT = 14;
-
-let liveFluffy = 0;
 
 const definitions = new Map<string, AvatarDefinition>();
 
@@ -52,8 +43,8 @@ export interface MascotProps {
 }
 
 /**
- * The platform's mascot: open-bot-avatar drawn with the fluffy material, idle or thinking, its
- * eyes following the pointer. The library draws the shape and follows prefers-reduced-motion.
+ * The platform's mascot: open-bot-avatar drawn flat, idle or thinking, its eyes following the
+ * pointer. The library draws the shape and follows prefers-reduced-motion.
  */
 export function Mascot({
   size,
@@ -75,14 +66,12 @@ export function Mascot({
   // Remounts only when the shape or the still changes: every other option is updated in place.
   useEffect(() => {
     if (!host.current) return;
-    const fur = !still && liveFluffy < FLUFFY_MASCOT_LIMIT;
-    if (fur) liveFluffy += 1;
     const { thinking: state, ...options } = latest.current;
     const mounted = mountAvatar(host.current, {
       definition,
       ...options,
       state: state ? 'thinking' : 'idle',
-      material: fur ? fluffy : 'flat',
+      material: 'flat',
       still,
       reducedMotion: 'system',
     });
@@ -90,7 +79,6 @@ export function Mascot({
     return () => {
       mounted.destroy();
       mascot.current = null;
-      if (fur) liveFluffy -= 1;
     };
   }, [definition, still]);
 
