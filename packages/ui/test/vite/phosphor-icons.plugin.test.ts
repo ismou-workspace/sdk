@@ -86,5 +86,6 @@ describe('phosphorIcons', () => {
     // Virtual modules and other kinds of file are left to the optimiser.
     expect(await plugin?.load('\0virtual.js')).toBeNull();
     expect(await plugin?.load(join(directory, 'style.css'))).toBeNull();
-  });
+    // Writes and reads a file: under the whole suite's load, the default timeout is too short.
+  }, 20_000);
 });
