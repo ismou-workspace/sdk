@@ -1,6 +1,6 @@
 import { type AvatarDefinition, validateAvatar } from 'open-bot-avatar';
 import { type MountedAvatar, mountAvatar } from 'open-bot-avatar/dom';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef } from 'react';
 import { cn } from '../lib/cn.ts';
 import definitionJson from './mascot.definition.json';
 
@@ -44,7 +44,8 @@ export interface MascotProps {
 
 /**
  * The platform's mascot: open-bot-avatar drawn flat, idle or thinking, its eyes following the
- * pointer. The library draws the shape and follows prefers-reduced-motion.
+ * pointer, with a soft white highlight at its upper left. The library draws the shape and follows
+ * prefers-reduced-motion.
  */
 export function Mascot({
   size,
@@ -59,6 +60,8 @@ export function Mascot({
 }: MascotProps) {
   const host = useRef<HTMLDivElement>(null);
   const mascot = useRef<MountedAvatar | null>(null);
+  // An id of its own per mascot: a page draws several, each with its gradient. Colons out, for url().
+  const highlightId = `mascot-highlight-${useId().replace(/:/g, '')}`;
   const definition = useMemo(() => mascotDefinition(body), [body]);
   const latest = useRef({ color, eyeColor, label, followPointer, thinking });
   latest.current = { color, eyeColor, label, followPointer, thinking };
@@ -89,10 +92,34 @@ export function Mascot({
 
   return (
     <div
-      ref={host}
       data-slot="mascot"
-      className={cn('shrink-0', className)}
+      className={cn('relative shrink-0', className)}
       style={{ width: size, height: size }}
-    />
+    >
+      {/* Drawn by open-bot-avatar, which replaces what it holds: nothing React renders goes in it. */}
+      <div ref={host} className="size-full" />
+      {/* The 2.5D highlight, over the body's upper left. Not clipped to the body: it moves with it. */}
+      <svg
+        viewBox="0 0 100 100"
+        aria-hidden
+        focusable="false"
+        className="pointer-events-none absolute inset-0 size-full"
+      >
+        <defs>
+          <radialGradient id={highlightId}>
+            <stop offset="0" stopColor="white" stopOpacity="0.35" />
+            <stop offset="0.7" stopColor="white" stopOpacity="0" />
+          </radialGradient>
+        </defs>
+        <ellipse
+          cx="36"
+          cy="30"
+          rx="14"
+          ry="8"
+          transform="rotate(-25 36 30)"
+          fill={`url(#${highlightId})`}
+        />
+      </svg>
+    </div>
   );
 }

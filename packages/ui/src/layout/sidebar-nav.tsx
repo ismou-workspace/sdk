@@ -79,18 +79,30 @@ export interface SidebarNavSectionProps extends Omit<React.ComponentProps<'div'>
   label?: React.ReactNode;
   /** A small control at the end of the heading, e.g. an icon button adding an item. */
   action?: React.ReactNode;
+  /**
+   * The heading folds the items away: it becomes a button (`aria-expanded`) with a caret turning
+   * as the section opens. The rail has no heading, so it always shows what the section holds.
+   */
+  collapsible?: boolean;
+  /** Whether a `collapsible` section starts open. Defaults to true. */
+  defaultExpanded?: boolean;
 }
 
 /** A group of `SidebarNavItem`s, optionally headed by a section label. */
 export function SidebarNavSection({
   label,
   action,
+  collapsible = false,
+  defaultExpanded = true,
   className,
   children,
   ...props
 }: SidebarNavSectionProps) {
   // The rail shows the items' icons only: no heading.
   const collapsed = useSidebarCollapsed();
+  const [expanded, setExpanded] = useState(defaultExpanded);
+  const listId = useId();
+  const open = !collapsible || expanded;
   return (
     <div
       data-slot="sidebar-nav-section"
@@ -104,13 +116,41 @@ export function SidebarNavSection({
     >
       {label && !collapsed && (
         <div className="flex min-h-6 items-center justify-between gap-2 pb-1 pl-2.5">
-          <SectionLabel asChild>
-            <span>{label}</span>
-          </SectionLabel>
+          {collapsible ? (
+            <button
+              type="button"
+              data-slot="sidebar-nav-section-toggle"
+              aria-expanded={expanded}
+              aria-controls={listId}
+              onClick={() => setExpanded((value) => !value)}
+              className="flex min-w-0 items-center gap-1 rounded-sm text-left outline-none hover:text-foreground focus-ring"
+            >
+              <SectionLabel asChild>
+                <span>{label}</span>
+              </SectionLabel>
+              <CaretRightIcon
+                aria-hidden
+                className={cn(
+                  'size-3.5 shrink-0 text-muted-foreground transition-transform duration-200 ease-out motion-reduce:transition-none',
+                  expanded && 'rotate-90',
+                )}
+              />
+            </button>
+          ) : (
+            <SectionLabel asChild>
+              <span>{label}</span>
+            </SectionLabel>
+          )}
           {action}
         </div>
       )}
-      <ul className="flex flex-col gap-0.5">{children}</ul>
+      <ul
+        id={collapsible ? listId : undefined}
+        hidden={!open && !collapsed}
+        className="flex flex-col gap-0.5"
+      >
+        {children}
+      </ul>
     </div>
   );
 }

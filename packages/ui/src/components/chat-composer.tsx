@@ -26,16 +26,23 @@ export type ChatComposerLayout = 'stacked' | 'bar';
 export interface ChatComposerProps {
   value: string;
   onValueChange: (value: string) => void;
-  /** Sends the message: the button, or Enter (Shift+Enter starts a new line). */
+  /**
+   * Sends the message: the send button, or Enter (Shift+Enter starts a new line). While an answer
+   * is written, it sends too: the page decides what that is (a steer, taken into the answer).
+   */
   onSubmit: () => void;
   /**
-   * An answer is being written: the send button becomes a stop button calling `onStop`. A bar
-   * also waits for it: its text can't be written ("Working…"), its microphone hides, and a
-   * rainbow outline goes round it in place of its border.
+   * An answer is being written. With no text, the button is a stop button calling `onStop`; with
+   * text, it is the send button, calling `onSubmit` as usual. A bar also waits for it: its text
+   * can't be written ("Working…"), its microphone hides, and a rainbow outline goes round it in
+   * place of its border.
    */
   running?: boolean;
   onStop?: () => void;
-  /** Whether the message may be sent (something written, attachments ready). */
+  /**
+   * Whether the message may be sent (something written, attachments ready). It does not depend on
+   * `running`: while an answer is written, the send side is enabled as soon as there is text.
+   */
   canSubmit?: boolean;
   /** Files pasted into the text (a screenshot), to attach. */
   onPasteFiles?: (files: File[]) => void;
@@ -103,7 +110,9 @@ export function ChatComposer({
   className,
 }: ChatComposerProps) {
   const t = useSharedMessages().ui.chatComposer;
-  const sendable = canSubmit && !running && !disabled;
+  const sendable = canSubmit && !disabled;
+  // Without text, the button stops the answer being written; with text, it sends.
+  const stopping = running && value.trim() === '';
   // A bar (an assistant over another page) waits for its answer; a conversation's page doesn't.
   const working = running && layout === 'bar';
   const formRef = React.useRef<HTMLFormElement>(null);
@@ -286,7 +295,7 @@ export function ChatComposer({
           aria-label={t.sendDictation}
           title={t.sendDictation}
           loading={transcribing}
-          disabled={running || recorder.state !== 'recording'}
+          disabled={recorder.state !== 'recording'}
           onClick={() => endDictation(true)}
         >
           <ArrowUpIcon />
@@ -310,7 +319,7 @@ export function ChatComposer({
           <MicrophoneIcon />
         </Button>
       )}
-      {running ? (
+      {stopping ? (
         <Button
           type="button"
           size="icon-sm"

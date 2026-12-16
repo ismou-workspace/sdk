@@ -5,7 +5,7 @@ import { ChatBubble, ChatMessage, ChatReply } from '../../src/components/chat-me
 afterEach(cleanup);
 
 describe('ChatBubble and ChatReply', () => {
-  it("draws a person's text in a bubble of the primary, lines kept, its tail corner tighter", () => {
+  it("draws a person's text in a bubble of the primary, lines kept, all four corners equal", () => {
     render(<ChatBubble>Line one{'\n'}line two</ChatBubble>);
 
     const bubble = screen.getByText(/Line one/);
@@ -13,7 +13,9 @@ describe('ChatBubble and ChatReply', () => {
     expect(bubble.className).toContain('text-primary-foreground');
     expect(bubble.className).toContain('whitespace-pre-wrap');
     expect(bubble.className).toContain('rounded-lg');
-    expect(bubble.className).toContain('rounded-br-sm');
+    expect(bubble.className).not.toContain('rounded-br-sm');
+    expect(bubble.className).not.toContain('rounded-bl-sm');
+    expect(bubble.className).not.toContain('rounded-tl-sm');
     expect(bubble.className).toContain('self-end');
   });
 
@@ -35,7 +37,8 @@ describe('ChatBubble and ChatReply', () => {
     expect(reply.classList.contains('bg-muted')).toBe(true);
     expect(reply.className).toContain('text-foreground');
     expect(reply.className).toContain('rounded-lg');
-    expect(reply.className).toContain('rounded-bl-sm');
+    expect(reply.className).not.toContain('rounded-bl-sm');
+    expect(reply.className).not.toContain('rounded-br-sm');
     expect(reply.classList.contains('border')).toBe(false);
     expect(reply.className).not.toContain('shadow');
     expect(reply.className).not.toContain('bg-card');

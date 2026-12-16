@@ -23,9 +23,11 @@ describe('Mascot', () => {
     const host = container.querySelector('[data-slot="mascot"]') as HTMLElement;
     expect(host.style.width).toBe('48px');
     expect(host.style.height).toBe('48px');
+    expect(host.className).toContain('relative');
     expect(mountAvatar).toHaveBeenCalledTimes(1);
     const [mountedHost, options] = mountAvatar.mock.calls[0] ?? [];
-    expect(mountedHost).toBe(host);
+    // The library draws into its own element, which the overlay does not share.
+    expect(mountedHost).toBe(host.firstElementChild);
     expect(options).toMatchObject({
       color: 'white',
       label: 'Ismou',
@@ -75,6 +77,36 @@ describe('Mascot', () => {
 
     const definition = mountOptions(0).definition as { body: { path: string } };
     expect(definition.body.path).toBe(MASCOT_BODY);
+  });
+
+  it('draws a decorative highlight over the body, pointer-transparent and hidden from assistive tech', () => {
+    const { container } = render(<Mascot size={48} />);
+
+    const overlay = container.querySelector('[data-slot="mascot"] > svg') as SVGElement;
+    expect(overlay.getAttribute('aria-hidden')).toBe('true');
+    expect(overlay.getAttribute('viewBox')).toBe('0 0 100 100');
+    expect(overlay.getAttribute('focusable')).toBe('false');
+    expect(overlay.getAttribute('class')).toContain('pointer-events-none');
+    expect(overlay.getAttribute('class')).toContain('absolute');
+    expect(overlay.querySelector('clipPath')).toBeNull();
+    expect(overlay.querySelector('ellipse')?.getAttribute('transform')).toBe('rotate(-25 36 30)');
+    const gradient = overlay.querySelector('radialGradient');
+    expect(gradient?.id).not.toBe('');
+    expect(overlay.querySelector('ellipse')?.getAttribute('fill')).toBe(`url(#${gradient?.id})`);
+  });
+
+  it('gives each mascot its own highlight gradient', () => {
+    const { container } = render(
+      <div>
+        <Mascot size={16} />
+        <Mascot size={16} />
+      </div>,
+    );
+
+    const ids = [...container.querySelectorAll('radialGradient')].map((node) => node.id);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+    for (const id of ids) expect(id).not.toContain(':');
   });
 
   it('draws every mascot flat, stills and live alike', () => {

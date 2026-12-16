@@ -68,14 +68,38 @@ describe('ChatComposer', () => {
     expect(screen.getByRole('button', { name: 'Send' })).toHaveProperty('disabled', true);
   });
 
-  it('offers to stop the answer being written instead of sending', () => {
-    const { onSubmit, onStop, input } = renderComposer({ running: true });
+  it('offers to stop the answer being written when there is no text', () => {
+    const { onSubmit, onStop, input } = renderComposer({ value: '', running: true });
 
     fireEvent.keyDown(input, { key: 'Enter' });
     expect(onSubmit).not.toHaveBeenCalled();
 
     fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(onStop).toHaveBeenCalledOnce();
+  });
+
+  it('sends while the answer is written as soon as there is text, instead of stopping it', () => {
+    const { onSubmit, onStop, input } = renderComposer({ value: 'Also this', running: true });
+
+    expect(screen.queryByRole('button', { name: 'Stop' })).toBeNull();
+    const send = screen.getByRole('button', { name: 'Send' });
+    expect(send).toHaveProperty('disabled', false);
+
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledOnce();
+    fireEvent.click(send);
+    expect(onSubmit).toHaveBeenCalledTimes(2);
+    expect(onStop).not.toHaveBeenCalled();
+  });
+
+  it('goes back to stopping when the text is cleared while the answer is written', () => {
+    const props = { onValueChange: () => {}, onSubmit: vi.fn(), onStop: vi.fn(), running: true };
+    const { rerender } = render(<ChatComposer {...props} value="Typing" />);
+    expect(screen.getByRole('button', { name: 'Send' })).toBeTruthy();
+
+    rerender(<ChatComposer {...props} value="" />);
+    fireEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(props.onStop).toHaveBeenCalledOnce();
   });
 
   it('lays out as one line, its icon kept while the answer is written', () => {
@@ -87,13 +111,13 @@ describe('ChatComposer', () => {
     cleanup();
 
     // The icon shows the answer being written itself (a thinking mascot).
-    renderComposer({ layout: 'bar', icon: <svg data-testid="icon" />, running: true });
+    renderComposer({ layout: 'bar', icon: <svg data-testid="icon" />, value: '', running: true });
     expect(screen.getByTestId('icon')).toBeTruthy();
     expect(screen.queryByRole('status', { hidden: true })).toBeNull();
     cleanup();
 
     // Without an icon, a spinner stands for it; the busy form says it, the spinner is only seen.
-    renderComposer({ layout: 'bar', running: true });
+    renderComposer({ layout: 'bar', value: '', running: true });
     expect(screen.getByRole('status', { hidden: true })).toBeTruthy();
     expect(screen.getByRole('textbox').closest('form')?.getAttribute('aria-busy')).toBe('true');
     expect(screen.getByRole('button', { name: 'Stop' })).toBeTruthy();
