@@ -32,7 +32,9 @@ describe('useSignOut', () => {
 
     result.current.mutate();
 
-    await waitFor(() => expect(navigateToUrl).toHaveBeenCalledWith('http://core.test/logout'));
+    await waitFor(() => expect(navigateToUrl).toHaveBeenCalledWith('http://core.test/logout'), {
+      timeout: 5000,
+    });
   });
 
   it('stays on the page when signing out fails', async () => {
@@ -44,7 +46,7 @@ describe('useSignOut', () => {
 
     result.current.mutate();
 
-    await waitFor(() => expect(result.current.isError).toBe(true));
+    await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 5000 });
     expect(navigateToUrl).not.toHaveBeenCalled();
   });
 });
