@@ -1,134 +1,90 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MASCOT_BODY, Mascot } from '../../src/mascot/mascot.tsx';
-import { destroy, mountAvatar, update } from '../support/mock-open-bot-avatar.ts';
-
-vi.mock('open-bot-avatar/dom', () => import('../support/mock-open-bot-avatar.ts'));
 
 afterEach(() => {
   cleanup();
-  vi.clearAllMocks();
+  vi.restoreAllMocks();
 });
 
-/** The options of the nth mount. */
-const mountOptions = (index: number) => mountAvatar.mock.calls[index]?.[1] ?? {};
-
-/** The material of each mount, in order. */
-const materials = () => mountAvatar.mock.calls.map(([, options]) => options.material);
+const host = (container: HTMLElement) =>
+  container.querySelector('[data-slot="mascot"]') as HTMLElement;
 
 describe('Mascot', () => {
-  it('mounts the bundled definition, flat and idle, into a square host', () => {
-    const { container } = render(<Mascot size={48} color="white" label="Ismou" />);
+  it('draws the candy body into a square host, filling it', () => {
+    const { container } = render(<Mascot size={48} color="white" />);
 
-    const host = container.querySelector('[data-slot="mascot"]') as HTMLElement;
-    expect(host.style.width).toBe('48px');
-    expect(host.style.height).toBe('48px');
-    expect(host.className).toContain('relative');
-    expect(mountAvatar).toHaveBeenCalledTimes(1);
-    const [mountedHost, options] = mountAvatar.mock.calls[0] ?? [];
-    // The library draws into its own element, which the overlay does not share.
-    expect(mountedHost).toBe(host.firstElementChild);
-    expect(options).toMatchObject({
-      color: 'white',
-      label: 'Ismou',
-      followPointer: true,
-      still: false,
-      state: 'idle',
-      material: 'flat',
-      definition: { version: 1, name: 'Mascot' },
+    const element = host(container);
+    expect(element.style.width).toBe('48px');
+    expect(element.style.height).toBe('48px');
+    const svg = element.querySelector('svg');
+    expect(svg?.getAttribute('width')).toBe('100%');
+    expect(svg?.getAttribute('height')).toBe('100%');
+    expect(svg?.innerHTML).toContain('fill="white"');
+    // Its light and its shadows are filters on the body's own outline.
+    expect(svg?.innerHTML).toContain('<filter');
+  });
+
+  it('is decorative unless labelled', () => {
+    const { container, rerender } = render(<Mascot size={24} />);
+    expect(host(container).getAttribute('aria-hidden')).toBe('true');
+    expect(host(container).getAttribute('role')).toBeNull();
+
+    rerender(<Mascot size={24} label="Artemis" />);
+    expect(host(container).getAttribute('role')).toBe('img');
+    expect(host(container).getAttribute('aria-label')).toBe('Artemis');
+    expect(host(container).getAttribute('aria-hidden')).toBeNull();
+  });
+
+  it('is thinking while asked to, and draws a different frame', () => {
+    const { container, rerender } = render(<Mascot size={32} still />);
+    const idle = host(container).innerHTML;
+    expect(host(container).getAttribute('data-state')).toBe('idle');
+
+    rerender(<Mascot size={32} still thinking />);
+    expect(host(container).getAttribute('data-state')).toBe('thinking');
+    expect(host(container).innerHTML).not.toBe(idle);
+  });
+
+  it('redraws a still mascot when its colour changes', () => {
+    const { container, rerender } = render(<Mascot size={32} still color="#111111" />);
+    rerender(<Mascot size={32} still color="#222222" />);
+    expect(host(container).innerHTML).toContain('fill="#222222"');
+    expect(host(container).innerHTML).not.toContain('fill="#111111"');
+  });
+
+  it('animates on every animation frame until unmounted, then stops', () => {
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => {
+      frames.push(callback);
+      return frames.length;
     });
-  });
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => undefined);
 
-  it('is thinking while asked to, and goes back to idle', () => {
-    const { rerender } = render(<Mascot size={32} thinking />);
-    expect(mountOptions(0).state).toBe('thinking');
+    const { container, unmount } = render(<Mascot size={32} />);
+    expect(host(container).querySelector('svg')).not.toBeNull();
+    expect(frames).toHaveLength(1);
 
-    rerender(<Mascot size={32} thinking={false} />);
-    expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ state: 'idle' }));
-    expect(mountAvatar).toHaveBeenCalledTimes(1);
-  });
-
-  it('updates colors in place and destroys on unmount', () => {
-    const { rerender, unmount } = render(<Mascot size={32} />);
-
-    rerender(<Mascot size={32} color="red" />);
-    expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ color: 'red' }));
-    expect(mountAvatar).toHaveBeenCalledTimes(1);
+    frames.shift()?.(performance.now() + 500);
+    expect(frames).toHaveLength(1);
 
     unmount();
-    expect(destroy).toHaveBeenCalledTimes(1);
+    expect(cancel).toHaveBeenCalled();
+    expect(frames).toHaveLength(1);
   });
 
-  it('remounts with another definition when its body changes', () => {
-    const { rerender } = render(<Mascot size={32} />);
-
-    rerender(<Mascot size={32} body="M 10 10 H 90 V 90 H 10 Z" />);
-
-    expect(destroy).toHaveBeenCalledTimes(1);
-    expect(mountAvatar).toHaveBeenCalledTimes(2);
-    const definition = mountOptions(1).definition as { body: { path: string } };
-    // The path as the library reads it back.
-    expect(definition.body.path).toBe('M10 10L90 10L90 90L10 90Z');
-    expect(mountOptions(0).definition).not.toBe(mountOptions(1).definition);
+  it('draws one pose and never animates when still', () => {
+    const request = vi.spyOn(window, 'requestAnimationFrame');
+    render(<Mascot size={16} still />);
+    expect(request).not.toHaveBeenCalled();
   });
 
-  it('keeps the platform body when none is given', () => {
-    render(<Mascot size={32} />);
-
-    const definition = mountOptions(0).definition as { body: { path: string } };
-    expect(definition.body.path).toBe(MASCOT_BODY);
-  });
-
-  it('draws decorative light over the body, pointer-transparent and hidden from assistive tech', () => {
-    const { container } = render(<Mascot size={48} />);
-
-    const overlay = container.querySelector('[data-slot="mascot"] > svg') as SVGElement;
-    expect(overlay.getAttribute('aria-hidden')).toBe('true');
-    expect(overlay.getAttribute('viewBox')).toBe('0 0 100 100');
-    expect(overlay.getAttribute('focusable')).toBe('false');
-    expect(overlay.getAttribute('class')).toContain('pointer-events-none');
-    expect(overlay.getAttribute('class')).toContain('absolute');
-
-    // Everything is clipped to the body's outline: the edge shade, the rim light and the glint.
-    const clip = overlay.querySelector('clipPath');
-    expect(clip?.querySelector('path')?.getAttribute('d')).toBeTruthy();
-    const clipped = overlay.querySelector('g');
-    expect(clipped?.getAttribute('clip-path')).toBe(`url(#${clip?.id})`);
-
-    const rim = overlay.querySelector('path[stroke]');
-    expect(rim?.getAttribute('fill')).toBe('none');
-    expect(rim?.getAttribute('stroke')).toMatch(/^url\(#/);
-
-    const glint = overlay.querySelector('ellipse');
-    expect(glint?.getAttribute('transform')).toBe('rotate(-25 34 28)');
-    const glintGradient = overlay.querySelector('radialGradient[id*="glint"]');
-    expect(glint?.getAttribute('fill')).toBe(`url(#${glintGradient?.id})`);
-  });
-
-  it('gives each mascot its own gradients and clip, never sharing an id', () => {
-    const { container } = render(
-      <div>
-        <Mascot size={16} />
-        <Mascot size={16} />
-      </div>,
-    );
-
-    const ids = [...container.querySelectorAll('svg [id]')].map((node) => node.id);
-    // Per mascot: a clip, the shade, the rim and the glint.
-    expect(ids).toHaveLength(8);
-    expect(new Set(ids).size).toBe(8);
-    for (const id of ids) expect(id).not.toContain(':');
-  });
-
-  it('draws every mascot flat, stills and live alike', () => {
-    render(
-      <div>
-        <Mascot size={16} still />
-        <Mascot size={16} />
-        <Mascot size={16} />
-      </div>,
-    );
-
-    expect(materials()).toEqual(['flat', 'flat', 'flat']);
+  it('draws the platform body by default, and another body when given', () => {
+    expect(MASCOT_BODY.startsWith('M88.5 50')).toBe(true);
+    const platform = render(<Mascot size={16} still />);
+    const platformFrame = host(platform.container).innerHTML;
+    platform.unmount();
+    const square = render(<Mascot size={16} still body="M 10 10 H 90 V 90 H 10 Z" />);
+    expect(host(square.container).innerHTML).not.toBe(platformFrame);
   });
 });

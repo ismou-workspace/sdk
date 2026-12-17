@@ -1,6 +1,10 @@
+import { platformDefinition } from '@ismou-workspace/mascot';
 import { describe, expect, it } from 'vitest';
 import { APP_BRANDS } from '../../src/brand/app-brands.ts';
-import definition from '../../src/mascot/mascot.definition.json';
+
+const definition = platformDefinition();
+if (!definition.eyes) throw new Error('the platform mascot has no eyes');
+const eyes = definition.eyes;
 
 /** The mascot's 100-unit box, set on the glyphs' 24px grid around its centre. */
 const SCALE = 0.26;
@@ -25,7 +29,7 @@ function bodyOnGrid(): string {
 }
 
 function eyesOnGrid(): string {
-  const { x, y, spacing, scale } = definition.eyes;
+  const { x, y, spacing, scale } = eyes;
   const width = EYE_WIDTH * EYE_BOOST * scale;
   const height = EYE_HEIGHT * EYE_BOOST * scale;
   const radius = width / 2;

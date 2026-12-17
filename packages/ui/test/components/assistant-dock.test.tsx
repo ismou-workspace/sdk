@@ -5,9 +5,6 @@ import {
   type AssistantDockProps,
   AssistantFab,
 } from '../../src/components/assistant-dock.tsx';
-import { mountAvatar, update } from '../support/mock-open-bot-avatar.ts';
-
-vi.mock('open-bot-avatar/dom', () => import('../support/mock-open-bot-avatar.ts'));
 
 afterEach(() => {
   cleanup();
@@ -27,9 +24,11 @@ function Dock(props: Partial<AssistantDockProps>) {
 
 const frame = () =>
   screen.getByTitle('Artemis, the assistant').closest('[data-slot="assistant-dock-frame"]');
-/** The state the button's mascot shows: its last update, or its mount. */
+/** The state the button's mascot shows. */
 const lastState = () =>
-  update.mock.calls.at(-1)?.[0].state ?? mountAvatar.mock.calls.at(-1)?.[1].state;
+  document
+    .querySelector('[data-slot="assistant-fab"] [data-slot="mascot"]')
+    ?.getAttribute('data-state');
 
 describe('AssistantDock', () => {
   it('keeps the framed page mounted and hidden while closed, behind the button', () => {

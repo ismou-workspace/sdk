@@ -1,9 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SignInLayout } from '../../src/layout/sign-in-layout.tsx';
-import { mountAvatar } from '../support/mock-open-bot-avatar.ts';
-
-vi.mock('open-bot-avatar/dom', () => import('../support/mock-open-bot-avatar.ts'));
 
 afterEach(() => {
   cleanup();
@@ -12,7 +9,7 @@ afterEach(() => {
 
 describe('SignInLayout', () => {
   it('renders the slogan, the white mascot, the heading and the form', () => {
-    render(
+    const { container } = render(
       <SignInLayout
         slogan="One password — that's it."
         heading="Sign in"
@@ -26,10 +23,9 @@ describe('SignInLayout', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Sign in' })).toBeTruthy();
     expect(screen.getByRole('form', { name: 'Sign in form' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'Register' })).toBeTruthy();
-    expect(mountAvatar).toHaveBeenCalledWith(
-      expect.any(HTMLElement),
-      expect.objectContaining({ color: 'white' }),
-    );
+    // The mascot is drawn in white on the brand surface.
+    const mascot = container.querySelector('[data-slot="mascot"]');
+    expect(mascot?.querySelector('svg')?.innerHTML).toContain('fill="white"');
   });
 
   it('has no slogan nor heading by default', () => {

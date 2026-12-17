@@ -108,8 +108,8 @@ const GOOGLE_LOGO =
 
 /**
  * The Artemis mark (the assistant): its mascot, the platform's (`Mascot`), as it rests. Its body
- * and its open eyes come from `mascot.definition.json`, set on this grid (a test keeps them in
- * step): the eyes are cut out of the body (even-odd), so they take the tile's colour, as the
+ * and its open eyes come from the mascot package's platform definition, set on this grid (a test
+ * keeps them in step): the eyes are cut out of the body (even-odd), so they take the tile's colour, as the
  * calendar's days.
  */
 const ARTEMIS_BODY =
