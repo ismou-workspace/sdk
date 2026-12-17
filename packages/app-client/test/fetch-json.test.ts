@@ -4,6 +4,7 @@ import {
   ApiError,
   fetchJson,
   fetchNoContent,
+  fetchResponse,
   UnexpectedResponseError,
 } from '../src/http/fetch-json.ts';
 import { stubFetch } from '../src/testing/index.ts';
@@ -67,7 +68,41 @@ describe('fetchJson', () => {
   });
 });
 
+describe('fetchResponse', () => {
+  it('sends FormData as is, leaving the Content-Type to the browser', async () => {
+    const fetchMock = stubFetch({ 'POST /api/upload': () => new Response(null, { status: 204 }) });
+    const form = new FormData();
+
+    await fetchNoContent('/api/upload', { method: 'POST', body: form });
+
+    const [, init] = fetchMock.mock.calls[0] ?? [];
+    expect(init?.body).toBe(form);
+    expect(new Headers(init?.headers).has('Content-Type')).toBe(false);
+  });
+
+  it('asks for what the caller accepts', async () => {
+    const fetchMock = stubFetch({ 'GET /api/stream': () => new Response('') });
+
+    await fetchResponse('/api/stream', { accept: 'text/event-stream' });
+
+    const [, init] = fetchMock.mock.calls[0] ?? [];
+    expect(new Headers(init?.headers).get('Accept')).toBe('text/event-stream');
+  });
+});
+
 describe('fetchNoContent', () => {
+  it('throws the API error of a failure', async () => {
+    stubFetch({
+      'DELETE /api/apps/1': () =>
+        Response.json({ error: { message: 'Forbidden.' } }, { status: 403 }),
+    });
+
+    await expect(fetchNoContent('/api/apps/1', { method: 'DELETE' })).rejects.toMatchObject({
+      status: 403,
+      message: 'Forbidden.',
+    });
+  });
+
   it('resolves on 204', async () => {
     stubFetch({ 'DELETE /api/apps/1': () => new Response(null, { status: 204 }) });
 

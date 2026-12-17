@@ -8,8 +8,9 @@ describe('crypto helpers', () => {
     expect(randomToken()).not.toBe(token);
   });
 
-  it('hashes deterministically', () => {
-    expect(sha256('secret')).toBe(sha256('secret'));
+  it('hashes as unpadded base64url SHA-256', () => {
+    // SHA-256 of the empty string.
+    expect(sha256('')).toBe('47DEQpj8HBSa-_TImW-5JCeuQeRkm5NMpJWZG3hSuFU');
     expect(sha256('secret')).not.toBe(sha256('other'));
   });
 

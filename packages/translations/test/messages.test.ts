@@ -16,6 +16,13 @@ describe('messages', () => {
     expect(fr.count(2)).toBe('2 files');
   });
 
+  it('keeps the original where a translation is explicitly undefined, and does not mutate it', () => {
+    const fr = translate(en, { title: undefined, dialog: { cancel: 'Annuler' } });
+
+    expect(fr.title).toBe('Files');
+    expect(en.dialog.cancel).toBe('Cancel');
+  });
+
   it('resolves every language, English as given', () => {
     const resolved = resolveMessages({ en, fr: { count: (n: number) => `${n} fichier(s)` } });
 

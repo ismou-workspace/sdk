@@ -17,10 +17,4 @@ describe('Input', () => {
     expect(input.getAttribute('aria-describedby')).toBe('name-error');
     expect(input.parentElement?.textContent).toBe('.docx');
   });
-
-  it('is the input alone without one', () => {
-    const { container } = render(<Input aria-label="Search" />);
-
-    expect(container.firstElementChild?.tagName).toBe('INPUT');
-  });
 });

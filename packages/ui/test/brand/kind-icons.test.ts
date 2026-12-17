@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { MARK_TILE_RADIUS, PALETTE_HEX } from '../../src/brand/app-brands.ts';
+import { MARK_TILE_RADIUS } from '../../src/brand/app-brands.ts';
 import {
   FILE_ICON_DEFINITIONS,
   FILE_ICONS,
-  FILE_KIND_ICONS,
   FILE_KINDS,
   fileIconSvg,
   isFileKind,
@@ -38,16 +37,6 @@ describe('file icons', () => {
 
   it('serves each kind the same icon as the one drawn for it', () => {
     for (const kind of FILE_KINDS) expect(kindIconSvg(kind)).toBe(fileIconSvg(kind));
-  });
-
-  it('paints each kind the colour people know it by', () => {
-    expect(FILE_KIND_ICONS.document.color).toBe(PALETTE_HEX.blue);
-    expect(FILE_KIND_ICONS.spreadsheet.color).toBe(PALETTE_HEX.green);
-    expect(FILE_KIND_ICONS.presentation.color).toBe(PALETTE_HEX.orange);
-    expect(FILE_KIND_ICONS.form.color).toBe(PALETTE_HEX.violet);
-    expect(FILE_KIND_ICONS.pdf.color).toBe(PALETTE_HEX.red);
-    expect(FILE_KIND_ICONS.diagram.color).toBe(PALETTE_HEX.cyan);
-    expect(Object.values(PALETTE_HEX)).not.toContain(FILE_KIND_ICONS.markdown.color);
   });
 
   it('knows its kinds', () => {

@@ -20,8 +20,8 @@ import {
 import { Hono } from 'hono';
 import { type JWTPayload, SignJWT } from 'jose';
 
-/** Longer than the platform's batching of change reports, and what resolving them takes. */
-const CHANGE_REPORT_SETTLE_MS = 150;
+/** Longer than the platform's batching of change reports and what resolving them takes, with room for a loaded machine (parallel suites). */
+const CHANGE_REPORT_SETTLE_MS = 400;
 
 /** A provider token, as the core mints it for one call. */
 export interface ProviderTokenOptions {

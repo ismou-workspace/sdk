@@ -8,6 +8,7 @@ import {
   InvalidAppUrlError,
   isLoopbackUrl,
   isWithinAppUrl,
+  manifestProblems,
   normalizeAppUrl,
 } from '../src/app-protocol.ts';
 import { noteType } from './support/note-type.ts';
@@ -175,5 +176,57 @@ describe('AppManifestSchema', () => {
     expect(valid('/embed')).toBe(true);
     expect(valid('//elsewhere.test/embed')).toBe(false);
     expect(valid('https://elsewhere.test/embed')).toBe(false);
+  });
+});
+
+describe('manifestProblems', () => {
+  const problems = (change: Record<string, unknown>) =>
+    manifestProblems({ ...manifest, ...change } as Parameters<typeof manifestProblems>[0]);
+  const child = { ...noteType, id: 'notes.attachment', parent: 'notes.note' };
+
+  it('finds none in a consistent manifest', () => {
+    expect(problems({})).toEqual([]);
+  });
+
+  it('finds a type declared twice, and a parent that is not declared', () => {
+    expect(problems({ types: [noteType, noteType] })).toContain('A type is declared twice.');
+    expect(problems({ types: [child], provides: {}, permissions: [] })).toEqual([
+      '`notes.attachment` lives in `notes.note`, which is not declared.',
+    ]);
+  });
+
+  it('wants a provided type’s parent provided too, and the required operations served', () => {
+    const provides = { 'notes.attachment': { operations: ['list', 'read'] } };
+    expect(problems({ types: [noteType, child], provides })).toContain(
+      'Providing `notes.attachment` is providing `notes.note` too.',
+    );
+    expect(problems({ provides: { 'notes.note': { operations: ['list'] } } })).toContain(
+      'Providing `notes.note` is serving `read`.',
+    );
+  });
+
+  it('finds handled actions that are unknown, not permitted or whose kind is unsupported', () => {
+    const typed = {
+      ...noteType,
+      kinds: ['memo'],
+      actions: { open: { permission: 'write', target: 'page' } },
+    };
+    const found = problems({
+      types: [typed],
+      permissions: ['account:read', 'notes.note:read'],
+      kinds: { 'notes.note': [] },
+      handles: { 'notes.note': { open: ['memo'], print: ['memo'] } },
+    });
+    expect(found).toEqual([
+      'Handling `open` on `notes.note` needs `notes.note:write`.',
+      'Handling `open` for `memo` needs supporting that kind (`kinds`).',
+      '`print` is not an action of `notes.note`.',
+    ]);
+  });
+
+  it('finds a provider presentation for a type that is not provided', () => {
+    expect(problems({ providers: { 'drive.item': { name: 'Drive' } } })).toEqual([
+      '`drive.item` has a provider name or icon but is not provided.',
+    ]);
   });
 });

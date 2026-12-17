@@ -32,4 +32,26 @@ describe('parseForm', () => {
     expect(result.fieldErrors.password).toBe('Use at least 10 characters.');
     expect(result.fieldErrors.email).toEqual(expect.any(String));
   });
+
+  it('keeps the first issue of a field with several', () => {
+    const schema = z.object({
+      password: z.string().min(10, 'Too short.').regex(/\d/, 'No digit.'),
+    });
+
+    expect(parseForm(schema, { password: 'short' })).toEqual({
+      success: false,
+      fieldErrors: { password: 'Too short.' },
+    });
+  });
+
+  it('does not take a message for a field that is valid', () => {
+    const result = parseForm(
+      RegistrationSchema,
+      { email: 'nope', password: '0123456789' },
+      { password: 'Unused.' },
+    );
+
+    if (result.success) throw new Error('expected a failure');
+    expect(Object.keys(result.fieldErrors)).toEqual(['email']);
+  });
 });

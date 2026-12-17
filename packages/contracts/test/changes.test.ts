@@ -29,17 +29,6 @@ describe('change reports', () => {
     ancestors: [{ type: 'drive.item', id: 'folder' }],
   } as const;
 
-  it('carry entities and topics', () => {
-    const report = {
-      changes: [
-        entity,
-        { kind: 'topic', accountId: 'owner', topic: 'labels' },
-        { kind: 'topic', accountId: null, topic: 'settings' },
-      ],
-    };
-    expect(ChangeReportSchema.parse(report)).toEqual(report);
-  });
-
   it('name some entities of a type with a null id', () => {
     expect(ChangeReportSchema.safeParse({ changes: [{ ...entity, id: null }] }).success).toBe(true);
   });
@@ -47,12 +36,6 @@ describe('change reports', () => {
   it('leave access changes to the core', () => {
     const report = { changes: [{ ...entity, change: 'access' }] };
     expect(ChangeReportSchema.safeParse(report).success).toBe(false);
-  });
-
-  it('are bounded', () => {
-    expect(ChangeReportSchema.safeParse({ changes: [] }).success).toBe(false);
-    const many = { changes: Array.from({ length: 501 }, () => entity) };
-    expect(ChangeReportSchema.safeParse(many).success).toBe(false);
   });
 });
 

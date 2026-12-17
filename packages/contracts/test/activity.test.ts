@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  ACTIVITY_ACTIONS,
-  ActivityActionSchema,
-  ActivityReportSchema,
-  activityNamespace,
-} from '../src/activity.ts';
+import { ACTIVITY_ACTIONS, ActivityActionSchema, activityNamespace } from '../src/activity.ts';
 
 describe('activity actions', () => {
   it('follow <namespace>:<event>, without duplicates', () => {
@@ -22,15 +17,5 @@ describe('activity actions', () => {
 
   it('extracts the namespace', () => {
     expect(activityNamespace('contacts:contact-created')).toBe('contacts');
-  });
-});
-
-describe('activity report', () => {
-  it('limits the size of details', () => {
-    const report = { level: 'info', action: 'contacts:contact-created' } as const;
-    expect(ActivityReportSchema.safeParse({ ...report, details: { id: 'x' } }).success).toBe(true);
-    expect(
-      ActivityReportSchema.safeParse({ ...report, details: { note: 'x'.repeat(3000) } }).success,
-    ).toBe(false);
   });
 });

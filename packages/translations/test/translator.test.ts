@@ -57,6 +57,7 @@ describe('createTranslator', () => {
     const translator = createTranslator('fr');
     expect(translator.entity('account')).toBe('Utilisateur');
     expect(translator.entity('account', 3)).toBe('Utilisateurs');
+    expect(translator.entity('account', 0)).toBe('Utilisateurs');
   });
 });
 

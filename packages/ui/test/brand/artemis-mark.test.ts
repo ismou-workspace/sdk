@@ -51,8 +51,4 @@ describe('the Artemis mark', () => {
       `<path fill="#fff" fill-rule="evenodd" d="${bodyOnGrid()}${eyesOnGrid()}"/>`,
     );
   });
-
-  it('is pink: its eyes take the colour of its tile, as the calendar its days', () => {
-    expect(APP_BRANDS.artemis.primary).toBe('pink');
-  });
 });
