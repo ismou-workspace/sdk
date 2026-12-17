@@ -64,7 +64,7 @@ export function ChatBubble({ arriving = false, className, ...props }: ChatBubble
     <div
       data-slot="chat-bubble"
       className={cn(
-        'max-w-bubble self-end whitespace-pre-wrap wrap-anywhere rounded-lg bg-primary px-4 py-2.5 text-base text-primary-foreground leading-relaxed',
+        'max-w-bubble self-end whitespace-pre-wrap wrap-anywhere rounded-full bg-primary px-4 py-2 text-base text-primary-foreground leading-relaxed',
         arriving && 'motion-safe:animate-bubble-from-composer',
         className,
       )}
@@ -82,7 +82,7 @@ export function ChatReply({ className, ...props }: React.ComponentProps<'div'>) 
     <div
       data-slot="chat-reply"
       className={cn(
-        'max-w-bubble self-start overflow-x-auto rounded-lg bg-muted px-4 py-2.5 text-foreground motion-safe:animate-bubble-in',
+        'max-w-bubble self-start overflow-x-auto rounded-full bg-muted px-4 py-2 text-foreground motion-safe:animate-bubble-in',
         className,
       )}
       {...props}
