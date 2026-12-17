@@ -79,7 +79,7 @@ describe('Mascot', () => {
     expect(definition.body.path).toBe(MASCOT_BODY);
   });
 
-  it('draws a decorative highlight over the body, pointer-transparent and hidden from assistive tech', () => {
+  it('draws decorative light over the body, pointer-transparent and hidden from assistive tech', () => {
     const { container } = render(<Mascot size={48} />);
 
     const overlay = container.querySelector('[data-slot="mascot"] > svg') as SVGElement;
@@ -88,14 +88,24 @@ describe('Mascot', () => {
     expect(overlay.getAttribute('focusable')).toBe('false');
     expect(overlay.getAttribute('class')).toContain('pointer-events-none');
     expect(overlay.getAttribute('class')).toContain('absolute');
-    expect(overlay.querySelector('clipPath')).toBeNull();
-    expect(overlay.querySelector('ellipse')?.getAttribute('transform')).toBe('rotate(-25 36 30)');
-    const gradient = overlay.querySelector('radialGradient');
-    expect(gradient?.id).not.toBe('');
-    expect(overlay.querySelector('ellipse')?.getAttribute('fill')).toBe(`url(#${gradient?.id})`);
+
+    // Everything is clipped to the body's outline: the edge shade, the rim light and the glint.
+    const clip = overlay.querySelector('clipPath');
+    expect(clip?.querySelector('path')?.getAttribute('d')).toBeTruthy();
+    const clipped = overlay.querySelector('g');
+    expect(clipped?.getAttribute('clip-path')).toBe(`url(#${clip?.id})`);
+
+    const rim = overlay.querySelector('path[stroke]');
+    expect(rim?.getAttribute('fill')).toBe('none');
+    expect(rim?.getAttribute('stroke')).toMatch(/^url\(#/);
+
+    const glint = overlay.querySelector('ellipse');
+    expect(glint?.getAttribute('transform')).toBe('rotate(-25 34 28)');
+    const glintGradient = overlay.querySelector('radialGradient[id*="glint"]');
+    expect(glint?.getAttribute('fill')).toBe(`url(#${glintGradient?.id})`);
   });
 
-  it('gives each mascot its own highlight gradient', () => {
+  it('gives each mascot its own gradients and clip, never sharing an id', () => {
     const { container } = render(
       <div>
         <Mascot size={16} />
@@ -103,9 +113,10 @@ describe('Mascot', () => {
       </div>,
     );
 
-    const ids = [...container.querySelectorAll('radialGradient')].map((node) => node.id);
-    expect(ids).toHaveLength(2);
-    expect(new Set(ids).size).toBe(2);
+    const ids = [...container.querySelectorAll('svg [id]')].map((node) => node.id);
+    // Per mascot: a clip, the shade, the rim and the glint.
+    expect(ids).toHaveLength(8);
+    expect(new Set(ids).size).toBe(8);
     for (const id of ids) expect(id).not.toContain(':');
   });
 
