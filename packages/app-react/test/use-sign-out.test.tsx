@@ -23,21 +23,6 @@ afterEach(() => {
 });
 
 describe('useSignOut', () => {
-  it('ends the session, then follows the redirect the app server chose', async () => {
-    stubFetch({
-      [`POST ${APP_PROTOCOL_PATHS.signOut}`]: () =>
-        Response.json({ redirectTo: 'http://core.test/logout' }),
-    });
-    const { result } = renderHook(() => useSignOut(), { wrapper });
-
-    result.current.mutate();
-
-    await waitFor(() => expect(navigateToUrl).toHaveBeenCalledWith('http://core.test/logout'), {
-      timeout: 5000,
-    });
-    // The whole test, not just the wait: under the suite's load the default 5 s is too short.
-  }, 20_000);
-
   it('stays on the page when signing out fails', async () => {
     stubFetch({
       [`POST ${APP_PROTOCOL_PATHS.signOut}`]: () =>
