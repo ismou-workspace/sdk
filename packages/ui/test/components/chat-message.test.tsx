@@ -12,7 +12,7 @@ describe('ChatBubble and ChatReply', () => {
     expect(bubble.className).toContain('bg-primary');
     expect(bubble.className).toContain('text-primary-foreground');
     expect(bubble.className).toContain('whitespace-pre-wrap');
-    expect(bubble.className).toContain('rounded-full');
+    expect(bubble.className).toContain('rounded-lg');
     expect(bubble.className).not.toContain('rounded-br-sm');
     expect(bubble.className).not.toContain('rounded-bl-sm');
     expect(bubble.className).not.toContain('rounded-tl-sm');
@@ -36,7 +36,7 @@ describe('ChatBubble and ChatReply', () => {
     const reply = container.querySelector('[data-slot="chat-reply"]') as HTMLElement;
     expect(reply.classList.contains('bg-muted')).toBe(true);
     expect(reply.className).toContain('text-foreground');
-    expect(reply.className).toContain('rounded-full');
+    expect(reply.className).toContain('rounded-lg');
     expect(reply.className).not.toContain('rounded-bl-sm');
     expect(reply.className).not.toContain('rounded-br-sm');
     expect(reply.classList.contains('border')).toBe(false);

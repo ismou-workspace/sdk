@@ -46,13 +46,13 @@ Colors are tokens in `styles.css` (`--background` canvas, `--panel` panels, `--c
 | -------------- | ----- | ------------------------------------------------------------------------------------------------------ |
 | `rounded-sm`   | 6px   | the checkbox, small marks inside text                                                                  |
 | `rounded-md`   | 20px  | controls: buttons, inputs, menu items, sidebar items, chips, text areas                                |
-| `rounded-lg`   | 22px  | list rows, alerts, code blocks, event blocks                                                           |
+| `rounded-lg`   | 22px  | list rows, alerts, code blocks, event blocks, chat bubbles                                             |
 | `rounded-xl`   | 28px  | menus, popovers, dialogs, toasts, cards, the chat composer (`rounded-composer`, in its stacked layout) |
 | `rounded-2xl`  | 32px  | panels, the search bar                                                                                 |
 | `rounded-3xl`  | 40px  | (unused)                                                                                               |
 | `rounded-mark` | 28%   | pictures standing for something: an app's logo, a file's thumbnail                                     |
 
-A corner never grows past half its side, so every one-line control is a pill and a taller one (a text area) keeps soft corners; `rounded-mark` is a share of its side, so a mark keeps one shape at every size. Nested surfaces keep concentric corners, or hold pills (a menu at `rounded-lg` holds pill items: 16px plus its 6px padding; the app switcher, at `rounded-xl`, holds tiles at `rounded-md`): a surface's corner is about its control's radius plus the padding between them (the chat composer, `rounded-composer` with `p-2`, around its 32px round send button; a chat bubble is `rounded-full`, its vertical padding half its horizontal one: `px-4 py-2`).
+A corner never grows past half its side, so every one-line control is a pill and a taller one (a text area) keeps soft corners; `rounded-mark` is a share of its side, so a mark keeps one shape at every size. Nested surfaces keep concentric corners, or hold pills (a menu at `rounded-lg` holds pill items: 16px plus its 6px padding; the app switcher, at `rounded-xl`, holds tiles at `rounded-md`): a surface's corner is about its control's radius plus the padding between them (the chat composer, `rounded-composer` with `p-2`, around its 32px round send button; a chat bubble is `rounded-lg` on all four corners: a one-line bubble is 42px tall, so its corner is capped at 21px, half its height, and a taller one keeps soft corners; its vertical padding is half its horizontal one: `px-4 py-2`).
 
 **Spacing**: components never set margins around themselves. The layout holding them spaces them with `Stack` (vertical) or `Inline` (horizontal) and one gap scale; padding inside a component is its own.
 
