@@ -40,6 +40,8 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # What npm would serve: manifests resolved, every exported file in the tarball.
+      - run: node scripts/check-pack.mjs packages/*
       - name: Find the versions npm doesn't have
         id: unpublished
         run: node scripts/unpublished.mjs >> "$GITHUB_OUTPUT"

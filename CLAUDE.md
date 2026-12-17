@@ -13,13 +13,13 @@ Each document lives in one repository, never copied: the core and each app docum
 
 ## Toolchain
 
-Node 26 LTS (`.node-version`), pnpm 11. On this Windows machine Node 26 isn't the default; run pnpm from PowerShell, prefixing commands with:
+Node 26 LTS (`.node-version`), pnpm 11. On this Windows machine Node 26 isn't the default. In Git Bash, `source ../scripts/env.sh` (the workspace folder's) puts it first, and pnpm works; in PowerShell, prefix commands with:
 
 ```powershell
 $env:PATH="$env:APPDATA\fnm\node-versions\v26.14.0\installation;$env:PATH"
 ```
 
-The Git Bash shell can't run pnpm (its PATH points at the wrong Node): use it for git and file work only.
+The workspace folder also has `scripts/status.sh` (every repository's state), `scripts/ship.sh` (push `main`, then the tag) and `scripts/bump-catalog.sh`; see its `CLAUDE.md`.
 
 ## Commands
 
@@ -27,10 +27,12 @@ The Git Bash shell can't run pnpm (its PATH points at the wrong Node): use it fo
 - `pnpm typecheck` / `pnpm test` / `pnpm lint` / `pnpm format`
 - `pnpm build`: each package's `dist/` (compiled JavaScript and declarations), what npm gets
 - `pnpm --filter @ismou-workspace/playground dev`: the frame and the search palette of every app on sample data (http://localhost:5199; `?app=drive&search=widget&filter=documents` opens a given state). Private: never published
+- `node scripts/check-pack.mjs packages/*`: packs each package as the release does and checks the manifest and its files (the CI and release workflows run it)
 - `pnpm bump <package...> <patch|minor|major>`: raises the version of the packages that changed (and of the dependents a new range needs); pushing to `main` publishes every version npm doesn't have yet
 
 ## Good to know
 
+- Before releasing something other repositories render (`ui`, `mascot`), try it in an app against its packed tarball: a release can’t be fixed, only replaced. The whole chain, and its order: `docs/conventions/releasing.md`.
 - Biome also formats Markdown: run `pnpm format` before `pnpm lint`, docs included.
 - Relative imports name their file (`./entities.ts`): the compiler rewrites them to `.js`, which Node needs. `exports` point at the sources (this workspace), `publishConfig.exports` at `dist` (npm).
 - The core and the apps use the published packages: a change here reaches them once released (`pnpm bump`, pushed): their `sdk-refresh` workflow takes releases within their catalog's ranges (`^0.5.0` takes `0.5.1`) and releases them; a release out of range (`0.6.0`) is bumped in their `pnpm-workspace.yaml` catalog by hand.

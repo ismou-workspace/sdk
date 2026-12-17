@@ -31,3 +31,5 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+      # What npm would serve: manifests resolved, every exported file in the tarball.
+      - run: node scripts/check-pack.mjs packages/*

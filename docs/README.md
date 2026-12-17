@@ -32,6 +32,7 @@ When something isn't covered, follow the closest existing example and extend the
 - [Naming](conventions/naming.md)
 - [Backend layout](conventions/backend.md)
 - [Packages](conventions/packages.md)
+- [Releasing](conventions/releasing.md): the order across repositories, what to check before publishing, pushing.
 - [Migrations](conventions/migrations.md)
 - [Web clients](conventions/web-clients.md): layout, texts and translations.
 - [Tests](conventions/tests.md)
