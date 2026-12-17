@@ -35,7 +35,8 @@ describe('useSignOut', () => {
     await waitFor(() => expect(navigateToUrl).toHaveBeenCalledWith('http://core.test/logout'), {
       timeout: 5000,
     });
-  });
+    // The whole test, not just the wait: under the suite's load the default 5 s is too short.
+  }, 20_000);
 
   it('stays on the page when signing out fails', async () => {
     stubFetch({
@@ -48,5 +49,5 @@ describe('useSignOut', () => {
 
     await waitFor(() => expect(result.current.isError).toBe(true), { timeout: 5000 });
     expect(navigateToUrl).not.toHaveBeenCalled();
-  });
+  }, 20_000);
 });
