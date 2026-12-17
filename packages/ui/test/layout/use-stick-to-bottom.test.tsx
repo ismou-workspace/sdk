@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { isAtBottom, useStickToBottom } from '../../src/layout/use-stick-to-bottom.ts';
 
@@ -20,11 +20,12 @@ class FakeResizeObserver {
 }
 
 function Thread({ followKey }: { followKey?: string }) {
-  const { scrollRef, contentRef, atEnd, onScroll } = useStickToBottom(followKey);
+  const { scrollRef, contentRef, atEnd, hasNew, onScroll } = useStickToBottom(followKey);
   return (
     <div ref={scrollRef} data-testid="scroller" onScroll={onScroll}>
       <div ref={contentRef}>messages</div>
       <span data-testid="at-end">{String(atEnd)}</span>
+      <span data-testid="has-new">{String(hasNew)}</span>
     </div>
   );
 }
@@ -47,6 +48,7 @@ function metricsOf(element: HTMLElement, metrics: Metrics) {
 
 const scroller = () => screen.getByTestId('scroller');
 const atEnd = () => screen.getByTestId('at-end').textContent;
+const hasNew = () => screen.getByTestId('has-new').textContent;
 
 beforeEach(() => {
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
@@ -56,9 +58,6 @@ beforeEach(() => {
     return 1;
   });
   vi.stubGlobal('cancelAnimationFrame', vi.fn());
-  Element.prototype.scrollTo = vi.fn(function (this: Element, options: ScrollToOptions) {
-    this.scrollTop = options.top ?? 0;
-  }) as unknown as typeof Element.prototype.scrollTo;
 });
 
 afterEach(() => {
@@ -86,9 +85,10 @@ describe('useStickToBottom', () => {
     fireEvent.scroll(scroller());
 
     metrics.scrollHeight = 1200;
-    grew?.();
+    act(() => grew?.());
 
-    expect(metrics.scrollTop).toBe(1200);
+    // The follower reaches the new end (the scroller's maximum: height less its own).
+    expect(metrics.scrollTop).toBe(800);
     expect(atEnd()).toBe('true');
   });
 
@@ -107,23 +107,56 @@ describe('useStickToBottom', () => {
     expect(atEnd()).toBe('false');
 
     metrics.scrollHeight = 1200;
-    grew?.();
+    act(() => grew?.());
     expect(metrics.scrollTop).toBe(200);
+    // What came meanwhile is told, not scrolled to.
+    expect(hasNew()).toBe('true');
 
     // Back at the end, it follows again.
     metrics.scrollTop = 800;
     fireEvent.scroll(scroller());
     expect(atEnd()).toBe('true');
+    expect(hasNew()).toBe('false');
     metrics.scrollHeight = 1400;
-    grew?.();
-    expect(metrics.scrollTop).toBe(1400);
+    act(() => grew?.());
+    expect(metrics.scrollTop).toBe(1000);
   });
 
-  it('glides to a new message with a smooth scroll, once it has been shown', () => {
+  it('glides to the end for a message the person sent, even from further up', () => {
     const { rerender } = render(<Thread followKey="first" />);
-    expect(Element.prototype.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'auto' });
+    const metrics = metricsOf(scroller(), {
+      scrollHeight: 1000,
+      clientHeight: 400,
+      scrollTop: 600,
+    });
+    fireEvent.scroll(scroller());
+    metrics.scrollTop = 100;
+    fireEvent.scroll(scroller());
+    expect(atEnd()).toBe('false');
 
+    metrics.scrollHeight = 1100;
     rerender(<Thread followKey="second" />);
-    expect(Element.prototype.scrollTo).toHaveBeenLastCalledWith({ top: 0, behavior: 'smooth' });
+
+    expect(atEnd()).toBe('true');
+    expect(metrics.scrollTop).toBe(700);
+  });
+
+  it('never scrolls a person who is reading, whatever arrives', () => {
+    render(<Thread />);
+    const metrics = metricsOf(scroller(), {
+      scrollHeight: 1000,
+      clientHeight: 400,
+      scrollTop: 600,
+    });
+    fireEvent.scroll(scroller());
+    metrics.scrollTop = 300;
+    fireEvent.scroll(scroller());
+
+    for (let height = 1100; height <= 2000; height += 100) {
+      metrics.scrollHeight = height;
+      act(() => grew?.());
+    }
+
+    expect(metrics.scrollTop).toBe(300);
   });
 });

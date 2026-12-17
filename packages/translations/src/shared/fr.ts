@@ -110,6 +110,7 @@ export const sharedFr: Translation<SharedMessages> = {
     },
     chatThread: {
       scrollToLatest: 'Aller au dernier message',
+      newContent: 'Nouveaux messages : aller au dernier',
     },
     inlineNote: {
       dismiss: 'Masquer',

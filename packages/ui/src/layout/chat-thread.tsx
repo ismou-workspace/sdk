@@ -17,10 +17,15 @@ export interface ChatThreadProps {
   /** Under the messages, always in view: the `ChatComposer`. */
   composer: React.ReactNode;
   /**
-   * Changing it scrolls to the end, smoothly, and follows it again, even if people had scrolled
-   * up: pass the id of the message just sent.
+   * Changing it glides to the end and follows it again, even if people had scrolled up: pass the
+   * id of the message the person just sent.
    */
   followKey?: string;
+  /**
+   * Changing it tells that new content arrived (a new bubble of the assistant): a person who
+   * scrolled up is not moved, but the button that brings them back pulses once for it.
+   */
+  arrivalKey?: string | number;
   /**
    * A conversation not started yet: what welcomes people (the assistant's mascot), shown in place
    * of the messages with the composer right under it, both a third of the way down the panel,
@@ -42,8 +47,9 @@ export interface ChatThreadProps {
 
 /**
  * A conversation filling its panel: the messages in a readable column, scrolling, and the
- * composer under them. The thread stays at its end while text arrives, unless people scrolled up
- * to read; a soft button then brings them back to the latest message. Before the first message,
+ * composer under them. The thread stays at its end while text arrives, gliding with it, unless
+ * people scrolled up to read: it then holds still, and a soft button (a dot on it, pulsing once for
+ * each thing that arrives meanwhile) brings them back to the latest message. Before the first message,
  * its `intro` and the composer stand together a little above the middle of the panel.
  */
 export function ChatThread({
@@ -51,6 +57,7 @@ export function ChatThread({
   header,
   composer,
   followKey,
+  arrivalKey,
   intro,
   introFooter,
   note,
@@ -81,6 +88,7 @@ export function ChatThread({
       composer={composer}
       header={header}
       followKey={followKey}
+      arrivalKey={arrivalKey}
       note={note}
       className={className}
     >
@@ -95,11 +103,13 @@ function ChatConversation({
   header,
   composer,
   followKey,
+  arrivalKey,
   note,
   className,
 }: Omit<ChatThreadProps, 'intro' | 'introFooter'>) {
   const t = useSharedMessages().ui.chatThread;
-  const { scrollRef, contentRef, atEnd, onScroll, scrollToLatest } = useStickToBottom(followKey);
+  const { scrollRef, contentRef, atEnd, hasNew, onScroll, scrollToLatest } =
+    useStickToBottom(followKey);
 
   return (
     <div data-slot="chat-thread" className={cn('flex h-full min-h-0 flex-col', className)}>
@@ -137,12 +147,20 @@ function ChatConversation({
                 <Button
                   variant="outline"
                   size="icon-sm"
-                  aria-label={t.scrollToLatest}
-                  title={t.scrollToLatest}
+                  aria-label={hasNew ? t.newContent : t.scrollToLatest}
+                  title={hasNew ? t.newContent : t.scrollToLatest}
                   onClick={scrollToLatest}
                   className="-top-12 -translate-x-1/2 absolute left-1/2 rounded-full motion-safe:animate-soft-in"
                 >
                   <ArrowDownIcon />
+                  {hasNew && (
+                    <span
+                      key={arrivalKey}
+                      data-slot="chat-thread-new"
+                      aria-hidden
+                      className="-top-0.5 -right-0.5 absolute size-2.5 rounded-full bg-primary ring-2 ring-panel motion-safe:animate-arrival-pulse"
+                    />
+                  )}
                 </Button>
               )}
               <Stack gap="xs">

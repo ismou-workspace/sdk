@@ -119,6 +119,7 @@ export const sharedEn = {
     },
     chatThread: {
       scrollToLatest: 'Scroll to the latest message',
+      newContent: 'New messages: scroll to the latest',
     },
     inlineNote: {
       dismiss: 'Dismiss',

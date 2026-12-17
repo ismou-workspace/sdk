@@ -103,7 +103,7 @@ function Action({ action }: { action: ContextMenuAction }) {
 
 /**
  * A menu of one element, opened by a right-click on it or the context-menu key, in the look of
- * the other menus. Renders its element alone when there is nothing to offer.
+ * the other menus. With nothing to offer, its element keeps its place in the tree and no menu opens.
  *
  * ```tsx
  * <ContextMenu label="Actions for this answer" actions={actions}>
@@ -112,27 +112,33 @@ function Action({ action }: { action: ContextMenuAction }) {
  * ```
  */
 export function ContextMenu({ label, actions, children, onOpen }: ContextMenuProps) {
-  if (actions.length === 0) return children;
+  // The same tree whether there is something to offer or not: an element that gains its first action
+  // (an answer, once it has steps) must not be remounted, its entrance replayed.
+  const none = actions.length === 0;
   return (
     <ContextMenuPrimitive.Root
       onOpenChange={(open) => {
         if (open) onOpen?.();
       }}
     >
-      <ContextMenuPrimitive.Trigger asChild>{children}</ContextMenuPrimitive.Trigger>
-      <ContextMenuPrimitive.Portal>
-        <ContextMenuPrimitive.Content
-          aria-label={label}
-          className={cn(
-            MENU_CONTENT_CLASS_NAME,
-            'max-h-(--radix-context-menu-content-available-height) w-56 origin-(--radix-context-menu-content-transform-origin)',
-          )}
-        >
-          {actions.map((action) => (
-            <Action key={action.id} action={action} />
-          ))}
-        </ContextMenuPrimitive.Content>
-      </ContextMenuPrimitive.Portal>
+      <ContextMenuPrimitive.Trigger asChild disabled={none}>
+        {children}
+      </ContextMenuPrimitive.Trigger>
+      {!none && (
+        <ContextMenuPrimitive.Portal>
+          <ContextMenuPrimitive.Content
+            aria-label={label}
+            className={cn(
+              MENU_CONTENT_CLASS_NAME,
+              'max-h-(--radix-context-menu-content-available-height) w-56 origin-(--radix-context-menu-content-transform-origin)',
+            )}
+          >
+            {actions.map((action) => (
+              <Action key={action.id} action={action} />
+            ))}
+          </ContextMenuPrimitive.Content>
+        </ContextMenuPrimitive.Portal>
+      )}
     </ContextMenuPrimitive.Root>
   );
 }

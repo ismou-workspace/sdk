@@ -292,6 +292,8 @@
   --animate-status-bounce: status-bounce 1.6s ease-in-out infinite;
   --animate-happy-wiggle: happy-wiggle 700ms ease-in-out;
   --animate-soft-in: soft-in 160ms ease-out both;
+  --animate-arrival-pulse: arrival-pulse 900ms ease-out both;
+  --animate-receipt-in: receipt-in 200ms ease-out both;
 
   /*
    * Motion of the platform (the rules are in the design system's "Motion"): the easing adapts to
@@ -842,6 +844,37 @@
 }
 
 /* A small control (the scroll-down button, the assistant's button) appears quickly, without overshoot. */
+/* The dot of the "scroll to the latest" button: it pops, and a ring spreads once, for each arrival. */
+@keyframes arrival-pulse {
+  0% {
+    transform: scale(0.4);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-primary) 55%, transparent);
+  }
+  30% {
+    transform: scale(1.25);
+  }
+  60% {
+    transform: scale(1);
+    box-shadow: 0 0 0 8px transparent;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+/* A message's receipt ("Seen") fades in under its bubble, without moving anything. */
+@keyframes receipt-in {
+  from {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @keyframes soft-in {
   from {
     opacity: 0;

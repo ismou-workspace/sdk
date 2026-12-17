@@ -53,7 +53,21 @@ describe('ContextMenu', () => {
     ).toBe(true);
   });
 
-  it('renders its element alone when there is nothing to offer', () => {
+  it('keeps its element, not remounted, when its first action comes', () => {
+    const answer = (actions: ContextMenuAction[]) => (
+      <ContextMenu label="Actions for this answer" actions={actions}>
+        <div>An answer</div>
+      </ContextMenu>
+    );
+    const { rerender } = render(answer([]));
+    const before = screen.getByText('An answer');
+
+    rerender(answer([{ id: 'copy', label: 'Copy', onSelect: vi.fn() }]));
+
+    expect(screen.getByText('An answer')).toBe(before);
+  });
+
+  it('offers nothing when there is nothing to offer', () => {
     render(
       <ContextMenu label="Actions for this answer" actions={[]}>
         <div>An answer</div>

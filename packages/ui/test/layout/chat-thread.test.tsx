@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { ChatThread } from '../../src/layout/chat-thread.tsx';
 
@@ -81,5 +81,44 @@ describe('ChatThread', () => {
     expect(footer?.className).toContain('bottom-0');
     expect(footer?.contains(screen.getByRole('textbox', { name: 'Message' }))).toBe(true);
     expect(footer?.closest('.overflow-y-auto')).not.toBeNull();
+  });
+
+  it('keeps a reader where they are, and tells them, once, what arrives under them', () => {
+    class Observer {
+      static last: (() => void) | undefined;
+      constructor(callback: () => void) {
+        Observer.last = callback;
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', Observer);
+    const { container, rerender } = render(
+      <ChatThread arrivalKey={1} composer={<textarea aria-label="Message" />}>
+        <p>Hello</p>
+      </ChatThread>,
+    );
+    const scroller = container.querySelector('[data-slot="chat-thread-scroller"]') as HTMLElement;
+    Object.defineProperties(scroller, {
+      scrollHeight: { configurable: true, value: 2000 },
+      clientHeight: { configurable: true, value: 400 },
+    });
+    scroller.scrollTop = 1600;
+    fireEvent.scroll(scroller);
+    scroller.scrollTop = 500;
+    fireEvent.scroll(scroller);
+    expect(screen.getByRole('button', { name: 'Scroll to the latest message' })).toBeTruthy();
+    expect(container.querySelector('[data-slot="chat-thread-new"]')).toBeNull();
+
+    act(() => Observer.last?.());
+    rerender(
+      <ChatThread arrivalKey={2} composer={<textarea aria-label="Message" />}>
+        <p>Hello</p>
+      </ChatThread>,
+    );
+
+    expect(container.querySelector('[data-slot="chat-thread-new"]')).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'New messages: scroll to the latest' })).toBeTruthy();
+    vi.unstubAllGlobals();
   });
 });
