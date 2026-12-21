@@ -106,7 +106,7 @@ export const EntityTypeDefinitionSchema = z
      * The JSON Schema of the JSON body an operation of the type's own takes, for the operations
      * that take one: what an assistant reads to call it (the core never validates it).
      */
-    inputs: z.record(NameSchema, z.record(z.string(), z.json())).default({}),
+    inputs: z.record(NameSchema, z.record(z.string(), z.json())).optional(),
     /**
      * The kinds of entities of the type that apps may handle apart (a drive item is a document,
      * a spreadsheet...); the type package says how an entity's kind is known.
@@ -449,17 +449,22 @@ export interface EntityTypeDeclaration {
  */
 export function defineEntityType({
   data,
-  inputs = {},
+  inputs,
   ...declaration
 }: EntityTypeDeclaration): EntityTypeDefinition {
   return EntityTypeDefinitionSchema.parse({
     ...declaration,
-    inputs: Object.fromEntries(
-      Object.entries(inputs).map(([operation, schema]) => [
-        operation,
-        z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
-      ]),
-    ),
+    // A type with none keeps the definition it always had: a version's contents never change.
+    ...(inputs && Object.keys(inputs).length > 0
+      ? {
+          inputs: Object.fromEntries(
+            Object.entries(inputs).map(([operation, schema]) => [
+              operation,
+              z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
+            ]),
+          ),
+        }
+      : {}),
     schema: z.toJSONSchema(data, { io: 'output', unrepresentable: 'any' }),
   });
 }

@@ -44,7 +44,7 @@ describe('entity type definitions', () => {
       data: z.object({ title: z.string() }),
       inputs: { comment: z.object({ text: z.string().describe('What to say.') }) },
     });
-    expect(typed.inputs.comment).toMatchObject({
+    expect(typed.inputs?.comment).toMatchObject({
       type: 'object',
       required: ['text'],
       properties: { text: { type: 'string', description: 'What to say.' } },
@@ -52,7 +52,7 @@ describe('entity type definitions', () => {
     expect(entityTypeProblems({ ...typed, inputs: { nowhere: {} } })).toEqual([
       '`nowhere` has an input but is not an operation.',
     ]);
-    expect(EntityTypeDefinitionSchema.parse({ ...noteType, inputs: undefined }).inputs).toEqual({});
+    expect(noteType.inputs).toBeUndefined();
   });
   it('complete permissions with what they build on', () => {
     expect(closePermissions(noteType, ['write'])).toEqual(['read', 'comment', 'write']);
