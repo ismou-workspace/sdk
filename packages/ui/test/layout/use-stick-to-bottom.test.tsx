@@ -75,7 +75,7 @@ describe('isAtBottom', () => {
 });
 
 describe('useStickToBottom', () => {
-  it('follows at once what grows as the thread opens, and glides to what grows later', () => {
+  it('follows at once what settles as the thread opens, before any frame', () => {
     const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     const frames = vi.fn();
     vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
@@ -94,18 +94,14 @@ describe('useStickToBottom', () => {
     metrics.scrollHeight = 1300;
     now.mockReturnValue(500);
     act(() => grew?.());
-    // At once, before any frame: nothing slides.
+
     expect(metrics.scrollTop).toBe(900);
     expect(frames).not.toHaveBeenCalled();
-
-    metrics.scrollHeight = 1500;
-    now.mockReturnValue(1500);
-    act(() => grew?.());
-    expect(frames).toHaveBeenCalled();
     now.mockRestore();
   });
 
-  it('stays pinned to the end while the person is at the end, as the content grows', () => {
+  it('never follows what grows once the thread has settled: it tells it, as the end leaves the view', () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
     render(<Thread />);
     const metrics = metricsOf(scroller(), {
       scrollHeight: 1000,
@@ -113,46 +109,30 @@ describe('useStickToBottom', () => {
       scrollTop: 600,
     });
     fireEvent.scroll(scroller());
+    now.mockReturnValue(5000);
 
-    metrics.scrollHeight = 1200;
-    act(() => grew?.());
+    for (let height = 1100; height <= 2000; height += 100) {
+      metrics.scrollHeight = height;
+      act(() => grew?.());
+    }
 
-    // The follower reaches the new end (the scroller's maximum: height less its own).
-    expect(metrics.scrollTop).toBe(800);
-    expect(atEnd()).toBe('true');
-  });
-
-  it('does not pull back a person who scrolled up, and pins again once they are at the end', () => {
-    render(<Thread />);
-    const metrics = metricsOf(scroller(), {
-      scrollHeight: 1000,
-      clientHeight: 400,
-      scrollTop: 600,
-    });
-    fireEvent.scroll(scroller());
-
-    // They scroll up to read: the thread stops following, and says so.
-    metrics.scrollTop = 200;
-    fireEvent.scroll(scroller());
+    expect(metrics.scrollTop).toBe(600);
     expect(atEnd()).toBe('false');
-
-    metrics.scrollHeight = 1200;
-    act(() => grew?.());
-    expect(metrics.scrollTop).toBe(200);
-    // What came meanwhile is told, not scrolled to.
     expect(hasNew()).toBe('true');
-
-    // Back at the end, it follows again.
-    metrics.scrollTop = 800;
-    fireEvent.scroll(scroller());
-    expect(atEnd()).toBe('true');
-    expect(hasNew()).toBe('false');
-    metrics.scrollHeight = 1400;
-    act(() => grew?.());
-    expect(metrics.scrollTop).toBe(1000);
+    now.mockRestore();
   });
 
-  it('glides to the end for a message the person sent, even from further up', () => {
+  it('glides once to the end for a message the person sent, even from further up, then lets go', () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+    // Frames wait to be run, as in a browser: a glide that ended is no longer under way.
+    const queue: FrameRequestCallback[] = [];
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) =>
+      queue.push(callback),
+    );
+    const flush = () =>
+      act(() => {
+        for (let frame = 1; frame <= 200 && queue.length > 0; frame++) queue.shift()?.(frame * 16);
+      });
     const { rerender } = render(<Thread followKey="first" />);
     const metrics = metricsOf(scroller(), {
       scrollHeight: 1000,
@@ -163,15 +143,24 @@ describe('useStickToBottom', () => {
     metrics.scrollTop = 100;
     fireEvent.scroll(scroller());
     expect(atEnd()).toBe('false');
+    now.mockReturnValue(5000);
 
+    // The message and the room of its answer are there already: one glide reaches the end.
     metrics.scrollHeight = 1100;
     rerender(<Thread followKey="second" />);
-
+    flush();
     expect(atEnd()).toBe('true');
     expect(metrics.scrollTop).toBe(700);
+
+    // The answer written after that is not followed.
+    metrics.scrollHeight = 1600;
+    act(() => grew?.());
+    expect(metrics.scrollTop).toBe(700);
+    expect(hasNew()).toBe('true');
+    now.mockRestore();
   });
 
-  it('never scrolls a person who is reading, whatever arrives', () => {
+  it('never scrolls a person who is reading, whatever arrives, and tells what did', () => {
     render(<Thread />);
     const metrics = metricsOf(scroller(), {
       scrollHeight: 1000,
@@ -181,12 +170,32 @@ describe('useStickToBottom', () => {
     fireEvent.scroll(scroller());
     metrics.scrollTop = 300;
     fireEvent.scroll(scroller());
-
     for (let height = 1100; height <= 2000; height += 100) {
       metrics.scrollHeight = height;
       act(() => grew?.());
     }
-
     expect(metrics.scrollTop).toBe(300);
+    expect(hasNew()).toBe('true');
+  });
+
+  it('is told it is back at the end when the person scrolls there', () => {
+    render(<Thread />);
+    const metrics = metricsOf(scroller(), {
+      scrollHeight: 1000,
+      clientHeight: 400,
+      scrollTop: 600,
+    });
+    fireEvent.scroll(scroller());
+    metrics.scrollTop = 200;
+    fireEvent.scroll(scroller());
+    metrics.scrollHeight = 1200;
+    act(() => grew?.());
+    expect(hasNew()).toBe('true');
+
+    metrics.scrollTop = 800;
+    fireEvent.scroll(scroller());
+
+    expect(atEnd()).toBe('true');
+    expect(hasNew()).toBe('false');
   });
 });

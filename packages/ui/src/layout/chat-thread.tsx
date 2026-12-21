@@ -122,7 +122,7 @@ function ChatConversation({
         {/*
           One thread: its header sticks to the top, its composer to the bottom, and the messages
           slide under both, fading out in their panel-coloured gradients. Growing (a composer taller
-          as text is typed, a streaming answer), it is followed by `useStickToBottom`.
+          as text is typed, a streaming answer), it is not followed: `useStickToBottom` glides to the end once, for a sent message.
         */}
         <div ref={contentRef} className="flex min-h-full flex-col">
           {header && (
