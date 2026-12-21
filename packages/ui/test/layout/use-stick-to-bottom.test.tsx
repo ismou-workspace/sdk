@@ -75,6 +75,36 @@ describe('isAtBottom', () => {
 });
 
 describe('useStickToBottom', () => {
+  it('follows at once what grows as the thread opens, and glides to what grows later', () => {
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+    const frames = vi.fn();
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+      frames();
+      callback(0);
+      return 1;
+    });
+    render(<Thread />);
+    const metrics = metricsOf(scroller(), {
+      scrollHeight: 1000,
+      clientHeight: 400,
+      scrollTop: 600,
+    });
+    fireEvent.scroll(scroller());
+
+    metrics.scrollHeight = 1300;
+    now.mockReturnValue(500);
+    act(() => grew?.());
+    // At once, before any frame: nothing slides.
+    expect(metrics.scrollTop).toBe(900);
+    expect(frames).not.toHaveBeenCalled();
+
+    metrics.scrollHeight = 1500;
+    now.mockReturnValue(1500);
+    act(() => grew?.());
+    expect(frames).toHaveBeenCalled();
+    now.mockRestore();
+  });
+
   it('stays pinned to the end while the person is at the end, as the content grows', () => {
     render(<Thread />);
     const metrics = metricsOf(scroller(), {

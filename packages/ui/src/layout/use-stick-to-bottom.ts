@@ -9,6 +9,12 @@ export const BOTTOM_TOLERANCE_PX = 48;
  */
 export const FOLLOW_EASE_MS = 120;
 
+/**
+ * For this long after the thread appears, what grows is followed at once, not glided to: a thread
+ * that opens settles (pictures, lazy blocks, titles that arrive) and a glide would slide every
+ * bubble at once, as if it were drawn again.
+ */
+export const SETTLE_MS = 1000;
 /** A frame is never counted shorter or longer than this: a hidden tab or a test must not stall it. */
 const FRAME_MS = { min: 8, max: 50 } as const;
 
@@ -36,6 +42,8 @@ const prefersReducedMotion = () =>
  * scrolling: each frame it covers a share of the way to the end _as it is now_, so whatever grows
  * (a message, a streaming answer, a line of status) is followed in a continuous glide, never cut
  * short by a second scroll.
+ * - what grows within a second of the thread appearing is followed at once (`SETTLE_MS`), so a
+ *   thread that settles as it opens never slides;
  * - pinned while the person is at the end. A person who scrolls up is not pulled down: the thread
  *   unpins (the follower stops), and pins again once they are back at the end. Content that
  *   arrives meanwhile is told (`hasNew`), never scrolled to;
@@ -116,16 +124,25 @@ export function useStickToBottom(followKey?: string) {
   React.useLayoutEffect(() => {
     const content = contentRef.current;
     if (!content || typeof ResizeObserver === 'undefined') return;
+    const mountedAt = performance.now();
     const observer = new ResizeObserver(() => {
-      if (pinned.current) follow();
-      else setHasNew(true);
+      if (!pinned.current) {
+        setHasNew(true);
+        return;
+      }
+      const scroller = scrollRef.current;
+      if (scroller && performance.now() - mountedAt < SETTLE_MS) {
+        // Before the next paint: the bubbles don't move, the thread only gets longer under them.
+        stop();
+        moveTo(scroller, scroller.scrollHeight - scroller.clientHeight);
+      } else follow();
     });
     observer.observe(content);
     return () => {
       observer.disconnect();
       stop();
     };
-  }, [follow, stop]);
+  }, [follow, stop, moveTo]);
 
   // A message the person sent: the thread pins again and glides to it, once it has been shown.
   React.useLayoutEffect(() => {
