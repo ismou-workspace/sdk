@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { z } from 'zod';
 import {
   closePermissions,
+  defineEntityType,
   EntityTypeDefinitionSchema,
   entityFileOf,
   entityTitleOf,
@@ -36,6 +38,22 @@ describe('entity type definitions', () => {
     expect(EntityTypeDefinitionSchema.safeParse({ ...noteType, ...change }).success).toBe(false);
   });
 
+  it('carry the input of an operation as JSON Schema, only for an operation of the type', () => {
+    const typed = defineEntityType({
+      ...noteType,
+      data: z.object({ title: z.string() }),
+      inputs: { comment: z.object({ text: z.string().describe('What to say.') }) },
+    });
+    expect(typed.inputs.comment).toMatchObject({
+      type: 'object',
+      required: ['text'],
+      properties: { text: { type: 'string', description: 'What to say.' } },
+    });
+    expect(entityTypeProblems({ ...typed, inputs: { nowhere: {} } })).toEqual([
+      '`nowhere` has an input but is not an operation.',
+    ]);
+    expect(EntityTypeDefinitionSchema.parse({ ...noteType, inputs: undefined }).inputs).toEqual({});
+  });
   it('complete permissions with what they build on', () => {
     expect(closePermissions(noteType, ['write'])).toEqual(['read', 'comment', 'write']);
     expect(closePermissions(noteType, ['unknown'])).toEqual([]);

@@ -103,6 +103,11 @@ export const EntityTypeDefinitionSchema = z
     /** Each operation → the permission it needs. */
     operations: z.record(NameSchema, NameSchema),
     /**
+     * The JSON Schema of the JSON body an operation of the type's own takes, for the operations
+     * that take one: what an assistant reads to call it (the core never validates it).
+     */
+    inputs: z.record(NameSchema, z.record(z.string(), z.json())).default({}),
+    /**
      * The kinds of entities of the type that apps may handle apart (a drive item is a document,
      * a spreadsheet...); the type package says how an entity's kind is known.
      */
@@ -141,6 +146,7 @@ export function entityTypeProblems(definition: {
   id: string;
   permissions: Record<string, string | null>;
   operations: Record<string, string>;
+  inputs?: Record<string, unknown>;
   kinds?: readonly string[];
   actions?: Record<string, EntityAction>;
   file?: EntityFile;
@@ -191,6 +197,11 @@ export function entityTypeProblems(definition: {
       problems.push(
         `\`${action}\` needs \`${permission}\`, which is not a permission of the type.`,
       );
+    }
+  }
+  for (const operation of Object.keys(definition.inputs ?? {})) {
+    if (!Object.hasOwn(operations, operation)) {
+      problems.push(`\`${operation}\` has an input but is not an operation.`);
     }
   }
   if (new Set(kinds).size !== kinds.length) problems.push('A kind is declared twice.');
@@ -424,6 +435,8 @@ export interface EntityTypeDeclaration {
   data: z.ZodType;
   permissions: Record<string, string | null>;
   operations: Record<string, string>;
+  /** The zod schema of the JSON body of each own operation taking one: JSON Schema in the definition. */
+  inputs?: Record<string, z.ZodType>;
   kinds?: string[];
   actions?: Record<string, EntityAction>;
   file?: EntityFile;
@@ -436,10 +449,17 @@ export interface EntityTypeDeclaration {
  */
 export function defineEntityType({
   data,
+  inputs = {},
   ...declaration
 }: EntityTypeDeclaration): EntityTypeDefinition {
   return EntityTypeDefinitionSchema.parse({
     ...declaration,
+    inputs: Object.fromEntries(
+      Object.entries(inputs).map(([operation, schema]) => [
+        operation,
+        z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
+      ]),
+    ),
     schema: z.toJSONSchema(data, { io: 'output', unrepresentable: 'any' }),
   });
 }
