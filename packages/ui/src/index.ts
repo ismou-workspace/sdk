@@ -107,6 +107,7 @@ export {
   CardTitle,
 } from './components/card.tsx';
 export {
+  ChatActivity,
   ChatActivityStep,
   type ChatActivityStepProps,
   ChatStatus,

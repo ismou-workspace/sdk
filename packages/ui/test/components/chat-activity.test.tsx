@@ -1,6 +1,11 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ChatActivityStep, ChatStatus, ChatTyping } from '../../src/components/chat-activity.tsx';
+import {
+  ChatActivity,
+  ChatActivityStep,
+  ChatStatus,
+  ChatTyping,
+} from '../../src/components/chat-activity.tsx';
 
 afterEach(cleanup);
 
@@ -33,11 +38,24 @@ describe('ChatTyping', () => {
 describe('ChatActivityStep', () => {
   it('lists one step of an answer, with its status', () => {
     const { container } = render(
-      <ChatActivityStep icon={null} title="Searched “weather in Lyon”" status="done" />,
+      <ChatActivity>
+        <ChatActivityStep
+          icon={null}
+          title="Searched “weather in Lyon”"
+          status="done"
+          at="420 ms"
+          duration="940 ms"
+        />
+        <ChatActivityStep icon={null} at="1,400 ms">
+          Sunny on Saturday.
+        </ChatActivityStep>
+      </ChatActivity>,
     );
 
     const step = container.querySelector('[data-slot="chat-activity-step"]');
     expect(step?.textContent).toContain('Searched “weather in Lyon”');
     expect(step?.getAttribute('data-status')).toBe('done');
+    expect(step?.textContent).toBe('420 msSearched “weather in Lyon”940 ms');
+    expect(screen.getAllByRole('listitem')[1]?.textContent).toBe('1,400 msSunny on Saturday.');
   });
 });
