@@ -91,6 +91,8 @@ export function Mascot({
     const svg = element.firstElementChild;
     svg?.setAttribute('width', '100%');
     svg?.setAttribute('height', '100%');
+    // A container sizing its icons (`[&_svg:not([class*='size-'])]:size-5`) leaves this one alone.
+    svg?.setAttribute('class', 'size-full');
   };
 
   // An animated mascot draws on every animation frame, until unmounted or made still.

@@ -30,14 +30,14 @@ describe('SidebarNavSection', () => {
     expect(toggle.getAttribute('type')).toBe('button');
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
     const list = screen.getByText('Old conversation').closest('ul') as HTMLElement;
-    expect(list.hidden).toBe(true);
+    expect(list.hasAttribute('data-folded')).toBe(true);
     // Hidden, not unmounted: its items stay in the tree.
     expect(screen.getByText('Old conversation')).toBeTruthy();
 
     fireEvent.click(toggle);
 
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(list.hidden).toBe(false);
+    expect(list.hasAttribute('data-folded')).toBe(false);
     expect(toggle.getAttribute('aria-controls')).toBe(list.id);
   });
 
@@ -54,7 +54,7 @@ describe('SidebarNavSection', () => {
 
     const toggle = screen.getByRole('button', { name: 'Projects' });
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByText('Ismou').closest('ul')?.hidden).toBe(false);
+    expect(screen.getByText('Ismou').closest('ul')?.hasAttribute('data-folded')).toBe(false);
     const action = screen.getByRole('button', { name: 'New project' });
     expect(toggle.contains(action)).toBe(false);
     expect(action.parentElement).toBe(toggle.parentElement);

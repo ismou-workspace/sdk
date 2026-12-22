@@ -150,7 +150,8 @@ function ChatConversation({
                   aria-label={hasNew ? t.newContent : t.scrollToLatest}
                   title={hasNew ? t.newContent : t.scrollToLatest}
                   onClick={scrollToLatest}
-                  className="-top-12 -translate-x-1/2 absolute left-1/2 rounded-full motion-safe:animate-soft-in"
+                  // Just above the composer, and opaque when hovered: messages slide under it.
+                  className="-translate-x-1/2 absolute top-0 left-1/2 rounded-full hover:bg-muted motion-safe:animate-soft-in"
                 >
                   <ArrowDownIcon />
                   {hasNew && (

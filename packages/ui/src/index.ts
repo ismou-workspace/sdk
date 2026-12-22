@@ -244,6 +244,7 @@ export { Label } from './components/label.tsx';
 export { initialOf, LetterMark, type LetterMarkProps } from './components/letter-mark.tsx';
 export { MainAction, type MainActionProps } from './components/main-action.tsx';
 export { MiniMonth, type MiniMonthProps } from './components/mini-month.tsx';
+export { NameBubble, type NameBubbleProps } from './components/name-bubble.tsx';
 export {
   PickerDialog,
   type PickerDialogProps,

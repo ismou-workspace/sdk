@@ -53,18 +53,31 @@ export interface ChatBubbleProps extends React.ComponentProps<'div'> {
    * one; the messages already in a thread stay still when it opens.
    */
   arriving?: boolean;
+  /**
+   * Written but not taken yet (sent while an answer is being written, waiting for its step to
+   * end): outlined with dashes, in muted text.
+   */
+  pending?: boolean;
 }
 
 /**
  * What a person wrote, in a bubble of the primary on the end side: plain text, lines kept. It
  * sizes to its text, up to most of the column; the one just sent rises out of the composer.
  */
-export function ChatBubble({ arriving = false, className, ...props }: ChatBubbleProps) {
+export function ChatBubble({
+  arriving = false,
+  pending = false,
+  className,
+  ...props
+}: ChatBubbleProps) {
   return (
     <div
       data-slot="chat-bubble"
+      data-pending={pending || undefined}
       className={cn(
         'max-w-bubble self-end whitespace-pre-wrap wrap-anywhere rounded-lg bg-primary px-4 py-2 text-base text-primary-foreground leading-relaxed',
+        pending &&
+          'border border-muted-foreground border-dashed bg-transparent text-muted-foreground',
         arriving && 'motion-safe:animate-bubble-from-composer',
         className,
       )}

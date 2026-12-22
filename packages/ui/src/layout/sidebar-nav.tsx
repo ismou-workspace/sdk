@@ -81,7 +81,8 @@ export interface SidebarNavSectionProps extends Omit<React.ComponentProps<'div'>
   action?: React.ReactNode;
   /**
    * The heading folds the items away: it becomes a button (`aria-expanded`) with a caret turning
-   * as the section opens. The rail has no heading, so it always shows what the section holds.
+   * as the section opens. The `active` item stays in sight while folded. The rail has no
+   * heading, so it always shows what the section holds.
    */
   collapsible?: boolean;
   /** Whether a `collapsible` section starts open. Defaults to true. */
@@ -146,8 +147,12 @@ export function SidebarNavSection({
       )}
       <ul
         id={collapsible ? listId : undefined}
-        hidden={!open && !collapsed}
-        className="flex flex-col gap-0.5"
+        data-folded={(!open && !collapsed) || undefined}
+        // Folded, only the current item stays: where people are is never out of sight.
+        className={cn(
+          'flex flex-col gap-0.5',
+          'data-folded:[&:not(:has([data-active]))]:hidden data-folded:[&>:not(:has([data-active]))]:hidden',
+        )}
       >
         {children}
       </ul>
