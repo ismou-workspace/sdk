@@ -287,6 +287,45 @@ describe('ChatComposer dictation', () => {
   });
 });
 
+describe('ChatComposer live dictation', () => {
+  it('shows what is heard where it goes, the text kept, then writes it', async () => {
+    stubMicrophone();
+    let hear: (text: string) => void = () => {};
+    const listen = vi.fn((_microphone: MediaStream, handlers: { onText: typeof hear }) => {
+      hear = handlers.onText;
+      return { finish: async () => 'how are you?', cancel: vi.fn() };
+    });
+    function Page() {
+      const [value, setValue] = useState('Hi there');
+      return (
+        <ChatComposer
+          value={value}
+          onValueChange={setValue}
+          onSubmit={() => {}}
+          dictation={{ listen }}
+          placeholder="Message"
+        />
+      );
+    }
+    render(<Page />);
+    const input = screen.getByPlaceholderText('Message') as HTMLTextAreaElement;
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }));
+    const stop = await screen.findByRole('button', { name: 'Stop dictation' });
+    await waitFor(() => expect(stop).toHaveProperty('disabled', false));
+    act(() => hear('how are'));
+
+    expect(screen.getByText('how are').tagName).toBe('EM');
+    expect(input.hidden).toBe(true);
+    const row = input.closest('[data-slot="chat-composer-row"]');
+    expect(row?.hasAttribute('data-full')).toBe(true);
+
+    await act(async () => fireEvent.click(stop));
+    await waitFor(() => expect(input.value).toBe('Hi there how are you?'));
+    expect(input.hidden).toBe(false);
+  });
+});
+
 describe('ChatComposer tools', () => {
   it('shows its tools beside the text of a bar, and hides them while the answer is written', () => {
     const tools = <button type="button">Attach</button>;
@@ -322,7 +361,8 @@ describe('ChatComposer tools', () => {
 
     const attach = screen.getByRole('button', { name: 'Attach' });
     expect(attach.closest('[data-slot="chat-composer"]')).not.toBeNull();
-    expect(attach.parentElement?.contains(screen.getByRole('textbox'))).toBe(false);
-    expect(attach.parentElement?.parentElement?.contains(screen.getByRole('textbox'))).toBe(true);
+    const row = attach.closest('[data-slot="chat-composer-row"]');
+    expect(row?.contains(screen.getByRole('textbox'))).toBe(true);
+    expect(row?.hasAttribute('data-full')).toBe(false);
   });
 });

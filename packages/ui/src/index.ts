@@ -118,6 +118,8 @@ export {
   ChatComposer,
   type ChatComposerDictation,
   type ChatComposerLayout,
+  type ChatComposerListening,
+  type ChatComposerListeningHandlers,
   type ChatComposerProps,
 } from './components/chat-composer.tsx';
 export {

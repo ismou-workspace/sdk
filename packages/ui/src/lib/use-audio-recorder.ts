@@ -9,8 +9,11 @@ export interface AudioRecorder {
   seconds: number;
   /** The microphone's level while it records, for a waveform (none where browsers can't tell it). */
   analyser: AnalyserNode | undefined;
-  /** Asks for the microphone and records; rejects when it is refused or missing. */
-  start: () => Promise<void>;
+  /**
+   * Asks for the microphone and records; rejects when it is refused or missing. Gives what the
+   * microphone hears, released as the recording ends (none when cancelled meanwhile).
+   */
+  start: () => Promise<MediaStream | undefined>;
   /** Ends the recording: the audio recorded, named for its format (`recording.webm`). */
   stop: () => Promise<File | undefined>;
   /** Ends the recording, throwing it away. */
@@ -68,7 +71,7 @@ export function useAudioRecorder(): AudioRecorder {
     setState('idle');
   }, []);
 
-  const start = React.useCallback(async () => {
+  const start = React.useCallback(async (): Promise<MediaStream | undefined> => {
     if (session.current) return;
     const current: Session = {
       stream: undefined,
@@ -98,6 +101,7 @@ export function useAudioRecorder(): AudioRecorder {
     setAnalyser(current.meter?.analyser);
     setSeconds(0);
     setState('recording');
+    return current.stream;
   }, [release]);
 
   const stop = React.useCallback(async (): Promise<File | undefined> => {
