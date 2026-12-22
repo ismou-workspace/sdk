@@ -49,16 +49,22 @@ export interface CopyableCodeBlockProps {
   /** The text shown, and copied as it is. */
   value: string;
   className?: string;
+  /** Long lines wrap (prose with tags, a prompt) instead of scrolling sideways. */
+  wrap?: boolean;
 }
 
 /** A block of formatted data people copy elsewhere (a manifest to paste), with its copy button. */
-export function CopyableCodeBlock({ value, className }: CopyableCodeBlockProps) {
+export function CopyableCodeBlock({ value, className, wrap = false }: CopyableCodeBlockProps) {
   const messages = useSharedMessages();
   const { copied, copy } = useCopy();
 
   return (
     <div data-slot="copyable-code-block" className={cn('relative', className)}>
-      <CodeBlock className="max-h-96 pr-24 text-left">{value}</CodeBlock>
+      <CodeBlock
+        className={cn('max-h-96 pr-24 text-left', wrap && 'whitespace-pre-wrap break-words')}
+      >
+        {value}
+      </CodeBlock>
       <Button
         size="sm"
         variant="outline"
