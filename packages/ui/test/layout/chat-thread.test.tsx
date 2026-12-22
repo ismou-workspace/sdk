@@ -65,7 +65,7 @@ describe('ChatThread', () => {
     const sticky = header.closest('[data-slot="chat-thread-header"]');
     expect(sticky?.className).toContain('sticky');
     expect(sticky?.className).toContain('top-0');
-    expect(sticky?.className).toContain('from-panel');
+    expect(sticky?.innerHTML).toContain('from-panel');
     expect(sticky?.closest('.overflow-y-auto')).not.toBeNull();
   });
 

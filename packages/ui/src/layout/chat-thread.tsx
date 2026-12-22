@@ -10,8 +10,10 @@ export interface ChatThreadProps {
   /** The messages, oldest first. */
   children?: React.ReactNode;
   /**
-   * Sticky at the top of the messages, over a gradient the messages fade into (a conversation's
-   * header: who answers). Not shown before the first message, where the `intro` stands.
+   * Floating at the top of the messages, which slide under it, fading out at the panel's edge (a
+   * conversation's header: who answers). It lets the pointer through to the messages: it is there
+   * to be read, and what it draws over them brings its own background. Not shown before the first
+   * message, where the `intro` stands.
    */
   header?: React.ReactNode;
   /** Under the messages, always in view: the `ChatComposer`. */
@@ -121,16 +123,14 @@ function ChatConversation({
       >
         {/*
           One thread: its header sticks to the top, its composer to the bottom, and the messages
-          slide under both, fading out in their panel-coloured gradients. Growing (a composer taller
+          slide under both, fading out in panel-coloured gradients. Growing (a composer taller
           as text is typed, a streaming answer), it is not followed: `useStickToBottom` glides to the end once, for a sent message.
         */}
         <div ref={contentRef} className="flex min-h-full flex-col">
           {header && (
-            <div
-              data-slot="chat-thread-header"
-              className="sticky top-0 z-10 bg-gradient-to-b from-panel from-60% to-transparent"
-            >
-              <div className="mx-auto w-full max-w-3xl px-(--frame-gutter) pt-6 pb-10">
+            <div data-slot="chat-thread-header" className="pointer-events-none sticky top-0 z-10">
+              <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-panel to-transparent" />
+              <div className="relative mx-auto w-full max-w-3xl px-(--frame-gutter) pt-3">
                 {header}
               </div>
             </div>
