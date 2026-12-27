@@ -53,11 +53,6 @@ export const CORE_API_PATHS = {
    */
   accountAvatarImage: '/api/accounts/:accountId/avatar.png',
   /**
-   * GET → `AppOrigins`: the origins of the core and of every enrolled app, for an app as itself
-   * (`client_credentials`): the pages that may frame its embeddable pages (`frame-ancestors`).
-   */
-  appOrigins: '/api/apps/origins',
-  /**
    * PUT `AppManifest` → 204: an enrolled app sends its manifest at each start, with its
    * `client_credentials` token (see "Updates" in docs/architecture/enrollment.md).
    */
@@ -126,16 +121,13 @@ export const LauncherEntrySchema = z.object({
 
 export type LauncherEntry = z.infer<typeof LauncherEntrySchema>;
 
-/**
- * The platform's assistant, which every app's dock frames: the first app, in the apps' order,
- * declaring `assistant` in its manifest in force.
- */
+/** The platform's assistant, which every app's dock frames: the core's Artemis. */
 export const LauncherAssistantSchema = z.object({
   appId: AppIdSchema,
   name: z.string(),
-  /** Absolute URL of its icon (`APP_PROTOCOL_PATHS.icon`). */
+  /** Absolute URL of its icon. */
   iconUrl: z.url(),
-  /** Absolute URL of its embeddable page (its manifest's `assistant.embed`). */
+  /** Absolute URL of its embeddable page. */
   embedUrl: z.url(),
 });
 
@@ -143,7 +135,7 @@ export type LauncherAssistant = z.infer<typeof LauncherAssistantSchema>;
 
 export const LauncherSchema = z.object({
   entries: z.array(LauncherEntrySchema),
-  /** `null` without an assistant: no dock is shown. A core that predates it says nothing. */
+  /** `null` while it can't answer: no dock is shown. A core that predates it says nothing. */
   assistant: LauncherAssistantSchema.nullable().default(null),
 });
 
@@ -229,13 +221,6 @@ export const EntityKindListSchema = z.object({
 });
 
 export type EntityKindList = z.infer<typeof EntityKindListSchema>;
-
-/** The origins of the core and of every enrolled app: who may frame an app's embeddable pages. */
-export const AppOriginsSchema = z.object({
-  origins: z.array(z.string()),
-});
-
-export type AppOrigins = z.infer<typeof AppOriginsSchema>;
 
 /**
  * An app providing a type, as consumers offer it: no call made to it, so no `available` nor

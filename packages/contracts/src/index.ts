@@ -28,8 +28,6 @@ export {
 export {
   APP_KEY_ALGORITHM,
   APP_PROTOCOL_PATHS,
-  type AppAssistant,
-  AppAssistantSchema,
   AppIdSchema,
   type AppManifest,
   type AppManifestDeclaration,
@@ -126,8 +124,6 @@ export {
   TopicNoticeSchema,
 } from './changes.ts';
 export {
-  type AppOrigins,
-  AppOriginsSchema,
   CORE_ADMIN_APPS_PAGE_PATH,
   CORE_API_PATHS,
   CORE_RELAYED_PATHS,

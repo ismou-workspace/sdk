@@ -169,14 +169,6 @@ describe('AppManifestSchema', () => {
     };
     expect(AppManifestSchema.safeParse(handling).success).toBe(true);
   });
-
-  it('offers an assistant page on the app itself', () => {
-    const valid = (embed: string) =>
-      AppManifestSchema.safeParse({ ...manifest, assistant: { embed } }).success;
-    expect(valid('/embed')).toBe(true);
-    expect(valid('//elsewhere.test/embed')).toBe(false);
-    expect(valid('https://elsewhere.test/embed')).toBe(false);
-  });
 });
 
 describe('manifestProblems', () => {

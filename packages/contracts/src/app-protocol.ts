@@ -136,13 +136,6 @@ export const SupportedKindSchema = z.strictObject({
 
 export type SupportedKind = z.infer<typeof SupportedKindSchema>;
 
-/** What an app offering itself as the assistant declares: the page the dock frames. */
-export const AppAssistantSchema = z.strictObject({
-  embed: AppPathSchema,
-});
-
-export type AppAssistant = z.infer<typeof AppAssistantSchema>;
-
 /**
  * How an app shows where it is the provider of a type (a drive's space, a group of calendars):
  * its own `name` and `icon` (a path from its root) there, instead of the app's. The Google
@@ -189,11 +182,6 @@ export const AppManifestDeclarationSchema = z.object({
       z.record(z.string().min(1).max(40), z.array(z.string().min(1).max(40)).min(1).max(50)),
     )
     .optional(),
-  /**
-   * The app offers itself as the platform's assistant: the page of its own (`embed`, a path from
-   * its root) every app's assistant dock frames (see `assistant.ts`).
-   */
-  assistant: AppAssistantSchema.optional(),
   /**
    * By type it provides: the name and icon it shows as that type's provider (see
    * `ProviderPresentationSchema`). The app's own (`name`, its icon) where left out: in the app
