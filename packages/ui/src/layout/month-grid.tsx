@@ -1,3 +1,4 @@
+import { useSharedMessages } from '@ismou-workspace/translations/react';
 import type * as React from 'react';
 import { cn } from '../lib/cn.ts';
 
@@ -17,7 +18,7 @@ export interface MonthGridDay {
   onSelect?: () => void;
   /** What happens that day (`EventChip`s), one under the other; the rest is cut. */
   children?: React.ReactNode;
-  /** How many more things happen that day than shown: a "+N more" opening the day. */
+  /** How many more things happen that day than shown: an "N more" opening the day. */
   more?: number;
 }
 
@@ -33,6 +34,7 @@ export interface MonthGridProps {
  * height of the panel holding the grid.
  */
 export function MonthGrid({ weekdays, weeks }: MonthGridProps) {
+  const t = useSharedMessages().ui.monthGrid;
   return (
     <div data-slot="month-grid" className="flex h-full min-h-0 flex-col">
       <div className="grid shrink-0 grid-cols-7 border-b">
@@ -80,7 +82,7 @@ export function MonthGrid({ weekdays, weeks }: MonthGridProps) {
                     onClick={day.onOpen}
                     className="self-start rounded-sm px-1.5 text-muted-foreground text-xs outline-none hover:text-foreground focus-ring"
                   >
-                    {day.more} more
+                    {t.more(day.more)}
                   </button>
                 )}
               </div>

@@ -112,6 +112,9 @@ export const sharedFr: Translation<SharedMessages> = {
       scrollToLatest: 'Aller au dernier message',
       newContent: 'Nouveaux messages : aller au dernier',
     },
+    monthGrid: {
+      more: (count: number) => `${count} de plus`,
+    },
     inlineNote: {
       dismiss: 'Masquer',
     },

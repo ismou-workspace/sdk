@@ -121,6 +121,10 @@ export const sharedEn = {
       scrollToLatest: 'Scroll to the latest message',
       newContent: 'New messages: scroll to the latest',
     },
+    monthGrid: {
+      /** How many more things happen that day than the month shows. */
+      more: (count: number) => `${count} more`,
+    },
     inlineNote: {
       dismiss: 'Dismiss',
     },
