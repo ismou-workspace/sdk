@@ -14,6 +14,7 @@ The platform's documentation: read it before changing anything, in any repositor
 - [Clients](architecture/clients.md): an app's web and native clients, how they reach it (the transport), an app's own client in its contracts.
 - [Live updates](architecture/live-updates.md): providers report changes, the core streams them to the pages that may read them, pages refetch.
 - [Assistant](architecture/assistant.md): the app offering itself as the assistant, its dock in every app, the bridge, page context and actions.
+- [Settings](architecture/settings.md) (draft): how apps describe their settings and the core draws them, in one place.
 - [Account deletion](architecture/account-deletion.md)
 - [Activity log](architecture/activity-log.md)
 - [Core storage](architecture/storage.md)
