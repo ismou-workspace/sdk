@@ -42,4 +42,23 @@ describe('the web client', () => {
     expect(await asset.text()).toBe('console.log(1);');
     expect(await (await app.request('/apps/notes/api/ping')).json()).toEqual({ pong: true });
   });
+
+  it('answers the paths of another HTML entry with it, everything under them included', async () => {
+    writeFileSync(join(root, 'embed.html'), '<html><head></head><body>embed</body></html>');
+    const app = createApiApp({
+      publicUrl: 'http://app.test',
+      routes: [],
+      webClient: { root, serverPrefixes: ['/api/'], pages: { '/embed': 'embed.html' } },
+    });
+    for (const path of ['/embed', '/embed/signed-in']) {
+      const html = await (await app.request(path)).text();
+      expect(html).toContain('<base href="/" />');
+      expect(html).toContain('embed</body>');
+    }
+    for (const path of ['/', '/embedded']) {
+      expect(await (await app.request(path)).text()).not.toContain('embed</body>');
+    }
+    // The raw file is never served as it is.
+    expect(await (await app.request('/embed.html')).text()).not.toContain('embed</body>');
+  });
 });

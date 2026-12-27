@@ -17,6 +17,7 @@ import { z } from 'zod';
 export const CORE_PERMISSIONS = [
   'account:read',
   'account:write',
+  'artemis:use',
   'admin:accounts:read',
   'admin:accounts:write',
   'admin:apps:read',
@@ -92,7 +93,14 @@ export function isAnyTypePermission(value: string): value is AnyTypePermission {
   return value.length <= 60 && ANY_TYPE_PERMISSION_PATTERN.test(value);
 }
 
+/**
+ * The permissions of the platform's own clients: using Artemis, the core's assistant, which
+ * reaches everything the account does. An app's manifest never declares one.
+ */
+export const NATIVE_CLIENT_PERMISSIONS = ['artemis:use'] as const satisfies CorePermission[];
+
 export function isDeclarablePermission(value: string): value is DeclarablePermission {
+  if ((NATIVE_CLIENT_PERMISSIONS as readonly string[]).includes(value)) return false;
   return isDelegablePermission(value) || isAnyTypePermission(value);
 }
 

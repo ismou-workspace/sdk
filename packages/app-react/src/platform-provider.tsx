@@ -2,16 +2,15 @@ import {
   APP_SESSION_QUERY_KEY,
   AppSessionContext,
   fetchAppSessionState,
-  startLiveUpdates,
 } from '@ismou-workspace/app-client';
 import { detectLocale } from '@ismou-workspace/translations';
 import { LocaleProvider, useSharedMessages } from '@ismou-workspace/translations/react';
 import { Button, FullPageMessage, RetryMessage } from '@ismou-workspace/ui';
 import { navigateToUrl } from '@ismou-workspace/web-kit';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { type ReactNode, useEffect, useState } from 'react';
 import { AssistantRegistryContext, useNewAssistantRegistry } from './assistant/use-assistant.ts';
-import { documentVisibility } from './document-visibility.ts';
+import { LiveUpdates } from './live-updates.tsx';
 import { sessionRedirectUrl } from './session-redirect.ts';
 import { UnenrolledPage } from './unenrolled-page.tsx';
 
@@ -66,16 +65,6 @@ export interface PlatformProviderProps {
    * changes (a picture viewer) may turn it off.
    */
   live?: boolean;
-}
-
-/** While mounted, the page's queries follow the changes the core streams. */
-function LiveUpdates() {
-  const queryClient = useQueryClient();
-  useEffect(
-    () => startLiveUpdates({ queryClient, visibility: documentVisibility(document) }),
-    [queryClient],
-  );
-  return null;
 }
 
 /**

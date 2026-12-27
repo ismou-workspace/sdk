@@ -81,3 +81,4 @@ export {
   type UploadResponse,
   xhrUpload,
 } from './transport/app-transport.ts';
+export { coreTransport } from './transport/core-transport.ts';

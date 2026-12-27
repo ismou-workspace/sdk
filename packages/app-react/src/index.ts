@@ -2,6 +2,7 @@ export {
   type AuthenticatedAppSessionState,
   callEntityOperation,
   callEntityOperationJson,
+  coreTransport,
   createEntity,
   deleteEntity,
   type EntityCreation,
@@ -57,6 +58,7 @@ export {
 } from './entities/entity-picker-dialog.tsx';
 export { EntityShareDialog, type EntityShareDialogProps } from './entities/entity-share-dialog.tsx';
 export { fetchKindTemplate } from './entities/kind-template.api.ts';
+export { HostSessionProvider, type HostSessionProviderProps } from './host-session-provider.tsx';
 export {
   PlatformProvider,
   type PlatformProviderProps,

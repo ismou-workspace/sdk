@@ -9,6 +9,7 @@ export const en: Dictionary = {
     account: 'Profile',
     admin: 'Administration',
     directory: 'Directory',
+    artemis: 'Artemis',
   },
   permissions: {
     'account:read': {
@@ -18,6 +19,10 @@ export const en: Dictionary = {
     'account:write': {
       label: 'Edit profile',
       description: 'Change the name and profile information of the account.',
+    },
+    'artemis:use': {
+      label: 'Use Artemis',
+      description: 'Talk with Artemis, which reads and changes your data in every app.',
     },
     'admin:accounts:read': {
       label: 'View users',

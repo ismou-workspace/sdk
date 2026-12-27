@@ -5,7 +5,7 @@ import { secureHeaders } from 'hono/secure-headers';
 import { createErrorHandler, handleNotFound } from './error-handling.ts';
 import type { Logger } from './logger.ts';
 import { createRequestLogging } from './request-logging.middleware.ts';
-import { mountSinglePageApp } from './single-page-app.ts';
+import { mountSinglePageApp, type SinglePageAppOptions } from './single-page-app.ts';
 
 export interface ApiAppOptions {
   /**
@@ -19,7 +19,7 @@ export interface ApiAppOptions {
   // biome-ignore lint/suspicious/noExplicitAny: each sub-app carries its own env and schema types.
   routes: readonly Hono<any, any, any>[];
   /** The built web client and the path prefixes it must never answer. Omitted in tests. */
-  webClient?: { root: string; serverPrefixes: readonly string[] };
+  webClient?: Pick<SinglePageAppOptions, 'root' | 'serverPrefixes' | 'pages'>;
   /**
    * Path prefixes of public resources other origins display (e.g. icons shown by the app
    * switcher of another app). They get `Cross-Origin-Resource-Policy: cross-origin`; every other
