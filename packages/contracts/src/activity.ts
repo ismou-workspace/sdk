@@ -89,7 +89,7 @@ export const ACTIVITY_ACTIONS = [
   'mail:mailbox-deleted',
   'mail:mailbox-linked',
   'mail:mailbox-unlinked',
-  'mail:message-sent',
+  'mail:email-sent',
   'mail:delivery-failed',
   'mail:domain-added',
   'mail:domain-verified',
