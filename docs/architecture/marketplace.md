@@ -52,7 +52,7 @@ Listings carry it (`compatibility`), installations their offered update with it 
 
 **Icons.** The core serves every app's icon itself, from a copy it takes from the app (`APP_PROTOCOL_PATHS.icon`) each time the app starts: an app that is stopped, updating or waiting keeps its icon everywhere.
 
-**Built-in repositories.** Every core lists Ismou's own apps (Drive, Mail, Artemis, Calendar, Contacts, Notes, Office, the Google bridge, in that order, first in the marketplace): the core's list of them is a file of its own, read at start. A built-in repository (`builtIn`) can't be removed. Where an administrator added one already, by an address the core reads the same files from, that one becomes built-in, and the apps installed from it stay as they are.
+**Built-in repositories.** Every core lists Ismou's own apps (Drive, Mail, Calendar, Contacts, Notes, Office, the Google bridge, in that order, first in the marketplace): the core's list of them is a file of its own, read at start. A built-in repository (`builtIn`) can't be removed. Where an administrator added one already, by an address the core reads the same files from, that one becomes built-in, and the apps installed from it stay as they are.
 
 **Trust.** Every repository is trusted: the core runs what it publishes, under its own origin, where an app's pages could act as anyone signed in to Ismou. Administrators add only repositories they trust as much as Ismou itself; the dialog says so. An app from elsewhere goes the external way, on its own origin.
 

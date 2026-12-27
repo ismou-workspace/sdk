@@ -56,3 +56,7 @@ Every server's public URL is `PUBLIC_URL` (an app's may carry a base path: `appU
 - Two logs, never mixed. **Request logs** are technical: `main.ts` creates one pino logger (`createLogger({ name })`) and passes it to the composition root, which hands it to `createApiApp` and to whatever logs failures. No `console.*` in servers. The **activity log** is for administrators: who did what, from which app (see `docs/architecture/`).
 - Never log secrets, passwords, tokens, cookies, `Authorization` headers or request bodies; log ids rather than personal data. Request lines carry the path, never the query string.
 - Services record activity through an injected `recordActivity` (core) or `platform.activity.record` (apps). Both never throw: an activity that can't be recorded is logged, and the action it describes still succeeds. Record after the change succeeded, with the acting account; keep what a deletion erases (a name) in `details`.
+
+## A module of modules
+
+A part of the core large enough to have modules of its own (Artemis) is one folder of `modules/` holding them, composed by one function of its own (`createArtemis`). It reaches the rest of the core only through the ports it declares (`platform.ts`), which a sibling module implements.
