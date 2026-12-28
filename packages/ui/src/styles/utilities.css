@@ -1,0 +1,101 @@
+/* What Tailwind has no name for. */
+
+/* Depth: 1 to 9 inside a component, then one name per floating thing. Never a bare `z-10`. */
+@utility z-local-* {
+  z-index: --value(integer);
+}
+@utility z-bar {
+  z-index: 10;
+}
+@utility z-viewer {
+  z-index: 20;
+}
+@utility z-tooltip {
+  z-index: 30;
+}
+@utility z-window-drop {
+  z-index: 35;
+}
+@utility z-menu {
+  z-index: 40;
+}
+@utility z-door {
+  z-index: 60;
+}
+
+/* A control of 32 that must be 44 under a finger. */
+@utility hit {
+  &:not(.absolute, .fixed, .sticky) {
+    position: relative;
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+  }
+}
+
+/* The light of a page, falling from the top, and of a scene. */
+@utility light-page {
+  background: linear-gradient(180deg, var(--tint-soft), var(--color-white) 340px) no-repeat local;
+}
+@utility light-scene {
+  background: linear-gradient(180deg, var(--tint-soft), var(--color-white) 150%);
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+}
+
+/* The bar written in: a ring of ink around it. */
+@utility bar-ring {
+  &:has(input:focus) {
+    box-shadow:
+      var(--shadow-float),
+      0 0 0 2px var(--color-ink);
+  }
+}
+
+/* A row of words fading at both ends, where it slides. */
+@utility words-fade {
+  mask-image: linear-gradient(90deg, #0000, #000 12px, #000 calc(100% - 28px), #0000);
+}
+
+/* A tinted button, hovered: its soft ground with a little of its bold tint. */
+@utility tint-hover {
+  @media (hover: hover) {
+    &:hover {
+      background-color: color-mix(in srgb, var(--tint-soft) 84%, var(--tint));
+    }
+  }
+}
+/* The box of a field, a check, a code: 1.5. */
+@utility field-border {
+  border-style: solid;
+  border-width: 1.5px;
+}
+/* A ring open on one side, which `animate-turn` turns. */
+@utility spin-ring {
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+}
+
+/* The frame drawn around things to pick them. */
+.marquee-box {
+  border: 1.5px solid var(--color-ink);
+  border-radius: var(--radius-image);
+  background: color-mix(in srgb, var(--color-ink) 8%, transparent);
+  z-index: 9;
+}
+
+/* On a phone, a menu is a sheet at the bottom, whatever it opened from. */
+@container app (width <= 700px) {
+  /* biome-ignore-start lint/complexity/noImportantStyles: over the place Radix writes inline */
+  [data-radix-popper-content-wrapper]:has(> [data-sheet]) {
+    position: fixed !important;
+    inset: auto 8px calc(8px + env(safe-area-inset-bottom)) !important;
+    min-width: 0 !important;
+    transform: none !important;
+  }
+  /* biome-ignore-end lint/complexity/noImportantStyles: over the place Radix writes inline */
+}

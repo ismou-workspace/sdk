@@ -1,0 +1,22 @@
+{
+  "name": "@ismou-workspace/tsconfig",
+  "version": "1.0.0",
+  "description": "The TypeScript configurations of Ismou: base.json, node.json, react.json.",
+  "license": "MIT",
+  "files": [
+    "*.json"
+  ],
+  "exports": {
+    "./base.json": "./base.json",
+    "./node.json": "./node.json",
+    "./react.json": "./react.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ismou-workspace/sdk.git",
+    "directory": "packages/tsconfig"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

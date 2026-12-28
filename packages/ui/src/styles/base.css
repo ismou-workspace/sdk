@@ -1,0 +1,93 @@
+@layer base {
+  :root {
+    color-scheme: light;
+    --tint-soft: var(--color-mist);
+    --tint: var(--color-ink);
+    --tint-ink: var(--color-ink);
+    --veil: #3a1e6b12;
+    --veil-deep: #3a1e6b21;
+    --time-quick: 0.15s;
+    --time-move: 0.22s;
+    --time-words: 0.26s;
+  }
+
+  /* The tint of a page, or of one thing on it. */
+  [data-tint="blue"] {
+    --tint-soft: var(--color-blue-soft);
+    --tint: var(--color-blue);
+    --tint-ink: var(--color-blue-ink);
+  }
+  [data-tint="coral"] {
+    --tint-soft: var(--color-coral-soft);
+    --tint: var(--color-coral);
+    --tint-ink: var(--color-coral-ink);
+  }
+  [data-tint="mint"] {
+    --tint-soft: var(--color-mint-soft);
+    --tint: var(--color-mint);
+    --tint-ink: var(--color-mint-ink);
+  }
+  [data-tint="butter"] {
+    --tint-soft: var(--color-butter-soft);
+    --tint: var(--color-butter);
+    --tint-ink: var(--color-butter-ink);
+  }
+  [data-tint="peach"] {
+    --tint-soft: var(--color-peach-soft);
+    --tint: var(--color-peach);
+    --tint-ink: var(--color-peach-ink);
+  }
+  [data-tint="lilac"] {
+    --tint-soft: var(--color-lilac-soft);
+    --tint: var(--color-lilac);
+    --tint-ink: var(--color-lilac-ink);
+  }
+  [data-tint="pink"] {
+    --tint-soft: var(--color-pink-soft);
+    --tint: var(--color-pink);
+    --tint-ink: var(--color-ink);
+  }
+  [data-tint="none"] {
+    --tint-soft: var(--color-mist-deep);
+    --tint: var(--color-ink);
+    --tint-ink: var(--color-ink);
+  }
+  /* On a page's light, a veil is white. */
+  [data-on-light] {
+    --veil: #ffffffb8;
+    --veil-deep: #fff;
+  }
+
+  /* The only query container: what React portals into it obeys the phone's width too. */
+  body {
+    container: app / inline-size;
+    height: 100dvh;
+    overflow: hidden;
+    margin: 0;
+    background: var(--color-white);
+    color: var(--color-ink);
+    font: var(--font-weight-normal) 16px / 24px var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  ::placeholder {
+    color: var(--color-placeholder);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  /* On an ink surface, the ring is white and inside. */
+  [data-on-ink] :focus-visible {
+    outline-color: var(--color-white);
+    outline-offset: -3px;
+  }
+}

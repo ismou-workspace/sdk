@@ -1,0 +1,15 @@
+/*
+ * Ismou's design system: the font, Tailwind, then the tokens, the base, what moves and long text.
+ * One light palette, no dark theme. An app imports this file and nothing else of CSS.
+ */
+@import "@fontsource-variable/host-grotesk";
+@import "tailwindcss";
+
+@import "./styles/theme.css";
+@import "./styles/base.css";
+@import "./styles/utilities.css";
+@import "./styles/motion.css";
+@import "./styles/prose.css";
+
+/* Consuming apps generate the classes these components use. */
+@source "./";

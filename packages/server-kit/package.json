@@ -1,0 +1,66 @@
+{
+  "name": "@ismou-workspace/server-kit",
+  "version": "1.0.0",
+  "description": "Node plumbing for Ismou servers: SQLite, errors, validation, cookies, logs, and the ismou-bundle-server and ismou-pack-app commands.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./images": "./src/images/index.ts"
+  },
+  "bin": {
+    "ismou-bundle-server": "./bin/bundle-server.js",
+    "ismou-pack-app": "./bin/pack-app.js"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ismou-workspace/contracts": "workspace:^",
+    "@hono/node-server": "catalog:",
+    "@hono/zod-validator": "catalog:",
+    "better-sqlite3": "catalog:",
+    "drizzle-orm": "catalog:",
+    "esbuild": "catalog:",
+    "hono": "catalog:",
+    "ipaddr.js": "catalog:",
+    "pino": "catalog:",
+    "sharp": "catalog:",
+    "tar": "catalog:",
+    "undici": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ismou-workspace/test-kit": "workspace:^",
+    "@ismou-workspace/tsconfig": "workspace:^",
+    "@types/better-sqlite3": "catalog:",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ismou-workspace/sdk.git",
+    "directory": "packages/server-kit"
+  },
+  "files": [
+    "dist",
+    "bin"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./images": {
+        "types": "./dist/images/index.d.ts",
+        "default": "./dist/images/index.js"
+      }
+    }
+  }
+}

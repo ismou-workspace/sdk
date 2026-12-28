@@ -1,0 +1,32 @@
+{
+  "name": "@ismou-workspace/playground",
+  "private": true,
+  "description": "The living catalogue of the design system: a page per component, a panel per state, and the tests that measure them. Never published.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ismou-workspace/contracts": "workspace:^",
+    "@ismou-workspace/translations": "workspace:^",
+    "@ismou-workspace/ui": "workspace:^",
+    "@phosphor-icons/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@ismou-workspace/tsconfig": "workspace:^",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "6.3.1",
+    "@vitest/browser-playwright": "catalog:",
+    "playwright": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

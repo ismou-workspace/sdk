@@ -1,0 +1,133 @@
+/* biome-ignore-all lint/complexity/noImportantStyles: reduced motion wins over every component */
+/*
+ * Three speeds: `quick` for colour, press and opacity, `move` for place and size, `bounce` for a
+ * switch's knob and a hopping icon; words take .26 s. Only transform and opacity move.
+ */
+@theme {
+  --animate-rise: rise var(--time-quick) var(--ease-quick);
+  --animate-arrive: arrive var(--time-move) var(--ease-move);
+  --animate-sheet: rise var(--time-move) var(--ease-move); /* a dialog coming up */
+  --animate-bone: bone 1.4s ease-in-out infinite alternate;
+  --animate-turn: turn 0.8s linear infinite;
+  --animate-voice: voice 0.9s ease-in-out infinite alternate;
+  /* Artemis's eyes. */
+  --animate-blink: blink 5.6s infinite;
+  --animate-think: think 1.8s ease-in-out infinite;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      translate: 0 10px;
+    }
+  }
+  @keyframes bone {
+    from {
+      background-color: var(--color-mist);
+    }
+    to {
+      background-color: var(--color-mist-deep);
+    }
+  }
+  @keyframes turn {
+    to {
+      rotate: 360deg;
+    }
+  }
+  @keyframes voice {
+    to {
+      height: 28px;
+    }
+  }
+  @keyframes blink {
+    0%,
+    95.5%,
+    100% {
+      transform: scaleY(1);
+    }
+    97.5% {
+      transform: scaleY(0.08);
+    }
+  }
+  @keyframes think {
+    0%,
+    100% {
+      transform: translate(1.4px, -1.7px);
+    }
+    50% {
+      transform: translate(-1.4px, -1.7px);
+    }
+  }
+}
+
+@utility duration-quick {
+  transition-duration: var(--time-quick);
+}
+@utility duration-move {
+  transition-duration: var(--time-move);
+}
+@utility duration-words {
+  transition-duration: var(--time-words);
+}
+
+/* What stays itself from one page to the next. */
+@utility vt-bar {
+  view-transition-name: ismou-bar;
+}
+@utility vt-account {
+  view-transition-name: ismou-account;
+}
+@utility vt-words {
+  view-transition-name: ismou-words;
+}
+@utility vt-photo {
+  view-transition-name: photo;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.15s;
+}
+::view-transition-group(photo) {
+  animation-duration: 0.22s;
+  animation-timing-function: var(--ease-move);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+}
+
+/* Someone's choice (`<html data-motion="reduced">`), or their system's: everything is immediate. */
+html[data-motion="reduced"] {
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+    scroll-behavior: auto !important;
+  }
+  &::view-transition-group(*),
+  &::view-transition-old(*),
+  &::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+    scroll-behavior: auto !important;
+  }
+}

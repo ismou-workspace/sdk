@@ -1,0 +1,7 @@
+@font-face {
+  font-family: a;
+  src: url("@fontsource-variable/host-grotesk/files/host-grotesk-latin-wght-normal.woff2");
+}
+body {
+  font-family: a, sans-serif;
+}

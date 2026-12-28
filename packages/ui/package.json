@@ -1,0 +1,156 @@
+{
+  "name": "@ismou-workspace/ui",
+  "version": "1.0.0",
+  "description": "Ismou's design system: React components, styles, app and file icons, and the Vite plugins of the web clients.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css",
+    "**/*.svg"
+  ],
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css",
+    "./vite": "./src/vite/ismou-page.plugin.ts",
+    "./vite/phosphor-icons": "./src/vite/phosphor-icons.plugin.ts",
+    "./editor": "./src/editor/index.ts",
+    "./pdf": "./src/pdf/index.ts",
+    "./showcase": "./src/showcase/index.ts",
+    "./rich": "./src/rich/index.ts",
+    "./brand": "./src/brand/app-icons.ts",
+    "./brand/kind-icons": "./src/brand/kind-icons.ts",
+    "./face": "./src/brand/face.ts",
+    "./icons/artemis.svg": "./src/brand/icons/artemis.svg",
+    "./icons/mail.svg": "./src/brand/icons/mail.svg",
+    "./icons/calendar.svg": "./src/brand/icons/calendar.svg",
+    "./icons/contacts.svg": "./src/brand/icons/contacts.svg",
+    "./icons/drive.svg": "./src/brand/icons/drive.svg",
+    "./icons/notes.svg": "./src/brand/icons/notes.svg",
+    "./icons/pass.svg": "./src/brand/icons/pass.svg",
+    "./icons/office.svg": "./src/brand/icons/office.svg",
+    "./icons/google.svg": "./src/brand/icons/google.svg",
+    "./icons/settings.svg": "./src/brand/icons/settings.svg",
+    "./testing": "./src/testing/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.build.json && node ../../scripts/copy-assets.mjs",
+    "typecheck": "tsc --project tsconfig.json",
+    "test": "vitest run",
+    "icons": "node scripts/write-icons.ts"
+  },
+  "dependencies": {
+    "@ismou-workspace/contracts": "workspace:^",
+    "@ismou-workspace/translations": "workspace:^",
+    "@dnd-kit/core": "catalog:",
+    "@dnd-kit/modifiers": "catalog:",
+    "@dnd-kit/sortable": "catalog:",
+    "@dnd-kit/utilities": "catalog:",
+    "@fontsource-variable/host-grotesk": "catalog:",
+    "@phosphor-icons/react": "catalog:",
+    "@viselect/vanilla": "catalog:",
+    "class-variance-authority": "catalog:",
+    "clsx": "catalog:",
+    "date-fns": "catalog:",
+    "mermaid": "catalog:",
+    "@ismou-workspace/mascot": "catalog:",
+    "radix-ui": "catalog:",
+    "react-dropzone": "catalog:",
+    "react-markdown": "catalog:",
+    "remark-gfm": "catalog:",
+    "shiki": "catalog:",
+    "tailwind-merge": "catalog:",
+    "tailwindcss": "catalog:",
+    "pdfjs-dist": "catalog:"
+  },
+  "peerDependencies": {
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vite": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@ismou-workspace/tsconfig": "workspace:^",
+    "@testing-library/react": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "jsdom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ismou-workspace/sdk.git",
+    "directory": "packages/ui"
+  },
+  "files": [
+    "dist"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./styles.css": "./dist/styles.css",
+      "./vite": {
+        "types": "./dist/vite/ismou-page.plugin.d.ts",
+        "default": "./dist/vite/ismou-page.plugin.js"
+      },
+      "./vite/phosphor-icons": {
+        "types": "./dist/vite/phosphor-icons.plugin.d.ts",
+        "default": "./dist/vite/phosphor-icons.plugin.js"
+      },
+      "./rich": {
+        "types": "./dist/rich/index.d.ts",
+        "default": "./dist/rich/index.js"
+      },
+      "./editor": {
+        "types": "./dist/editor/index.d.ts",
+        "default": "./dist/editor/index.js"
+      },
+      "./pdf": {
+        "types": "./dist/pdf/index.d.ts",
+        "default": "./dist/pdf/index.js"
+      },
+      "./showcase": {
+        "types": "./dist/showcase/index.d.ts",
+        "default": "./dist/showcase/index.js"
+      },
+      "./brand": {
+        "types": "./dist/brand/app-icons.d.ts",
+        "default": "./dist/brand/app-icons.js"
+      },
+      "./brand/kind-icons": {
+        "types": "./dist/brand/kind-icons.d.ts",
+        "default": "./dist/brand/kind-icons.js"
+      },
+      "./face": {
+        "types": "./dist/brand/face.d.ts",
+        "default": "./dist/brand/face.js"
+      },
+      "./icons/artemis.svg": "./dist/brand/icons/artemis.svg",
+      "./icons/mail.svg": "./dist/brand/icons/mail.svg",
+      "./icons/calendar.svg": "./dist/brand/icons/calendar.svg",
+      "./icons/contacts.svg": "./dist/brand/icons/contacts.svg",
+      "./icons/drive.svg": "./dist/brand/icons/drive.svg",
+      "./icons/notes.svg": "./dist/brand/icons/notes.svg",
+      "./icons/pass.svg": "./dist/brand/icons/pass.svg",
+      "./icons/office.svg": "./dist/brand/icons/office.svg",
+      "./icons/google.svg": "./dist/brand/icons/google.svg",
+      "./icons/settings.svg": "./dist/brand/icons/settings.svg",
+      "./testing": {
+        "types": "./dist/testing/index.d.ts",
+        "default": "./dist/testing/index.js"
+      }
+    }
+  }
+}

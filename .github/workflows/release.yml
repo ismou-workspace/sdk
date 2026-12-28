@@ -1,0 +1,73 @@
+name: Release
+
+# Each push to main publishes, with npm trusted publishing (no token, GitHub's OIDC identity of
+# this workflow), every package whose version npm doesn't have yet: the ones `pnpm bump` raised.
+# Each is released on its own, and tagged `<package>@<version>` (`ui@0.5.1`).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      # A SHA-256 repository, which actions/checkout can't fetch: git checks it out itself.
+      - name: Check out
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --quiet --depth 1 origin "$GITHUB_SHA"
+          git checkout --quiet FETCH_HEAD
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # The catalogue's tests measure the design system in a real browser.
+      - run: pnpm --filter @ismou-workspace/playground exec playwright install --with-deps chromium
+      # A failure's lines are also annotations, readable without signing in.
+      - run: pnpm test 2>&1 | tee "$RUNNER_TEMP/test.log"
+        shell: bash
+      - name: Say what failed
+        if: failure()
+        run: |
+          grep -E "✗|×|FAIL|Error:|Cannot find|Failed|Expected|Received| ❯ " "$RUNNER_TEMP/test.log" | head -60 |
+            awk '{ gsub(/\x1b\[[0-9;]*m/, ""); block = block $0 "%0A" } END { print "::error title=Tests::" block }'
+      - run: pnpm build
+      # What npm would serve: manifests resolved, every exported file in the tarball.
+      - run: node scripts/check-pack.mjs packages/*
+      - name: Find the versions npm doesn't have
+        id: unpublished
+        run: node scripts/unpublished.mjs >> "$GITHUB_OUTPUT"
+      # pnpm packs (workspace and catalog versions resolved, `publishConfig` applied); npm
+      # publishes, dependencies first.
+      - name: Publish them
+        if: steps.unpublished.outputs.packages != ''
+        run: |
+          for folder in ${{ steps.unpublished.outputs.packages }}; do
+            (cd "packages/$folder" && pnpm pack --pack-destination "$RUNNER_TEMP/$folder")
+            version=$(node -p "require('./packages/$folder/package.json').version")
+            # A prerelease goes under `next`: `latest` stays where it is.
+            dist_tag=latest
+            case "$version" in *-*) dist_tag=next ;; esac
+            npm publish "$RUNNER_TEMP/$folder"/*.tgz --access public --tag "$dist_tag"
+            tag="$folder@$version"
+            git tag "$tag"
+            git push --quiet origin "refs/tags/$tag"
+            echo "Published $tag"
+          done

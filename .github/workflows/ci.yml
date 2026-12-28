@@ -1,0 +1,37 @@
+name: CI
+
+# Pushes to main are checked by the release workflow, before it publishes.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # A SHA-256 repository, which actions/checkout can't fetch: git checks it out itself.
+      - name: Check out
+        run: |
+          git init --quiet --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch --quiet --depth 1 origin "$GITHUB_SHA"
+          git checkout --quiet FETCH_HEAD
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      # The catalogue's tests measure the design system in a real browser.
+      - run: pnpm --filter @ismou-workspace/playground exec playwright install --with-deps chromium
+      - run: pnpm test
+      - run: pnpm build
+      # What npm would serve: manifests resolved, every exported file in the tarball.
+      - run: node scripts/check-pack.mjs packages/*

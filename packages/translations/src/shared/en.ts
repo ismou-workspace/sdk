@@ -1,0 +1,561 @@
+/**
+ * The texts every app shares, in English, the source of every other language: the actions
+ * apps repeat (`common`), the design system's own (`ui`, by component) and the platform's
+ * (`platform`: what `@ismou-workspace/app-react` shows around an app). An app's own texts live in the
+ * app (`web/src/translations`), merged over these by `createMessagesHook`.
+ */
+export const sharedEn = {
+  common: {
+    add: 'Add',
+    back: 'Back',
+    cancel: 'Cancel',
+    close: 'Close',
+    copy: 'Copy',
+    create: 'Create',
+    delete: 'Delete',
+    done: 'Done',
+    download: 'Download',
+    edit: 'Edit',
+    loading: 'Loading',
+    more: 'More',
+    move: 'Move',
+    next: 'Next',
+    open: 'Open',
+    previous: 'Previous',
+    remove: 'Remove',
+    rename: 'Rename',
+    retry: 'Try again',
+    save: 'Save',
+    search: 'Search',
+    share: 'Share',
+    undo: 'Undo',
+    you: 'You',
+    or: 'or',
+    moreActions: 'More actions',
+    actionsFor: (name: string) => `Actions for ${name}`,
+    select: (name: string) => `Select ${name}`,
+  },
+  ui: {
+    words: { label: 'Places' },
+    pageHead: { path: 'Path', clearSearch: 'Clear the search' },
+    bar: {
+      placeholder: 'Search or ask Artemis',
+      search: 'Search or ask',
+      ask: 'Ask Artemis',
+      go: 'Go',
+    },
+    results: {
+      label: 'Results',
+      none: (query: string) => `Nothing for “${query}”`,
+      ask: (query: string) => `Ask Artemis “${query}”`,
+      enter: 'Enter',
+      ctrlEnter: 'Ctrl + Enter',
+    },
+    quickPanel: {
+      label: 'Ask Artemis',
+      prompt: 'What do you want to do with them?',
+      looking: 'Looking…',
+      stop: 'Stop',
+      continue: 'Go on with Artemis',
+    },
+    launcher: {
+      current: (app: string) => `${app}, switch apps`,
+      choose: 'Choose an app',
+      apps: 'Apps',
+    },
+    account: {
+      label: (name: string) => `Account of ${name}`,
+      appSettings: (app: string) => `${app} settings`,
+      settings: 'All settings',
+      sources: 'Sources',
+      people: 'Admin',
+      shortcuts: 'Keyboard shortcuts',
+      signOut: 'Sign out',
+      storage: 'Storage',
+    },
+    shortcuts: { title: 'Shortcuts' },
+    artemis: {
+      name: 'Artemis',
+      speak: 'Talk to Artemis',
+      asleep: 'Artemis is asleep. She will wake when her service answers.',
+    },
+    originRows: {
+      from: 'Comes from',
+      access: 'Your access',
+      open: (place: string) => `Open in ${place}`,
+    },
+    readOnly: {
+      title: 'Read-only access',
+      text: (source: string) => `Make changes in ${source}, or give Ismou permission to edit.`,
+      permissions: 'Permissions',
+    },
+    attachment: { remove: (name: string) => `Remove ${name}` },
+    attachmentChips: {
+      more: (count: number) => `${count} more ${count === 1 ? 'attachment' : 'attachments'}`,
+      downloadAll: 'Download all',
+    },
+    secretRow: {
+      show: (label: string) => `Show ${label}`,
+      hide: (label: string) => `Hide ${label}`,
+      enlarge: (label: string) => `Show ${label} large`,
+      copy: (label: string) => `Copy ${label}`,
+    },
+    expiringCode: { left: (seconds: number) => `${seconds} seconds left` },
+    inlineAutofill: { open: 'Fill with Ismou Pass' },
+    savePrompt: {
+      title: 'Keep this login?',
+      vault: 'Vault',
+      save: 'Keep',
+      later: 'Not now',
+      never: 'Never here',
+    },
+    browserPopup: { label: 'Ismou Pass' },
+    extensionIcon: {
+      name: 'Ismou Pass',
+      logins: (count: number) => `Ismou Pass: ${count} ${count === 1 ? 'login' : 'logins'} here`,
+      locked: 'Ismou Pass: locked',
+    },
+    extensionSetup: {
+      title: 'You have no vault yet',
+      steps: {
+        password: { title: 'Choose a master password', text: 'Only you know it.' },
+        key: { title: 'Keep your rescue key', text: 'The only way back if you forget.' },
+        back: { title: 'Come back here', text: 'And open Pass in this browser.' },
+      },
+      create: 'Create my vault',
+    },
+    field: { show: 'Show the password', hide: 'Hide the password', clear: 'Clear' },
+    strength: {
+      tooShort: 'Too short',
+      easy: 'Easy',
+      fair: 'Fair',
+      strong: 'Strong',
+      veryStrong: 'Very strong',
+    },
+    stepper: { less: 'Less', more: 'More' },
+    codeField: { digit: (place: number, length: number) => `Digit ${place} of ${length}` },
+    typedField: { kind: 'Kind', name: 'Name', value: 'Value', remove: 'Remove this field' },
+    editInPlace: { edit: (label: string) => `Change ${label}` },
+    datePicker: { previousMonth: 'Previous month', nextMonth: 'Next month', none: 'No date' },
+    periodNav: { previous: 'Before', next: 'After', today: 'Today' },
+    swatches: {
+      label: 'Colour',
+      names: {
+        blue: 'Blue',
+        coral: 'Coral',
+        mint: 'Mint',
+        butter: 'Butter',
+        peach: 'Peach',
+        lilac: 'Lilac',
+        white: 'White',
+      },
+    },
+    photoPicker: {
+      preview: 'Preview',
+      drop: 'Drop a picture here',
+      choose: 'Choose a file',
+      face: 'Draw a face',
+      remove: 'Remove the photo',
+      limits: 'PNG, JPEG or WebP, 5 MB at most',
+      tooBig: 'This picture is over 5 MB.',
+      wrongType: 'Only PNG, JPEG or WebP pictures.',
+    },
+    copyRecord: {
+      copy: (part: string, title: string) => `Copy ${part}: ${title}`,
+      copyLine: (label: string) => `Copy ${label}`,
+      copied: 'Copied',
+      found: 'Found:',
+      states: {
+        inPlace: 'In place',
+        improve: 'To improve',
+        wrong: 'Wrong value',
+        missing: 'Missing',
+      },
+      count: (found: number, total: number) => `${found} of ${total} records found`,
+      open: (host: string) => `Open ${host}`,
+    },
+    rescueKey: { label: 'Rescue key', saved: 'I saved it somewhere safe', next: 'Continue' },
+    avatarStack: {
+      people: (names: string) => names,
+    },
+    menu: {
+      search: 'Search',
+    },
+    filter: {
+      remove: (name: string) => `Stop showing only ${name}`,
+    },
+    display: {
+      label: 'Display',
+    },
+    sourceFilter: {
+      show: 'Show',
+      everything: 'Everything',
+      home: 'On your server',
+    },
+    selection: {
+      label: 'Selection',
+      selected: (count: number) => (count === 1 ? '1 selected' : `${count} selected`),
+      askArtemis: 'Ask Artemis',
+    },
+    dropBar: {
+      label: 'Drop into',
+    },
+    reorder: {
+      move: (name: string) => `Move ${name}`,
+      up: (name: string) => `Move ${name} up`,
+      down: (name: string) => `Move ${name} down`,
+      pickedUp: (name: string) => `Picked up ${name}.`,
+      at: (name: string, place: number, total: number) =>
+        `${name} is at place ${place} of ${total}.`,
+      dropped: (name: string, place: number, total: number) =>
+        `${name} dropped at place ${place} of ${total}.`,
+      cancelled: (name: string) => `Moving ${name} was cancelled.`,
+    },
+    drop: {
+      title: 'Drop here',
+    },
+    partialFailure: {
+      title: (sources: string[]) =>
+        sources.length === 1
+          ? `${sources[0]} is not answering: some things are missing`
+          : `${sources.join(', ')} are not answering: some things are missing`,
+      rest: 'Yours are there.',
+    },
+    pageState: {
+      loading: { title: 'Loading', text: 'One moment.' },
+      notFound: { title: 'Nothing found', text: 'Try a shorter word.', action: 'Show everything' },
+      gone: {
+        title: 'This is no longer here',
+        text: 'It was deleted, or is no longer shared with you.',
+        action: 'Go back',
+      },
+      forbidden: {
+        title: 'This is not for you',
+        text: 'Ask someone who looks after the house.',
+        action: 'Go back',
+      },
+      broken: {
+        title: 'This page cannot be shown',
+        text: 'Nothing is lost. Try again in a moment.',
+        action: 'Try again',
+      },
+      sessionOver: {
+        title: 'You need to sign in again',
+        text: 'You will come back right here.',
+        action: 'Sign in',
+      },
+    },
+    upload: {
+      files: (count: number) => (count === 1 ? '1 file' : `${count} files`),
+    },
+    importTracker: {
+      running: (done: number, total: number) => `${done} of ${total}`,
+      done: (count: number) => (count === 1 ? '1 file imported' : `${count} files imported`),
+      failed: (count: number) => (count === 1 ? '1 file failed' : `${count} files failed`),
+      doneOne: 'Imported',
+      failedOne: 'Failed',
+    },
+    steps: {
+      done: 'done',
+      running: 'under way',
+      todo: 'to come',
+      failed: 'failed',
+    },
+    inlineReply: {
+      reply: 'Reply',
+      send: 'Send',
+      bigger: 'Bigger',
+    },
+    delivery: {
+      late: 'Late:',
+      failed: 'Not delivered:',
+      lateTitle: 'Sending is late',
+      failedTitle: 'This mail didn’t arrive',
+    },
+    trashHead: {
+      kept: (days: number) => `Kept ${days} days, then deleted for good.`,
+      empty: 'Empty trash',
+      question: 'Empty the trash?',
+      consequence: 'Everything in it is deleted for good. This cannot be undone.',
+    },
+    searchFacets: {
+      quoted: (query: string) => `“${query}”`,
+      stop: (query: string) => `Stop searching for ${query}`,
+      families: 'Kind',
+    },
+    directory: {
+      copyNumber: (name: string, number: string) => `Copy ${name}’s number: ${number}`,
+      copied: 'Copied',
+      write: (name: string, address: string) => `Write to ${name}: ${address}`,
+    },
+    personPage: {
+      photo: (name: string) => `Photo of ${name}`,
+      copy: (what: string) => `Copy: ${what}`,
+      edit: (what: string) => `Edit: ${what}`,
+      changePhoto: 'Change photo',
+    },
+    editLine: {
+      save: 'Save',
+      remove: 'Remove',
+      custom: 'Custom…',
+      customKind: 'Custom type',
+      saving: 'Saving…',
+      hint: 'Enter to save, Esc to cancel',
+      hintLines: 'Ctrl Enter to save, Esc to cancel',
+    },
+    timeGrid: {
+      label: 'Hours',
+      created: 'New event',
+    },
+    createMenu: {
+      withYourApps: 'With your apps',
+    },
+    player: {
+      play: 'Play',
+      pause: 'Pause',
+      position: 'Position',
+    },
+    permission: {
+      new: 'New',
+    },
+    consent: {
+      title: (app: string) => `${app} would like your agreement`,
+      accept: 'Accept',
+      deny: 'Deny',
+    },
+    appWarnings: {
+      none: 'Nothing unusual in this app.',
+    },
+    updateReview: {
+      title: (app: string) => `${app} asks for more rights`,
+      approve: 'Approve',
+      decline: 'Decline',
+      meanwhile: (app: string) => `Until you decide, ${app} keeps its current permissions.`,
+    },
+    composer: {
+      label: 'Write to Artemis',
+      attach: 'Join a file or a thing',
+      dictate: 'Dictate',
+      stop: 'Stop',
+      send: 'Send',
+    },
+    dictation: {
+      cancel: 'Cancel dictation',
+      keep: 'Keep the words',
+      send: 'Send',
+      writing: 'Writing your words',
+    },
+    uploads: {
+      sending: 'Sending',
+      remove: (name: string) => `Remove ${name}`,
+    },
+    thread: {
+      label: 'Conversation',
+      latest: 'To the latest message',
+    },
+    conversations: {
+      title: 'Conversations',
+      search: 'A word, a name',
+      new: 'New conversation',
+      waiting: 'A new answer',
+    },
+    editMessage: {
+      label: 'Your message',
+      send: 'Send',
+    },
+    branchPager: {
+      position: (index: number, count: number) => `${index} of ${count}`,
+    },
+    confirmation: {
+      refuse: 'Deny',
+      allowAll: 'Allow every change for the rest of this answer',
+      always: (gesture: string) => `Always allow: ${gesture}`,
+      ends: {
+        done: 'Allowed',
+        all: 'All changes allowed for this answer',
+        always: 'Always allowed from now on',
+        refused: 'Denied',
+        unanswered: 'No answer, so nothing was changed',
+        failed: 'It didn’t leave. Nothing changed.',
+        edited: 'You took over the draft',
+        superseded: 'You wrote something else, so nothing was changed',
+      },
+    },
+    actionTrace: {
+      see: 'View',
+      undone: 'undone',
+    },
+    contextGauge: {
+      paused: 'Paused',
+      label: (weight: string) => `Weight of the conversation: ${weight}`,
+    },
+    richBlock: {
+      failed: 'The diagram could not be drawn',
+      written: 'Here is the original source.',
+      drawing: 'The drawing is coming',
+      diagram: 'Diagram',
+    },
+    imageAnswer: {
+      others: (count: number) => `+${count} more`,
+      openPage: 'Open page',
+      gone: 'This image is no longer available',
+      goneText: 'The page it came from may still exist.',
+      more: (name: string, count: number) => `${name}, and ${count} more`,
+    },
+    event: { pending: 'To answer', declined: 'Declined' },
+    guest: {
+      'needs-action': 'Waiting',
+      accepted: 'Accepted',
+      tentative: 'Maybe',
+      declined: 'Declined',
+      remove: (name: string) => `Remove ${name}`,
+    },
+    editor: {
+      formatting: 'Formatting',
+      highlight: 'Highlight',
+      highlightIn: (colour: string) => `Highlight in ${colour.toLowerCase()}`,
+      noHighlight: 'No highlight',
+      insert: 'Insert a block',
+      noBlock: 'No matching block',
+      families: { text: 'Text', lists: 'Lists', insert: 'Insert' },
+      block: 'Drag to move this block, or press for options',
+      writing: (name: string) => `${name}’s cursor`,
+      versions: 'Versions',
+      noVersion: 'No earlier versions yet. A version is saved each time you edit.',
+      versionsFailed: 'The version history could not be loaded',
+      nothingLost: 'Nothing is lost.',
+      addItem: 'Add item',
+      done: (item: string) => `Done: ${item}`,
+      move: (item: string) => `Move ${item}`,
+    },
+    pdfPages: {
+      page: (page: number, count: number) => `Page ${page} of ${count}`,
+      failed: 'This PDF cannot be shown',
+    },
+    monthGrid: {
+      /** How many more things happen that day than the month shows. */
+      more: (count: number) => `${count} more`,
+      day: (day: string, moments: string[]) =>
+        moments.length ? `${day}: ${moments.join(', ')}` : day,
+    },
+    shareDialog: {
+      inheritedAbove: 'Through what holds it',
+      searchFailed: 'Unable to search',
+      loadFailed: 'Unable to load who has access',
+      saveFailed: 'Unable to save the change',
+      searchLabel: 'A name, an address',
+      noOneElse: 'No one else matches.',
+      matchingPeople: 'Matching people',
+      addPerson: (name: string) => `Add ${name}`,
+      accessOf: (name: string, level: string) => `Access of ${name}: ${level}`,
+      inherited: (from: string) => `Through “${from}”`,
+      owner: 'Owner',
+      mixed: 'Mixed',
+      leave: 'Leave',
+      leaveQuestion: 'Leave?',
+      leaveConsequence: 'You will no longer reach it. Only someone who shares it can add you back.',
+      removeAccess: 'Remove access',
+      peopleWithAccess: 'Who has access',
+      loadingPeople: 'Loading who has access',
+    },
+    viewer: {
+      preview: 'Preview',
+      position: (index: number, count: number) => `${index} of ${count}`,
+    },
+  },
+  platform: {
+    state: {
+      loading: { title: 'One moment', text: (app: string) => `Loading ${app}…` },
+      notResponding: {
+        title: (app: string) => `${app} isn’t responding`,
+        text: 'Your server may be restarting. This page will try again by itself.',
+      },
+      waiting: {
+        title: (app: string) => `${app} is waiting for approval`,
+        text: 'The app is running but hasn’t been approved in Ismou yet. Anyone who manages apps can approve it. This page will refresh automatically.',
+        action: 'Approve app',
+      },
+      signedOut: {
+        title: 'You’re signed out',
+        text: 'Sign in again to pick up where you left off.',
+        action: 'Sign in',
+      },
+      noAccess: {
+        title: 'You don’t have access',
+        text: 'Ask an administrator to give you access.',
+      },
+      notFound: {
+        title: 'Page not found',
+        text: 'The link may be out of date or incomplete.',
+      },
+      broken: {
+        title: 'Something went wrong',
+        text: 'Your work is safe. Reload the page to continue.',
+      },
+      /** Under what failed, the rest of the page showing. */
+      partial: 'The rest of the page is up to date.',
+      reload: 'Reload',
+      goBack: 'Go back',
+    },
+    sources: {
+      home: 'On your server',
+      moveTo: 'Move to',
+      saveTo: 'Save to',
+      notResponding: (source: string) =>
+        `${source} isn’t responding, so what’s stored there is missing. Everything else is here.`,
+      moveChanged: 'It changed or was removed meanwhile. Nothing was moved.',
+      moveMismatch: 'The copy didn’t match, so nothing was moved.',
+      moveLeftover: (source: string) => `A copy was left in ${source}.`,
+      moveCopied: 'Copied, but the original couldn’t be removed: you now have both.',
+      sharesEnd: (count: number) =>
+        count === 1 ? 'One person will lose access.' : `${count} people will lose access.`,
+    },
+    settings: { unsupported: 'This needs a newer version of Ismou.' },
+    undo: { failed: 'Couldn’t undo' },
+    offline: { away: 'You’re offline', back: 'Back online' },
+    shortcuts: {
+      everywhere: 'Everywhere',
+      search: 'Search',
+      ask: 'Ask Artemis',
+      add: 'Add',
+      goTo: (app: string) => `Go to ${app}`,
+      undo: 'Undo the last action',
+      help: 'Show this list',
+    },
+    redirectingToSignIn: 'Redirecting you to sign in',
+    /** A page framed by another app, signed out: it signs in by popup. */
+    connectTitle: 'Connect your account',
+    connectDescription: 'Sign in opens in a new window. This page goes on once you are signed in.',
+    connect: 'Connect',
+    bar: {
+      unavailable: 'Search isn’t available right now',
+      notResponding: 'Artemis isn’t responding',
+      /** The name of the core's bar page, framed over the app. */
+      frameTitle: 'Search and Artemis',
+    },
+    account: {
+      usage: (used: string, total: string) => `${used} of ${total} used on your server`,
+    },
+    share: {
+      managersOnly: 'Only managers can change this list.',
+      limit: 'You can’t grant more access than you have.',
+      loadFailedHint: 'Sharing still works.',
+      ownerGone: 'Deleted account',
+      ownerGoneHint: 'The owner’s account no longer exists',
+    },
+    entityPicker: {
+      search: 'Search',
+      /** Its button: what it does with the entities picked. */
+      add: 'Add',
+      addCount: (count: number) => (count === 1 ? 'Add 1' : `Add ${count}`),
+      noResults: 'Nothing matches.',
+      empty: 'Nothing here yet.',
+      failed: 'Unable to load them. Try again in a moment.',
+      /** Some providers did not answer: "Google can't be reached right now." */
+      unavailable: (names: string, _count: number) => `${names} can't be reached right now.`,
+      untitled: 'Untitled',
+    },
+  },
+};
+
+export type SharedMessages = typeof sharedEn;

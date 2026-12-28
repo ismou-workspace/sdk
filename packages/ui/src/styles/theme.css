@@ -1,0 +1,175 @@
+/*
+ * The tokens. Tailwind's own scales are emptied first: a class that isn't of the system doesn't
+ * exist. `test/styles/classes.test.ts` refuses one; `brand/app-icons.ts` repeats the plain values.
+ */
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+  --font-*: initial;
+  --font-weight-*: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --blur-*: initial;
+  --ease-*: initial;
+  --animate-*: initial;
+  --breakpoint-*: initial;
+  --container-*: initial;
+
+  --spacing: 4px; /* the scale in use: 1 2 4 7 14 = 4 8 16 28 56 */
+
+  --color-ink: #17121f;
+  --color-ink-soft: #352d42;
+  --color-grey: #6b6475;
+  --color-edge: #8b8595;
+  --color-line: #e9e6ef;
+  --color-mist: #f6f4fb;
+  --color-mist-deep: #ebe7f4;
+  --color-white: #ffffff;
+  --color-placeholder: #766f81;
+  --color-track: #dcd7e6;
+  --color-handle: #cdc7d8;
+  --color-mark: #d5cfe3;
+  --color-line-deep: #ddd7e8;
+  --color-dashed: #b9b2c6;
+  --color-backdrop: #17121f66;
+
+  --color-pink-soft: #ffe1f1;
+  --color-pink: #ff2e9f;
+  --color-blue-soft: #d6e8ff;
+  --color-blue: #1f5bff;
+  --color-blue-ink: #0b3bbd;
+  --color-coral-soft: #ffd6d6;
+  --color-coral: #ff3b3b;
+  --color-coral-ink: #a90d1a;
+  --color-coral-press: #ffc2c2;
+  --color-mint-soft: #cdf5df;
+  --color-mint: #00a862;
+  --color-mint-ink: #00593a;
+  --color-butter-soft: #fff1b0;
+  --color-butter: #ffc400;
+  --color-butter-ink: #17121f;
+  --color-peach-soft: #ffdcc8;
+  --color-peach: #ff6a1f;
+  --color-peach-ink: #9c2a00;
+  --color-lilac-soft: #e6dcff;
+  --color-lilac: #7a3dff;
+  --color-lilac-ink: #4a12c4;
+
+  --font-sans: "Host Grotesk Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600; /* the wordmark, bold inside a note, an unread mail: nowhere else */
+
+  --text-display: 50px;
+  --text-display--line-height: 52px;
+  --text-display--letter-spacing: -0.04em;
+  --text-display--font-weight: 500;
+  --text-display-phone: 34px;
+  --text-display-phone--line-height: 38px;
+  --text-display-phone--letter-spacing: -0.04em;
+  --text-display-phone--font-weight: 500;
+  --text-title: 28px;
+  --text-title--line-height: 32px;
+  --text-title--letter-spacing: -0.03em;
+  --text-title--font-weight: 500;
+  --text-subtitle: 20px;
+  --text-subtitle--line-height: 24px;
+  --text-subtitle--letter-spacing: -0.02em;
+  --text-subtitle--font-weight: 500;
+  --text-reading: 18px;
+  --text-reading--line-height: 28px;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-small: 14px;
+  --text-small--line-height: 20px;
+  --text-code: 14px;
+  --text-code--line-height: 22px;
+  --text-tiny: 12px;
+  --text-tiny--line-height: 20px; /* three uses only, under [data-tiny] */
+
+  --radius-scene: 56px;
+  --radius-phone: 36px;
+  --radius-box: 28px;
+  --radius-control: 22px;
+  --radius-inner: 20px;
+  --radius-segment: 18px;
+  --radius-small: 16px;
+  --radius-image: 12px;
+  --radius-chip: 8px;
+  --radius-word: 4px;
+  --radius-app: 27%;
+
+  --shadow-rest: 0 0 0 1px #2d1a4d14;
+  --shadow-float: 0 12px 40px -8px #3a1e6b4d, 0 0 0 1px #2d1a4d12;
+  --shadow-front: 0 30px 90px -20px #3a1e6b73, 0 0 0 1px #2d1a4d12;
+  --shadow-lift: 0 3px 14px -3px #2d1a4d47;
+  --shadow-note: 0 14px 34px -14px #3a1e6b59, 0 0 0 1px #2d1a4d14;
+  --shadow-photo: 0 1px 6px #17121f40;
+  --shadow-paper: 0 6px 24px -8px #3a1e6b40;
+  --shadow-halo: 0 0 0 4px #17121f1f; /* a field being written in */
+  --shadow-picked: 0 0 0 4px #17121f; /* a picked or aimed-at tile */
+
+  --tracking-snug: -0.01em; /* a button's verb */
+  --tracking-code: 0.02em; /* a key written on paper */
+  --tracking-word: -0.035em; /* a place's name, in the navigation */
+  --tracking-wordmark: -0.065em;
+
+  --ease-quick: ease-out;
+  --ease-move: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.3, 1.3, 0.5, 1);
+
+  --default-transition-duration: 0.15s;
+  --default-transition-timing-function: var(--ease-quick);
+}
+
+@theme inline {
+  --color-tint: var(--tint);
+  --color-tint-soft: var(--tint-soft);
+  --color-tint-ink: var(--tint-ink);
+  --color-veil: var(--veil);
+  --color-veil-deep: var(--veil-deep);
+}
+
+@custom-variant phone {
+  @container app (width <= 700px) {
+    @slot;
+  }
+}
+@custom-variant desk {
+  @container app (width > 700px) {
+    @slot;
+  }
+}
+@custom-variant narrow {
+  @container app (width <= 900px) {
+    @slot;
+  }
+}
+@custom-variant mid {
+  @container app (width <= 1100px) {
+    @slot;
+  }
+}
+/* On the light of a page, outside a surface: details are in ink, never grey on a tint. */
+@custom-variant on-light (&:where(.light-page *):not([data-surface] *));
+@custom-variant hoverable {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+}
+
+/* What the page itself sets: `<html data-rows="compact">`, above the phone's width. */
+@custom-variant compact {
+  @container app (width > 700px) {
+    html[data-rows="compact"] & {
+      @slot;
+    }
+  }
+}
