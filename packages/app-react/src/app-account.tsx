@@ -10,6 +10,9 @@ import { useSignOut } from './use-sign-out.ts';
 
 const UNITS = ['byte', 'kilobyte', 'megabyte', 'gigabyte', 'terabyte'] as const;
 
+/** The core's own session (its `CORE_SETTINGS_APP_ID`): its settings are the ones it shows. */
+const CORE_APP_ID = 'core';
+
 /** A size as the menu writes it: "12 GB", "12 Go". */
 function formatBytes(size: number, locale: string): string {
   const step = size < 1 ? 0 : Math.min(Math.floor(Math.log10(size) / 3), UNITS.length - 1);
@@ -56,9 +59,10 @@ export function AppAccount() {
           ? { photo: account.avatar.url }
           : { seed: account.avatar.seed }),
       }}
-      {...(entry?.hasSettings && {
-        appSettings: { app: entry.name, onSelect: openAppSettings },
-      })}
+      {...(entry?.hasSettings &&
+        appId !== CORE_APP_ID && {
+          appSettings: { app: entry.name, onSelect: openAppSettings },
+        })}
       onSettings={() => goToCore(CORE_PROTOCOL_PATHS.settingsPage)}
       onSources={() => goToCore(CORE_PROTOCOL_PATHS.sourcesPage)}
       {...(launcher.data?.administers && {

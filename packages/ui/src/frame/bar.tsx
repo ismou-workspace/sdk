@@ -1,5 +1,5 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
-import { ArrowRightIcon, ArrowUpIcon, PlusIcon } from '@phosphor-icons/react';
+import { ArrowRightIcon, ArrowUpIcon, MagnifyingGlassIcon, PlusIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 import { Menu } from '../act/menu.tsx';
 import { cn } from '../lib/cn.ts';
@@ -21,7 +21,7 @@ export interface BarProps {
   onOpen?: (mode: BarMode) => void;
   /** `Enter` or the arrow, with something written. */
   onSubmit: (value: string) => void;
-  /** Left out: no add button. */
+  /** Left out: a magnifier in its place, which focuses the field. */
   add?: BarAdd;
   /** The arrow asks Artemis (up) rather than going somewhere. */
   asks?: boolean;
@@ -75,7 +75,8 @@ function useBarShortcuts(
 
 /**
  * The one place to search, ask, add and change app. It never moves. White, 56 high: the app at the
- * left, the field, and the one ink button of the screen: a plus at rest, an arrow once writing.
+ * left, the field, and the one ink button of the screen: a plus (or a magnifier, with nothing to
+ * add) at rest, an arrow once writing.
  */
 export function Bar({
   app,
@@ -133,9 +134,8 @@ export function Bar({
           <button type="submit" data-ink aria-label={asks ? t.ask : t.go} className={inkButton}>
             <Arrow aria-hidden weight="bold" className="size-5" />
           </button>
-        ) : (
-          add &&
-          ('items' in add ? (
+        ) : add ? (
+          'items' in add ? (
             <Menu
               align="end"
               items={add.items}
@@ -155,7 +155,18 @@ export function Bar({
             >
               {plus}
             </button>
-          ))
+          )
+        ) : (
+          // Nothing to add: the one ink button still searches, by focusing the field.
+          <button
+            type="button"
+            data-ink
+            aria-label={t.find}
+            onClick={() => own.current?.focus()}
+            className={inkButton}
+          >
+            <MagnifyingGlassIcon aria-hidden weight="bold" className="size-5" />
+          </button>
         )}
       </form>
     </search>

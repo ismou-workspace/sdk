@@ -26,11 +26,30 @@ function Demo({ onOpen, onAsk }: { onOpen: () => void; onAsk: () => void }) {
 }
 
 describe('Results', () => {
-  it('shows 5 an app, asking her last', () => {
+  it('shows 5 in all, asking her last', () => {
     render(<Demo onOpen={() => {}} onAsk={() => {}} />);
     const rows = screen.getAllByRole('option');
     expect(rows).toHaveLength(6);
     expect(rows.at(-1)?.textContent).toContain('Ask Artemis “fi”');
+  });
+
+  it('draws the apps as one flat list of 5, with no app names', () => {
+    const two: ResultGroup[] = [
+      { id: 'mail', results: [{ id: 'm', title: 'Mail hit', media: { kind: 'document' } }] },
+      {
+        id: 'drive',
+        results: Array.from({ length: 6 }, (_, index) => ({
+          id: `${index}`,
+          title: `Drive ${index}`,
+          media: { kind: 'document' as const },
+        })),
+      },
+    ];
+    render(<Results query="fi" groups={two} selected={0} onOpen={() => {}} onAsk={() => {}} />);
+    const rows = screen.getAllByRole('option');
+    expect(rows).toHaveLength(6);
+    expect(rows[0]?.textContent).toContain('Mail hit');
+    expect(screen.queryByRole('group')).toBeNull();
   });
 
   it('opens the chosen row with Enter, and asks her with Ctrl Enter', () => {

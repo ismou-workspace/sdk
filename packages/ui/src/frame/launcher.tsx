@@ -1,6 +1,8 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { CaretUpDownIcon, SquaresFourIcon } from '@phosphor-icons/react';
 import { DropdownMenu as Dropdown } from 'radix-ui';
+import * as React from 'react';
+import { Button } from '../act/button.tsx';
 import type { AppIconId } from '../brand/app-icons.ts';
 import { cn } from '../lib/cn.ts';
 import { usePortalContainer } from '../lib/portal.ts';
@@ -9,13 +11,21 @@ import { AppIcon } from '../show/app-icon.tsx';
 /** An app as its icon: one of the platform's, or the file it serves. */
 export type LauncherIcon = { app: AppIconId; src?: never } | { src: string; app?: never };
 
-export type LauncherApp = { id: string; name: string; href: string } & LauncherIcon;
+export type LauncherApp = {
+  id: string;
+  name: string;
+  href: string;
+  /** Behind "Show more": an app people seldom open. Shown at once when it is the current one. */
+  more?: boolean;
+} & LauncherIcon;
 
 export interface LauncherProps {
   /** Where one is: its name and icon are on the button from the first paint. */
   current?: { id: string; name: string } & LauncherIcon;
   /** Every app, in order: Artemis first, Settings last. Fills in when the core answers. */
   apps: readonly LauncherApp[];
+  /** The platform's version: the footer says "Ismou 1.0, up to date". Left out: no footer line. */
+  version?: string;
   /** A choice taken by the app's router: the link isn't followed. */
   onSelect?: (app: LauncherApp) => void;
   open?: boolean;
@@ -32,6 +42,7 @@ const iconOf = (app: LauncherIcon) => (app.app !== undefined ? { app: app.app } 
 export function Launcher({
   current,
   apps,
+  version,
   onSelect,
   open,
   onOpenChange,
@@ -39,6 +50,9 @@ export function Launcher({
 }: LauncherProps) {
   const t = useSharedMessages().ui.launcher;
   const container = usePortalContainer();
+  const [all, setAll] = React.useState(false);
+  const behindMore = apps.some((app) => app.more);
+  const shown = all ? apps : apps.filter((app) => !app.more || app.id === current?.id);
   return (
     <Dropdown.Root {...(open !== undefined && { open })} {...(onOpenChange && { onOpenChange })}>
       <Dropdown.Trigger asChild>
@@ -72,8 +86,8 @@ export function Launcher({
           collisionPadding={8}
           className="z-menu max-h-[var(--radix-dropdown-menu-content-available-height)] w-[min(680px,calc(100vw-32px))] animate-rise overflow-y-auto rounded-box bg-white p-2 shadow-float phone:w-[calc(100vw-16px)]"
         >
-          <div className="grid grid-cols-8 gap-1 px-1 pt-2 phone:grid-cols-4">
-            {apps.map((app) => (
+          <div className="grid grid-cols-8 gap-1 px-3 pt-4 pb-2 phone:grid-cols-4">
+            {shown.map((app) => (
               <Dropdown.Item key={app.id} asChild>
                 <a
                   href={app.href}
@@ -94,6 +108,23 @@ export function Launcher({
               </Dropdown.Item>
             ))}
           </div>
+          {(behindMore || version) && (
+            <div className="flex items-center justify-between px-7 pt-1 pb-5">
+              {behindMore ? (
+                <Button
+                  size="small"
+                  variant="mist"
+                  aria-expanded={all}
+                  onClick={() => setAll(!all)}
+                >
+                  {all ? t.less : t.more}
+                </Button>
+              ) : (
+                <span />
+              )}
+              {version && <p className="text-grey text-small">{t.version(version)}</p>}
+            </div>
+          )}
         </Dropdown.Content>
       </Dropdown.Portal>
     </Dropdown.Root>

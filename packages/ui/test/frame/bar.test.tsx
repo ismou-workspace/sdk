@@ -25,9 +25,13 @@ describe('Bar', () => {
     expect(screen.queryByRole('button', { name: 'Write' })).toBeNull();
   });
 
-  it('has no button without an add', () => {
+  it('has a magnifier with nothing to add, which focuses the field', () => {
     render(<Field />);
-    expect(screen.queryByRole('button')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Search' }));
+    expect(document.activeElement).toBe(field());
+    fireEvent.change(field(), { target: { value: 'ch' } });
+    expect(screen.queryByRole('button', { name: 'Search' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Ask Artemis' })).toBeTruthy();
   });
 
   it('opens on a click and on the shortcuts, not on focus alone', () => {

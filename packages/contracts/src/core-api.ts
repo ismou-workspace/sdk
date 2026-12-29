@@ -149,6 +149,8 @@ export const LauncherSchema = z.object({
   bar: z.object({ url: z.url() }),
   /** The account holds a permission of administration: "Admin" shows in the account menu. */
   administers: z.boolean(),
+  /** The platform's version, as the launcher's footer says it: "1.0". Left out: no footer line. */
+  version: z.string().optional(),
   /** The schemes some app opens, through `CORE_PROTOCOL_PATHS.open`: `mailto`. */
   opens: z.array(z.string()),
 });

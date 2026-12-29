@@ -24,7 +24,6 @@ export const ADD: MenuItem[] = [
 export const RESULTS: ResultGroup[] = [
   {
     id: 'drive',
-    title: 'Drive',
     results: [
       { id: 'f', title: 'Mushrooms', detail: 'My Drive', media: { kind: 'folder' } },
       { id: 'p', title: 'Sunday’s cep', detail: 'Mushrooms', media: { image: SAMPLES.meadow } },
@@ -32,7 +31,6 @@ export const RESULTS: ResultGroup[] = [
   },
   {
     id: 'contacts',
-    title: 'Contacts',
     results: [
       {
         id: 'c',

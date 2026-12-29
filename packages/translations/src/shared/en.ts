@@ -43,6 +43,7 @@ export const sharedEn = {
       search: 'Search or ask',
       ask: 'Ask Artemis',
       go: 'Go',
+      find: 'Search',
     },
     results: {
       label: 'Results',
@@ -62,6 +63,9 @@ export const sharedEn = {
       current: (app: string) => `${app}, switch apps`,
       choose: 'Choose an app',
       apps: 'Apps',
+      more: 'Show more',
+      less: 'Show less',
+      version: (version: string) => `Ismou ${version}, up to date`,
     },
     account: {
       label: (name: string) => `Account of ${name}`,

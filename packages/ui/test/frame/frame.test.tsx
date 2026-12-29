@@ -43,6 +43,33 @@ describe('Launcher', () => {
     fireEvent.click(screen.getByRole('menuitem', { name: 'Mail' }));
     expect(onSelect).toHaveBeenCalledWith(apps[0]);
   });
+
+  it('keeps the apps behind "Show more" until asked, and says the version under them', () => {
+    const listed: LauncherApp[] = [
+      ...apps,
+      { id: 'office', name: 'Office', href: '/office', app: 'office', more: true },
+    ];
+    render(<Launcher current={apps[0]} apps={listed} version="1.0" open />);
+    expect(screen.queryByRole('menuitem', { name: 'Office' })).toBeNull();
+    expect(screen.getByText('Ismou 1.0, up to date')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show more' }));
+    expect(screen.getByRole('menuitem', { name: 'Office' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Show less' }));
+    expect(screen.queryByRole('menuitem', { name: 'Office' })).toBeNull();
+  });
+
+  it('shows an app behind "Show more" at once when it is the current one', () => {
+    const listed: LauncherApp[] = [
+      ...apps,
+      { id: 'office', name: 'Office', href: '/office', app: 'office', more: true },
+    ];
+    render(
+      <Launcher current={{ id: 'office', name: 'Office', app: 'office' }} apps={listed} open />,
+    );
+    expect(screen.getByRole('menuitem', { name: 'Office' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
+  });
 });
 
 describe('Account', () => {

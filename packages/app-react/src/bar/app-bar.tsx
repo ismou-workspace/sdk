@@ -2,7 +2,15 @@ import { appUrl, useAppSession, useLauncher } from '@ismou-workspace/app-client'
 import { APP_PROTOCOL_PATHS } from '@ismou-workspace/contracts';
 import { capitalize } from '@ismou-workspace/translations';
 import { useLocale, useSharedMessages } from '@ismou-workspace/translations/react';
-import { Bar, type BarAdd, BarZone, Launcher, type LauncherApp, Notice } from '@ismou-workspace/ui';
+import {
+  Bar,
+  type BarAdd,
+  BarZone,
+  Launcher,
+  type LauncherApp,
+  Notice,
+  PerchedArtemis,
+} from '@ismou-workspace/ui';
 import { type ReactNode, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router';
 import { PlatformMessages } from '../messages/platform-messages.tsx';
@@ -60,12 +68,31 @@ export function AppBar({ placeholder, add, instead, above }: AppBarProps) {
     ? { id: entry.id, name: entry.name, src: entry.iconUrl }
     : { id: appId, name: capitalize(appId, locale), src: appUrl(APP_PROTOCOL_PATHS.icon) };
   const apps: LauncherApp[] = entries.length
-    ? entries.map(({ id, name, url, iconUrl }) => ({ id, name, href: url, src: iconUrl }))
+    ? entries.map(({ id, name, url, iconUrl, more }) => ({
+        id,
+        name,
+        href: url,
+        src: iconUrl,
+        ...(more && { more }),
+      }))
     : [{ ...current, href: '/' }];
+  // Artemis stands on the bar wherever she can be asked: she follows what is written, and a press
+  // opens the bar in ask mode. She ducks while results or a message show (`BarZone`).
+  const asked = bar.value.length > 0;
 
   return (
     <BarZone
       {...(bar.isOpen && { className: 'invisible' })}
+      {...(bar.target !== 'link' &&
+        instead === undefined && {
+          perched: (
+            <PerchedArtemis
+              onSpeak={() => bar.open({ mode: 'ask' })}
+              state={asked ? 'listens' : 'waits'}
+              typed={bar.value.length}
+            />
+          ),
+        })}
       above={
         <>
           {bar.failed && (
@@ -94,6 +121,7 @@ export function AppBar({ placeholder, add, instead, above }: AppBarProps) {
                   if (chosen) launchEntry(chosen, go);
                   else go('/');
                 }}
+                {...(launcher.data?.version && { version: launcher.data.version })}
               />
             }
             value={bar.value}

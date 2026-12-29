@@ -3,9 +3,9 @@ import {
   GearSixIcon,
   KeyboardIcon,
   PlugsConnectedIcon,
+  ShieldCheckIcon,
   SignOutIcon,
   SlidersIcon,
-  UsersIcon,
 } from '@phosphor-icons/react';
 import { Menu } from '../act/menu.tsx';
 import { Progress } from '../feedback/progress.tsx';
@@ -64,7 +64,9 @@ export function Account({
     ...(onSources
       ? [{ id: 'sources', label: t.sources, icon: PlugsConnectedIcon, onSelect: onSources }]
       : []),
-    ...(onPeople ? [{ id: 'people', label: t.people, icon: UsersIcon, onSelect: onPeople }] : []),
+    ...(onPeople
+      ? [{ id: 'people', label: t.people, icon: ShieldCheckIcon, onSelect: onPeople }]
+      : []),
     ...(onShortcuts
       ? [{ id: 'shortcuts', label: t.shortcuts, icon: KeyboardIcon, onSelect: onShortcuts }]
       : []),

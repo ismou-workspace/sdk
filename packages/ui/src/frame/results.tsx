@@ -4,8 +4,8 @@ import { Artemis } from '../artemis/artemis.tsx';
 import { cn } from '../lib/cn.ts';
 import { Media, type MediaProps } from '../show/media.tsx';
 
-/** How many of one app's results show. */
-const PER_GROUP = 5;
+/** How many results show, all apps together. */
+const SHOWN = 5;
 
 export interface Result {
   id: string;
@@ -15,15 +15,14 @@ export interface Result {
   media: MediaProps;
 }
 
+/** One app's results, in its order. The list draws them flat: no app names. */
 export interface ResultGroup {
   id: string;
-  /** The app's name, when there is more than one. */
-  title?: string;
   results: readonly Result[];
 }
 
 const shownOf = (groups: readonly ResultGroup[]) =>
-  groups.flatMap((group) => group.results.slice(0, PER_GROUP));
+  groups.flatMap((group) => group.results).slice(0, SHOWN);
 
 /**
  * The keys of the list while the field keeps the focus: the arrows choose, `Enter` opens, `Ctrl
@@ -98,7 +97,8 @@ export function Results({
   const t = useSharedMessages().ui.results;
   const own = React.useId();
   const listId = id ?? own;
-  const empty = shownOf(groups).length === 0;
+  const shown = shownOf(groups);
+  const empty = shown.length === 0;
   let index = 0;
   const option = () => {
     const at = index++;
@@ -122,39 +122,27 @@ export function Results({
       {empty && !onAsk && <p className="p-4 text-grey">{t.none(query)}</p>}
       {(!empty || onAsk) && (
         <div role="listbox" id={listId} aria-label={t.label} className="grid gap-1">
-          {groups.map((group) => (
-            // biome-ignore lint/a11y/useSemanticElements: a group of options, not of fields.
-            <div key={group.id} role="group" aria-label={group.title} className="grid gap-1">
-              {group.title && groups.length > 1 && (
-                <p aria-hidden className="px-2 pt-2 text-grey text-small">
-                  {group.title}
-                </p>
-              )}
-              {group.results.slice(0, PER_GROUP).map((result) => {
-                const props = option();
-                return (
-                  <button
-                    key={result.id}
-                    type="button"
-                    {...props}
-                    onClick={() => onOpen(result)}
-                    className={row}
-                  >
-                    <Media {...result.media} size={40} />
-                    <span className="min-w-0 truncate">
-                      {result.title}
-                      {result.detail && (
-                        <span className="ml-2 text-grey text-small">{result.detail}</span>
-                      )}
-                    </span>
-                    {props['aria-selected'] && (
-                      <kbd className={cn(key, 'font-sans')}>{t.enter}</kbd>
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          ))}
+          {shown.map((result) => {
+            const props = option();
+            return (
+              <button
+                key={result.id}
+                type="button"
+                {...props}
+                onClick={() => onOpen(result)}
+                className={row}
+              >
+                <Media {...result.media} size={40} />
+                <span className="min-w-0 truncate">
+                  {result.title}
+                  {result.detail && (
+                    <span className="ml-2 text-grey text-small">{result.detail}</span>
+                  )}
+                </span>
+                {props['aria-selected'] && <kbd className={cn(key, 'font-sans')}>{t.enter}</kbd>}
+              </button>
+            );
+          })}
           {onAsk &&
             (() => {
               const props = option();

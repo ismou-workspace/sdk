@@ -43,6 +43,7 @@ export const sharedFr: Translation<SharedMessages> = {
       search: 'Chercher ou demander',
       ask: 'Demander à Artemis',
       go: 'Aller',
+      find: 'Chercher',
     },
     results: {
       label: 'Résultats',
@@ -62,6 +63,9 @@ export const sharedFr: Translation<SharedMessages> = {
       current: (app: string) => `${app}, changer d’app`,
       choose: 'Choisir une app',
       apps: 'Apps',
+      more: 'Afficher plus',
+      less: 'Afficher moins',
+      version: (version: string) => `Ismou ${version}, à jour`,
     },
     account: {
       label: (name: string) => `Compte de ${name}`,
