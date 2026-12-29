@@ -29,8 +29,8 @@ export const TOKENS = {
     white: '#ffffff',
     placeholder: '#766f81',
     track: '#dcd7e6',
-    veil: '#3a1e6b12',
-    veilDeep: '#3a1e6b21',
+    veil: '#3a1e6b0a',
+    veilDeep: '#3a1e6b14',
   },
   radii: { scene: 56, phone: 36, box: 28, control: 22, inner: 20, small: 16, image: 12 },
   shadows: {

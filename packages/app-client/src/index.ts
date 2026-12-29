@@ -85,7 +85,7 @@ export {
   startLiveUpdates,
   type Visibility,
 } from './live/live-updates.ts';
-export { updateDisplayPreferences, useSetCompactRows } from './preferences/preferences.api.ts';
+export { updateDisplayPreferences } from './preferences/preferences.api.ts';
 export { APP_SESSION_QUERY_KEY, fetchAppSessionState } from './session/app-session.api.ts';
 export {
   AppSessionContext,

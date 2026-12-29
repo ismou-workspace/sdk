@@ -32,7 +32,7 @@ export function Segments<V extends string>({
       role="group"
       aria-label={label}
       className={cn(
-        'relative isolate flex h-11 max-w-full shrink-0 rounded-control bg-mist p-1',
+        'relative isolate flex h-9 max-w-full shrink-0 rounded-control bg-mist p-0.5',
         full ? 'w-full' : 'w-fit',
         className,
       )}
@@ -42,7 +42,7 @@ export function Segments<V extends string>({
           aria-hidden
           data-free-corners
           className={cn(
-            'absolute top-1 bottom-1 left-0 rounded-segment bg-ink',
+            'absolute top-0.5 bottom-0.5 left-0 rounded-segment bg-ink',
             animate && 'transition-[translate,width] duration-move ease-move',
           )}
           style={{ translate: `${box.x}px 0`, width: box.width }}
@@ -61,7 +61,7 @@ export function Segments<V extends string>({
               'hit relative z-local-1 flex items-center justify-center gap-2 whitespace-nowrap rounded-segment font-medium text-grey transition-[color] duration-quick aria-pressed:text-white',
               // Its own ground takes over once the sliding one has arrived: what reads it sees ink.
               'aria-pressed:bg-ink aria-pressed:[transition:background-color_0s_linear_var(--time-move),color_var(--time-quick)]',
-              option.icon ? 'w-11' : full ? 'min-w-0 flex-1 px-2' : 'px-4',
+              option.icon ? 'w-9' : full ? 'min-w-0 flex-1 px-2' : 'px-3',
             )}
           >
             {option.icon ? (

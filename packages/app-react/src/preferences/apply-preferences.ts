@@ -18,10 +18,9 @@ export function applyStoredDisplay(): void {
 }
 
 /** Applies the account's display preferences, and keeps them for the next load. */
-export function useDisplayPreferences({ compactRows, reducedMotion }: AccountPreferences): void {
+export function useDisplayPreferences({ reducedMotion }: AccountPreferences): void {
   useEffect(() => {
     const display: DisplayPreferences = {
-      rows: compactRows ? 'compact' : 'comfortable',
       motion: reducedMotion ? 'reduced' : 'full',
     };
     setDisplayPreferences(display);
@@ -30,5 +29,5 @@ export function useDisplayPreferences({ compactRows, reducedMotion }: AccountPre
     } catch {
       // No storage: the next load waits for the session.
     }
-  }, [compactRows, reducedMotion]);
+  }, [reducedMotion]);
 }

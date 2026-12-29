@@ -57,7 +57,7 @@ export function AppPage({
         data-tint={tint}
         className={cn(
           'h-full overflow-auto px-7 pb-37 phone:px-4',
-          !plain && 'light-page',
+          !plain && tint !== 'none' && 'light-page',
           arriving && 'animate-arrive',
         )}
       >

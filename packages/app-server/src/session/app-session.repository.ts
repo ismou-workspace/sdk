@@ -37,7 +37,6 @@ function toAppSession(row: AppSessionRow): AppSession {
     },
     preferences: {
       locale: row.accountLocale,
-      compactRows: row.compactRows,
       reducedMotion: row.reducedMotion,
       notifications: row.notificationLevel,
     },
@@ -59,7 +58,6 @@ function toGrantColumns({ account, preferences, ...grant }: SessionGrant) {
     accountName: account.name,
     accountAvatar: account.avatar,
     accountLocale: preferences.locale,
-    compactRows: preferences.compactRows,
     reducedMotion: preferences.reducedMotion,
     notificationLevel: preferences.notifications,
     administrator: grant.administrator,

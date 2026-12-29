@@ -47,7 +47,6 @@ export {
   useGivenShares,
   useHasPermission,
   useLauncher,
-  useSetCompactRows,
 } from '@ismou-workspace/app-client';
 export type { BarMode, PageEntity } from '@ismou-workspace/contracts';
 export { AppAccount } from './app-account.tsx';

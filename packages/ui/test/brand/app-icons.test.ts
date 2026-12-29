@@ -72,6 +72,8 @@ describe('app icons', () => {
   });
 
   it('come in three layers for Android', () => {
+    // Brand logos (Google, Office) keep their own colours in every layer.
+    const colourLogos = new Set(['google', 'office']);
     for (const id of APP_ICON_IDS) {
       const layers = appIconLayers(id);
       for (const layer of Object.values(layers)) {
@@ -79,7 +81,9 @@ describe('app icons', () => {
       }
       expect(layers.background).toContain('<rect width="108" height="108"');
       // One black only, apart from the white and black of a mask.
-      expect(layers.monochrome).not.toMatch(/#(?!000|fff)[0-9a-f]{3}/i);
+      if (!colourLogos.has(id)) {
+        expect(layers.monochrome).not.toMatch(/#(?!000|fff)[0-9a-f]{3}/i);
+      }
     }
     expect(appIconLayers('artemis', { body: 'data:image/png;base64,AA' }).foreground).toContain(
       'href="data:image/png;base64,AA"',
@@ -87,10 +91,12 @@ describe('app icons', () => {
   });
 
   it('favicons are the mark alone: no tile, and nothing of the ground', () => {
+    // Brand logos (Google, Office) keep their own gradients; the others have none.
+    const gradientLogos = new Set(['google', 'office']);
     for (const id of APP_ICON_IDS) {
       const svg = appFaviconSvg(id);
       expect(parse(svg).getAttribute('viewBox')).toBe(id === 'artemis' ? '6 6 36 36' : '8 8 32 32');
-      expect(svg, id).not.toContain('linearGradient');
+      if (!gradientLogos.has(id)) expect(svg, id).not.toContain('linearGradient');
       expect(svg, id).not.toContain('rx="12.96"');
     }
   });

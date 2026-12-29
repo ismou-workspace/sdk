@@ -18,7 +18,6 @@ export const appSessions = sqliteTable(
     accountAvatar: text({ mode: 'json' }).$type<Avatar>().notNull(),
     /** `AccountPreferences`, as the ID token says them: here and in the three below. */
     accountLocale: text().$type<Locale>().notNull().default('en'),
-    compactRows: integer({ mode: 'boolean' }).notNull().default(false),
     reducedMotion: integer({ mode: 'boolean' }).notNull().default(false),
     notificationLevel: text().$type<NotificationLevel>().notNull().default('important'),
     /** Whether the account administers the platform's apps, as the ID token says. */

@@ -1,24 +1,23 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Reorder } from '../../src/act/reorder.tsx';
 
 afterEach(cleanup);
 
 describe('Reorder', () => {
-  it('moves a line one step, and not past an end', () => {
-    const onReorder = vi.fn();
+  it('draws a drag handle on each line, and no step buttons', () => {
     render(
       <Reorder
         items={[
           { id: 'mail', label: 'Mail' },
           { id: 'drive', label: 'Drive' },
         ]}
-        onReorder={onReorder}
+        onReorder={vi.fn()}
       />,
     );
-    const up = screen.getByRole<HTMLButtonElement>('button', { name: 'Move Mail up' });
-    expect(up.disabled).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Move Mail down' }));
-    expect(onReorder).toHaveBeenCalledWith(['drive', 'mail']);
+    expect(screen.getByRole('button', { name: 'Move Mail' })).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Move Drive' })).toBeDefined();
+    expect(screen.queryByRole('button', { name: 'Move Mail up' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Move Mail down' })).toBeNull();
   });
 });

@@ -16,10 +16,9 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useSharedMessages } from '@ismou-workspace/translations/react';
-import { ArrowDownIcon, ArrowUpIcon, DotsSixVerticalIcon } from '@phosphor-icons/react';
+import { DotsSixVerticalIcon } from '@phosphor-icons/react';
 import type * as React from 'react';
 import { cn } from '../lib/cn.ts';
-import { IconButton } from './icon-button.tsx';
 
 export interface ReorderItem {
   id: string;
@@ -36,7 +35,7 @@ export interface ReorderProps<T extends ReorderItem> {
   className?: string;
 }
 
-/** A list put in order: by its handle (pointer or keyboard), or one step up or down. */
+/** A list put in order: by its handle (pointer or keyboard). */
 export function Reorder<T extends ReorderItem>({
   items,
   onReorder,
@@ -76,14 +75,8 @@ export function Reorder<T extends ReorderItem>({
     >
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
         <ul className={cn('grid gap-1', className)}>
-          {items.map((item, index) => (
-            <Line
-              key={item.id}
-              item={item}
-              first={index === 0}
-              last={index === items.length - 1}
-              onStep={(step) => move(index, index + step)}
-            >
+          {items.map((item) => (
+            <Line key={item.id} item={item}>
               {renderItem?.(item) ?? item.label}
             </Line>
           ))}
@@ -93,19 +86,7 @@ export function Reorder<T extends ReorderItem>({
   );
 }
 
-function Line({
-  item,
-  first,
-  last,
-  onStep,
-  children,
-}: {
-  item: ReorderItem;
-  first: boolean;
-  last: boolean;
-  onStep: (step: -1 | 1) => void;
-  children: React.ReactNode;
-}) {
+function Line({ item, children }: { item: ReorderItem; children: React.ReactNode }) {
   const t = useSharedMessages().ui.reorder;
   const {
     attributes,
@@ -126,20 +107,6 @@ function Line({
       )}
     >
       <div className="min-w-0 flex-1">{children}</div>
-      <IconButton
-        icon={ArrowUpIcon}
-        weight="bold"
-        label={t.up(item.label)}
-        disabled={first}
-        onClick={() => onStep(-1)}
-      />
-      <IconButton
-        icon={ArrowDownIcon}
-        weight="bold"
-        label={t.down(item.label)}
-        disabled={last}
-        onClick={() => onStep(1)}
-      />
       <button
         type="button"
         ref={setActivatorNodeRef}

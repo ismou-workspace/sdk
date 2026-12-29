@@ -314,13 +314,11 @@ describe('shortcuts', () => {
 describe('the page’s state', () => {
   it('applies the account’s display preferences and keeps them', async () => {
     await renderPage({
-      preferences: { ...DEFAULT_PREFERENCES, compactRows: true, reducedMotion: true },
+      preferences: { ...DEFAULT_PREFERENCES, reducedMotion: true },
     });
 
-    await waitFor(() => expect(document.documentElement.dataset.rows).toBe('compact'));
     expect(document.documentElement.dataset.motion).toBe('reduced');
     expect(JSON.parse(localStorage.getItem('ismou-display') ?? '{}')).toEqual({
-      rows: 'compact',
       motion: 'reduced',
     });
   });

@@ -38,11 +38,9 @@ describe('preferences', () => {
     ).toEqual(others);
   });
 
-  it('let an app change the density and nothing else', () => {
-    expect(DisplayPreferencesPatchSchema.safeParse({ compactRows: true }).success).toBe(true);
-    expect(
-      DisplayPreferencesPatchSchema.safeParse({ compactRows: true, locale: 'fr' }).success,
-    ).toBe(false);
+  it('let an app change nothing of the display preferences', () => {
+    expect(DisplayPreferencesPatchSchema.safeParse({}).success).toBe(true);
+    expect(DisplayPreferencesPatchSchema.safeParse({ locale: 'fr' }).success).toBe(false);
   });
 });
 

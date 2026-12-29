@@ -23,7 +23,6 @@ export type NotificationLevel = z.infer<typeof NotificationLevelSchema>;
  */
 export const AccountPreferencesSchema = z.object({
   locale: LocaleSchema,
-  compactRows: z.boolean(),
   /** On top of the system's own setting, which always counts. */
   reducedMotion: z.boolean(),
   notifications: NotificationLevelSchema,
@@ -33,11 +32,10 @@ export type AccountPreferences = z.infer<typeof AccountPreferencesSchema>;
 
 export const DEFAULT_PREFERENCES: AccountPreferences = {
   locale: DEFAULT_LOCALE,
-  compactRows: false,
   reducedMotion: false,
   notifications: 'important',
 };
 
-/** PATCH `CORE_API_PATHS.displayPreferences`: all an app may change of them, from its Display menu. */
-export const DisplayPreferencesPatchSchema = z.strictObject({ compactRows: z.boolean() });
+/** PATCH `CORE_API_PATHS.displayPreferences`: no display preference an app may change remains. */
+export const DisplayPreferencesPatchSchema = z.strictObject({});
 export type DisplayPreferencesPatch = z.infer<typeof DisplayPreferencesPatchSchema>;

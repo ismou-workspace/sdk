@@ -15,7 +15,7 @@ function sessionFixture(overrides: Partial<AppSession> = {}): AppSession {
   return {
     tokenHash: 'hash-1',
     account: testAccount,
-    preferences: { ...DEFAULT_PREFERENCES, compactRows: true, notifications: 'all' },
+    preferences: { ...DEFAULT_PREFERENCES, notifications: 'all' },
     administrator: false,
     permissions: ['notes.note:read'],
     idToken: 'id-token',

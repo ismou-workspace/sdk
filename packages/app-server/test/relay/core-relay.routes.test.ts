@@ -97,7 +97,7 @@ describe('core relay', () => {
         'content-type': 'application/json',
         origin: 'http://localhost:4100',
       },
-      body: '{"compactRows":true}',
+      body: '{}',
     });
     expect((await session()).status).toBe(200);
     expect(refresh).toHaveBeenCalledOnce();

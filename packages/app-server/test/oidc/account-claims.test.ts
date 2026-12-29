@@ -40,7 +40,7 @@ describe('account from ID token claims', () => {
 });
 
 describe('preferencesFromClaims', () => {
-  const chosen = { compactRows: true, reducedMotion: true, notifications: 'none' as const };
+  const chosen = { reducedMotion: true, notifications: 'none' as const };
 
   it('reads the language and the preferences beside it', () => {
     expect(preferencesFromClaims({ ...IDENTITY, locale: 'fr', ismou_preferences: chosen })).toEqual(
