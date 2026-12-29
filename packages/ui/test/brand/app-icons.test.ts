@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   APP_ICON_IDS,
   APP_TINTS,
+  appFaviconSvg,
   appIconLayers,
   appIconSvg,
   DRAWING_COLOURS,
@@ -83,6 +84,26 @@ describe('app icons', () => {
     expect(appIconLayers('artemis', { body: 'data:image/png;base64,AA' }).foreground).toContain(
       'href="data:image/png;base64,AA"',
     );
+  });
+
+  it('favicons are the mark alone: no tile, and nothing of the ground', () => {
+    for (const id of APP_ICON_IDS) {
+      const svg = appFaviconSvg(id);
+      expect(parse(svg).getAttribute('viewBox')).toBe(id === 'artemis' ? '6 6 36 36' : '8 8 32 32');
+      expect(svg, id).not.toContain('linearGradient');
+      expect(svg, id).not.toContain('rx="12.96"');
+    }
+  });
+
+  it('favicons cut their soft parts out, not in the ground’s colour', () => {
+    expect(appFaviconSvg('mail')).toContain(`fill="${DRAWING_COLOURS.blue.bold}"`);
+    expect(appFaviconSvg('mail')).not.toContain(DRAWING_COLOURS.blue.soft);
+    expect(appFaviconSvg('mail')).toContain('mask="url(#ismou-mail-cut)"');
+  });
+
+  it('favicons draw the ink marks in grey, so they show on a dark tab', () => {
+    expect(appFaviconSvg('settings')).toContain(`fill="${TOKENS.colors.grey}"`);
+    expect(appFaviconSvg('settings')).not.toContain(TOKENS.colors.ink);
   });
 
   it('are on disk as the functions draw them', async () => {

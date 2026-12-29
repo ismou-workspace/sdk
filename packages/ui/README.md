@@ -8,21 +8,21 @@ Part of the [Ismou SDK](https://github.com/ismou-workspace/sdk).
 
 ## Entries
 
-| Entry                   | Holds                                                      |
-| ----------------------- | ---------------------------------------------------------- |
-| `.`                     | the components                                             |
-| `./styles.css`          | the font, the tokens, the base, motion, prose              |
-| `./brand`               | `appIconSvg`, `appIconLayers`, `TINTS`, `TOKENS`. No React |
-| `./brand/kind-icons`    | `KINDS`, `kindOf`, `kindIconSvg`. No React                 |
-| `./face`                | `faceSvg`. No React                                        |
-| `./icons/<id>.svg`      | each app's icon as a file                                  |
-| `./vite`                | `ismouPage(id)`                                            |
-| `./vite/phosphor-icons` | Phosphor's icons, only those a client draws                |
-| `./testing`             | the five audits                                            |
-| `./editor`              | what surrounds a text editor, and a note's page            |
-| `./rich`                | what Artemis writes: text, code, tables, charts, diagrams  |
-| `./pdf`                 | `PdfPages`, loaded by whoever shows a PDF                  |
-| `./showcase`            | `Wordmark`, `Poster`, `Hero`, `SectionHead`, `Mockup`      |
+| Entry                   | Holds                                                                       |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `.`                     | the components                                                              |
+| `./styles.css`          | the font, the tokens, the base, motion, prose                               |
+| `./brand`               | `appIconSvg`, `appFaviconSvg`, `appIconLayers`, `TINTS`, `TOKENS`. No React |
+| `./brand/kind-icons`    | `KINDS`, `kindOf`, `kindIconSvg`, `kindFaviconSvg`. No React                |
+| `./face`                | `faceSvg`. No React                                                         |
+| `./icons/<id>.svg`      | each app's icon as a file                                                   |
+| `./vite`                | `ismouPage(id)`                                                             |
+| `./vite/phosphor-icons` | Phosphor's icons, only those a client draws                                 |
+| `./testing`             | the five audits                                                             |
+| `./editor`              | what surrounds a text editor, and a note's page                             |
+| `./rich`                | what Artemis writes: text, code, tables, charts, diagrams                   |
+| `./pdf`                 | `PdfPages`, loaded by whoever shows a PDF                                   |
+| `./showcase`            | `Wordmark`, `Poster`, `Hero`, `SectionHead`, `Mockup`                       |
 
 ## Three examples
 

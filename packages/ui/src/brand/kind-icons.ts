@@ -106,3 +106,18 @@ export function kindIconSvg(kind: Kind, size = 40): string {
   const { soft, bold } = colours ?? { soft: TOKENS.colors.mistDeep, bold: TOKENS.colors.grey };
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="${size}" height="${size}"><rect width="40" height="40" fill="${soft}"/>${SHAPES[kind](bold, soft)}</svg>`;
 }
+
+/**
+ * A kind's drawing alone, for a browser tab: no ground, and what the drawing cuts out of itself is
+ * transparent. Ink becomes the mid grey, which shows on a dark tab.
+ */
+export function kindFaviconSvg(kind: Kind): string {
+  const tint = KIND_TINTS[kind];
+  const colour = tint === 'none' ? TOKENS.colors.grey : DRAWING_COLOURS[tint].bold;
+  // The shapes in white, the cut-outs in black: a mask that keeps the first and drops the second.
+  return (
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 24 24">` +
+    `<mask id="kind-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="40" height="40">${SHAPES[kind]('#fff', '#000')}</mask>` +
+    `<rect width="40" height="40" fill="${colour}" mask="url(#kind-cut)"/></svg>`
+  );
+}

@@ -116,6 +116,19 @@ function foreground(id: AppIconId, body: string): string {
   return drawing.bold(colours.bold) + (drawing.soft?.(soft) ?? '');
 }
 
+/**
+ * A drawing in one colour, its soft parts cut out of it: what is cut is transparent, not painted in
+ * the ground's colour, so it shows whatever is behind the mark.
+ */
+function cutOut(id: AppIconId, drawing: Drawing, colour: string): string {
+  if (!drawing.soft) return drawing.bold(colour);
+  const cut = `ismou-${id}-cut`;
+  return (
+    `<mask id="${cut}" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">` +
+    `<rect width="48" height="48" fill="#fff"/>${drawing.soft('#000')}</mask><g mask="url(#${cut})">${drawing.bold(colour)}</g>`
+  );
+}
+
 /** The same in one black, what was soft cut out of it. */
 function monochrome(id: AppIconId): string {
   const cut = `ismou-${id}-cut`;
@@ -133,12 +146,7 @@ function monochrome(id: AppIconId): string {
       `<g mask="url(#${cut})"><path d="${ARTEMIS_OUTLINE.path}" transform="${ARTEMIS_OUTLINE.transform}" fill="#000"/></g></svg>`
     );
   }
-  const { bold, soft } = DRAWINGS[id];
-  if (!soft) return bold('#000');
-  return (
-    `<mask id="${cut}" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48">` +
-    `<rect width="48" height="48" fill="#fff"/>${soft('#000')}</mask><g mask="url(#${cut})">${bold('#000')}</g>`
-  );
+  return cutOut(id, DRAWINGS[id], '#000');
 }
 
 /** The ground's gradient, its colour taking over at `full`. */
@@ -174,6 +182,21 @@ export function appIconSvg(id: AppIconId, options: { size?: number; title?: stri
     size,
     `${title ? `<title>${text(title)}</title>` : ''}${gradient}<rect width="48" height="48" rx="12.96" fill="${fill}"/>${foreground(id, ARTEMIS_BODY_DATA_URL)}`,
   );
+}
+
+/**
+ * The mark alone, for a browser tab: no tile, so no ground. The ink marks (the settings gear, Google)
+ * take the mid grey, as ink vanishes on a dark tab. Artemis's picture is larger than the others'
+ * drawings, so her box is wider.
+ */
+export function appFaviconSvg(id: AppIconId): string {
+  const tint = APP_TINTS[id];
+  const colour =
+    tint === 'none' || tint === 'pink' ? TOKENS.colors.grey : DRAWING_COLOURS[tint].bold;
+  const content =
+    id === 'artemis' ? artemis(ARTEMIS_BODY_DATA_URL) : cutOut(id, DRAWINGS[id], colour);
+  const box = id === 'artemis' ? '6 6 36 36' : '8 8 32 32';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${box}">${content}</svg>`;
 }
 
 /** The foreground of an Android layer: the icon at 1.5, centred, filling the 72-unit safe square. */

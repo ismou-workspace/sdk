@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import type { HtmlTagDescriptor, Plugin } from 'vite';
-import { APP_TINTS, type AppIconId, appIconSvg } from '../brand/app-icons.ts';
+import { APP_TINTS, type AppIconId, appFaviconSvg } from '../brand/app-icons.ts';
 import { TINTS, TOKENS } from '../brand/tints.ts';
 
 const FONT = 'host-grotesk-latin-wght-normal';
@@ -23,7 +23,7 @@ function contentHash(text: string): string {
 export function ismouPage(id: AppIconId): Plugin {
   const tint = APP_TINTS[id];
   const theme = tint === 'none' ? TOKENS.colors.mistDeep : TINTS[tint].soft;
-  const icon = appIconSvg(id);
+  const icon = appFaviconSvg(id);
   let base = '/';
   let fileName = '';
 

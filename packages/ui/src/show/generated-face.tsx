@@ -5,7 +5,7 @@ import { cn } from '../lib/cn.ts';
 export interface GeneratedFaceProps {
   /** The account's face seed, or else the person's name. */
   seed: string;
-  /** The ground's tint; the pills stay the seed's. */
+  /** The ground's tint; the face stays the seed's. */
   tint?: Tint;
   /** In pixels; 28 is the smallest it reads at. */
   size?: number;
@@ -14,7 +14,7 @@ export interface GeneratedFaceProps {
   className?: string;
 }
 
-/** A face of pills drawn from a name: the same for the same person, everywhere. No eyes. */
+/** A face drawn from a name: the same for the same person, everywhere. */
 export function GeneratedFace({
   seed,
   tint,

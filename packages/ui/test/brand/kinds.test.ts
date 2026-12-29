@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { isKind, KINDS, kindIconSvg, kindOf } from '../../src/brand/kind-icons.ts';
+import { isKind, KINDS, kindFaviconSvg, kindIconSvg, kindOf } from '../../src/brand/kind-icons.ts';
 
 const SOURCES = join(import.meta.dirname, '../../src');
 
@@ -31,5 +31,15 @@ describe('kinds', () => {
       expect(file, `${kind}: run the icons script`).toBe(`${svg}\n`);
     }
     expect(isKind('text')).toBe(false);
+  });
+
+  it('each have a favicon: the drawing alone, its cut-outs transparent', () => {
+    for (const kind of KINDS) {
+      const svg = kindFaviconSvg(kind);
+      expect(svg).toContain('viewBox="8 8 24 24"');
+      // The ground is the only rect that is not masked: a favicon has none.
+      expect(svg).not.toMatch(/<rect width="40" height="40" fill="#[0-9A-Fa-f]{6}"\/>/);
+      expect(svg).toContain('mask="url(#kind-cut)"');
+    }
   });
 });
