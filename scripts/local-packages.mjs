@@ -301,8 +301,7 @@ function main(args) {
   }
   for (const folder of [SDK, ...consumers]) {
     const branch = ask('git', ['branch', '--show-current'], folder);
-    if (branch !== 'redesign')
-      throw new Error(`${relative(ROOT, folder)} is on ${branch}, not redesign.`);
+    if (branch !== 'main') throw new Error(`${relative(ROOT, folder)} is on ${branch}, not main.`);
   }
   mkdirSync(PACKS, { recursive: true });
   const list = join(PACKS, 'packs.json');
