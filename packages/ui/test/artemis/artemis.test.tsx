@@ -6,6 +6,7 @@ import { Composer, type ComposerProps } from '../../src/artemis/composer.tsx';
 import { Confirmation } from '../../src/artemis/confirmation.tsx';
 import { ConversationList } from '../../src/artemis/conversation-list.tsx';
 import { BranchPager, EditMessage } from '../../src/artemis/messages.tsx';
+import { Bubble } from '../../src/artemis/thread.tsx';
 import { Uploads } from '../../src/artemis/uploads.tsx';
 
 beforeAll(() => {
@@ -137,6 +138,30 @@ describe('Uploads', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: /Vet/ }));
     expect(onRemove).toHaveBeenCalledWith('b');
+  });
+});
+
+describe('Bubble', () => {
+  const actions = [{ id: 'copy', label: 'Copy' }];
+
+  it('puts its "…" beside the bubble, out of the row, on the side of its voice', () => {
+    const { container } = render(
+      <>
+        <Bubble from="me" actions={actions}>
+          Mine
+        </Bubble>
+        <Bubble from="her" actions={actions}>
+          Hers
+        </Bubble>
+      </>,
+    );
+    const [mine, hers] = Array.from(container.querySelectorAll<HTMLElement>('[data-voice]'));
+    const mineMore = mine?.querySelector<HTMLElement>(':scope > span');
+    const hersMore = hers?.querySelector<HTMLElement>(':scope > span');
+    expect(mineMore?.classList.contains('absolute')).toBe(true);
+    expect(mineMore?.classList.contains('right-full')).toBe(true);
+    expect(hersMore?.classList.contains('absolute')).toBe(true);
+    expect(hersMore?.classList.contains('left-full')).toBe(true);
   });
 });
 

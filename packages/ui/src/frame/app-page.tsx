@@ -17,6 +17,11 @@ export interface AppPageProps {
   account?: React.ReactNode;
   /** The bar's zone. */
   bar?: React.ReactNode;
+  /**
+   * Over the page, and never scrolled: what stays on top of a thread (Artemis's head). The layer
+   * takes no pointer; a control in it sets `pointer-events-auto`. Its children are placed in it.
+   */
+  float?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }
@@ -36,6 +41,7 @@ export function AppPage({
   tools,
   account,
   bar,
+  float,
   children,
   className,
 }: AppPageProps) {
@@ -70,6 +76,7 @@ export function AppPage({
           ))}
         {children}
       </main>
+      {float && <div className="pointer-events-none absolute inset-0 z-local-5">{float}</div>}
       {bar}
     </div>
   );

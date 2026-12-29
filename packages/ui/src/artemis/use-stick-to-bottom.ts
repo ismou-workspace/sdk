@@ -48,12 +48,15 @@ const prefersReducedMotion = () =>
  * - a person who scrolls up stops the glide and the settling. What arrives while the end is out of
  *   view is told (`hasNew`), never scrolled to; the button of `scrollToLatest` brings them back.
  *
- * Put `scrollRef` on the scrolling element, `contentRef` on what grows inside it, `onScroll` on
- * the scrolling element's `onScroll`.
+ * The scroller is the page the thread is in (the closest `[data-page]`, which `AppPage` scrolls):
+ * the thread has none of its own. Put `contentRef` on what grows inside the page.
  */
 export function useStickToBottom(followKey?: string) {
-  const scrollRef = React.useRef<HTMLDivElement>(null);
   const contentRef = React.useRef<HTMLDivElement>(null);
+  const scrollerOf = React.useCallback(
+    () => contentRef.current?.closest<HTMLElement>('[data-page]') ?? null,
+    [],
+  );
   /** Whether the person scrolled up since the thread went to its end: then nothing moves it. */
   const reading = React.useRef(false);
   const lastTop = React.useRef(0);
@@ -75,7 +78,7 @@ export function useStickToBottom(followKey?: string) {
   const step = React.useCallback(
     (now: number) => {
       frame.current = null;
-      const scroller = scrollRef.current;
+      const scroller = scrollerOf();
       if (!scroller || reading.current) {
         lastFrameAt.current = null;
         return;
@@ -100,7 +103,7 @@ export function useStickToBottom(followKey?: string) {
       if (next < end) frame.current = requestAnimationFrame(step);
       else lastFrameAt.current = null;
     },
-    [moveTo],
+    [moveTo, scrollerOf],
   );
   /** Glides to the end, which is where it is each frame, until it is reached. */
   const glide = React.useCallback(() => {
@@ -115,7 +118,7 @@ export function useStickToBottom(followKey?: string) {
     if (!content || typeof ResizeObserver === 'undefined') return;
     const mountedAt = performance.now();
     const observer = new ResizeObserver(() => {
-      const scroller = scrollRef.current;
+      const scroller = scrollerOf();
       if (!scroller || reading.current) {
         if (reading.current) setHasNew(true);
         return;
@@ -135,10 +138,10 @@ export function useStickToBottom(followKey?: string) {
       observer.disconnect();
       stop();
     };
-  }, [stop, moveTo]);
+  }, [stop, moveTo, scrollerOf]);
   // A message the person sent: the thread glides to it once, even from further up.
   React.useLayoutEffect(() => {
-    const scroller = scrollRef.current;
+    const scroller = scrollerOf();
     reading.current = false;
     if (!scroller) return;
     if (rendered.current) glide();
@@ -148,9 +151,9 @@ export function useStickToBottom(followKey?: string) {
       setHasNew(false);
     }
     rendered.current = true;
-  }, [followKey, glide, moveTo]);
+  }, [followKey, glide, moveTo, scrollerOf]);
   const onScroll = React.useCallback(() => {
-    const scroller = scrollRef.current;
+    const scroller = scrollerOf();
     if (!scroller) return;
     if (isAtBottom(scroller)) {
       setAtEnd(true);
@@ -166,6 +169,13 @@ export function useStickToBottom(followKey?: string) {
       }
     }
     lastTop.current = scroller.scrollTop;
-  }, [stop]);
-  return { scrollRef, contentRef, atEnd, hasNew, onScroll, scrollToLatest: glide };
+  }, [stop, scrollerOf]);
+  // The page scrolls, not the thread: its scroll is listened to there (scroll events don't bubble).
+  React.useLayoutEffect(() => {
+    const scroller = scrollerOf();
+    if (!scroller) return;
+    scroller.addEventListener('scroll', onScroll, { passive: true });
+    return () => scroller.removeEventListener('scroll', onScroll);
+  }, [onScroll, scrollerOf]);
+  return { contentRef, atEnd, hasNew, scrollToLatest: glide };
 }

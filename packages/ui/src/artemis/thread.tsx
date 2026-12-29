@@ -10,6 +10,8 @@ import { useStickToBottom } from './use-stick-to-bottom.ts';
 /**
  * The conversation: a white page, her at the left, you at the right, 6 between bubbles and 16
  * where the voice changes. It opens at its end and never moves under what is being read.
+ * It has no scroller of its own: it is in an `AppPage`, whose page scrolls it (`float` holds
+ * what stays over it).
  */
 export function Thread({
   followKey,
@@ -22,27 +24,26 @@ export function Thread({
   children: React.ReactNode;
 }) {
   const t = useSharedMessages().ui.thread;
-  const { scrollRef, contentRef, onScroll, atEnd, scrollToLatest } = useStickToBottom(followKey);
+  const { contentRef, atEnd, scrollToLatest } = useStickToBottom(followKey);
   return (
-    <div className={cn('relative flex min-h-0 flex-1 flex-col', className)}>
-      <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto">
-        <div
-          ref={contentRef}
-          role="log"
-          aria-label={t.label}
-          className="flex flex-col gap-1.5 p-2 [&>[data-voice=her]+[data-voice=me]]:mt-2.5 [&>[data-voice=me]+[data-voice=her]]:mt-2.5"
-        >
-          {children}
-        </div>
+    <div className={cn('relative flex flex-col', className)}>
+      <div
+        ref={contentRef}
+        role="log"
+        aria-label={t.label}
+        className="flex flex-col gap-1.5 p-2 [&>[data-voice=her]+[data-voice=me]]:mt-2.5 [&>[data-voice=me]+[data-voice=her]]:mt-2.5"
+      >
+        {children}
       </div>
       {!atEnd && (
+        // Sticky: it stays over the page's bottom while the thread is longer than the view.
         <IconButton
           icon={ArrowDownIcon}
           label={t.latest}
           weight="bold"
           variant="white"
           onClick={scrollToLatest}
-          className="absolute bottom-2 left-1/2 -translate-x-1/2 shadow-float"
+          className="sticky bottom-39 self-center shadow-float"
         />
       )}
     </div>
@@ -86,6 +87,10 @@ export function Bubble({
         mine ? 'bg-ink text-white' : 'bg-white shadow-rest',
         queued && 'bg-mist-deep text-ink',
         rich && 'grid w-full max-w-130 grid-cols-1 gap-3 px-5 py-4 phone:max-w-full',
+        // A 40 px bridge to the "…": moving to it keeps the bubble's hover.
+        actions &&
+          "after:absolute after:inset-y-0 after:content-[''] " +
+            (mine ? 'after:-left-10 after:right-full' : 'after:-right-10 after:left-full'),
         className,
       )}
     >
@@ -97,15 +102,21 @@ export function Bubble({
     <div
       data-voice={from}
       className={cn(
-        'group/bubble flex max-w-[80%] items-end gap-1',
-        mine ? 'flex-row-reverse self-end' : 'self-start',
-        rich && 'w-full phone:max-w-full',
+        'group/bubble relative flex max-w-[80%]',
+        mine ? 'self-end' : 'self-start',
+        rich && 'w-full max-w-130 phone:max-w-full',
         reaction && 'mb-3',
       )}
     >
       {actions ? <ContextMenu items={actions}>{bubble}</ContextMenu> : bubble}
       {actions && (
-        <span className="opacity-0 transition-opacity duration-quick group-focus-within/bubble:opacity-100 group-hover/bubble:opacity-100 phone:hidden">
+        // Out of the row: beside the bubble, so the bubble keeps its width and its place.
+        <span
+          className={cn(
+            'absolute bottom-1.5 opacity-0 transition-opacity duration-quick group-focus-within/bubble:opacity-100 group-hover/bubble:opacity-100 phone:hidden',
+            mine ? 'right-full mr-1' : 'left-full ml-1',
+          )}
+        >
           <Menu
             items={actions}
             align={mine ? 'end' : 'start'}

@@ -19,14 +19,15 @@ class FakeResizeObserver {
   unobserve() {}
 }
 
+// The thread has no scroller of its own: the page it is in (`[data-page]`) scrolls.
 function Thread({ followKey }: { followKey?: string }) {
-  const { scrollRef, contentRef, atEnd, hasNew, onScroll } = useStickToBottom(followKey);
+  const { contentRef, atEnd, hasNew } = useStickToBottom(followKey);
   return (
-    <div ref={scrollRef} data-testid="scroller" onScroll={onScroll}>
+    <main data-page data-testid="scroller">
       <div ref={contentRef}>messages</div>
       <span data-testid="at-end">{String(atEnd)}</span>
       <span data-testid="has-new">{String(hasNew)}</span>
-    </div>
+    </main>
   );
 }
 

@@ -25,7 +25,7 @@ export function ActionTrace({
 }) {
   const t = useSharedMessages();
   return (
-    <ul className={cn('grid gap-3', className)}>
+    <ul className={cn('grid py-1', className)}>
       {items.map((item) => (
         <li key={item.id} className="flex min-h-8 items-center gap-2 text-grey text-small">
           <AppIcon src={item.app} size={24} />
