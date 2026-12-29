@@ -27,18 +27,21 @@ function useColoured(code: string, language: string | undefined) {
 export function CodeAnswer({
   code,
   language,
+  flat = false,
   className,
 }: {
   code: string;
   language?: string | undefined;
+  /** Inside a bubble: no card of its own. */
+  flat?: boolean;
   className?: string;
 }) {
   const t = useSharedMessages().common;
   const html = useColoured(code, language);
   return (
     <div
-      data-surface
-      className={cn('relative min-w-0 rounded-box bg-white shadow-rest', className)}
+      {...(!flat && { 'data-surface': '' })}
+      className={cn('relative min-w-0', !flat && 'rounded-box bg-white shadow-rest', className)}
     >
       <p className="min-h-11 truncate pt-4 pr-14 pl-5 text-grey text-small first-letter:uppercase">
         {language}
@@ -53,7 +56,10 @@ export function CodeAnswer({
       <pre
         // biome-ignore lint/a11y/noNoninteractiveTabindex: what slides is reached by the keyboard.
         tabIndex={0}
-        className="overflow-x-auto rounded-box px-5 pb-5 font-mono text-code"
+        className={cn(
+          'overflow-x-auto font-mono text-code',
+          flat ? 'px-0 pb-0' : 'rounded-box px-5 pb-5',
+        )}
       >
         {html === undefined ? (
           <code>{code}</code>

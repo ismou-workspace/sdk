@@ -23,7 +23,7 @@ export function ArtemisName({ items, doing, className }: ArtemisNameProps) {
         <button
           type="button"
           className={cn(
-            'relative grid min-h-8 max-w-full justify-items-center rounded-small bg-white px-3 font-medium text-small shadow-float transition-[padding] duration-move ease-move after:absolute after:inset-x-0 after:-inset-y-1.5',
+            'relative grid min-h-8 max-w-full justify-items-center rounded-small bg-white px-3 font-medium text-small shadow-float transition-[padding,background-color] duration-move ease-move hoverable:bg-mist after:absolute after:inset-x-0 after:-inset-y-1.5',
             doing && 'py-1.5',
             className,
           )}
@@ -32,8 +32,19 @@ export function ArtemisName({ items, doing, className }: ArtemisNameProps) {
             {t.name}
             <CaretDownIcon aria-hidden weight="bold" className="size-3" />
           </span>
-          <span role="status" className="max-w-60 truncate font-normal text-grey">
-            {doing}
+          {/* Always there: its height grows with what she does, instead of appearing. */}
+          <span
+            className={cn(
+              'grid w-full transition-[grid-template-rows] duration-move ease-move',
+              doing ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]',
+            )}
+          >
+            <span
+              role="status"
+              className="min-h-0 max-w-60 justify-self-center truncate font-normal text-grey"
+            >
+              {doing}
+            </span>
           </span>
         </button>
       }

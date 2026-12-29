@@ -21,8 +21,8 @@ describe('TimeGrid', () => {
       <TimeGrid days={[monday]} events={[event]} from={8} to={12} onOpenDay={onOpenDay} />,
     );
     expect(container.querySelector('[data-event="vet"]')).not.toBeNull();
-    expect(screen.queryByText('7 AM')).toBeNull();
-    expect(screen.getByText('9 AM')).not.toBeNull();
+    expect(screen.queryByText('07:00')).toBeNull();
+    expect(screen.getByText('09:00')).not.toBeNull();
     fireEvent.click(screen.getByRole('button', { name: /Monday/ }));
     expect(onOpenDay).toHaveBeenCalledWith(monday);
   });

@@ -90,7 +90,11 @@ export function TimeGrid({
   const [gesture, setGesture] = React.useState<Gesture>();
   const dragged = React.useRef(false);
   const swipe = React.useRef<number>(undefined);
-  const hourLabel = new Intl.DateTimeFormat(locale, { hour: 'numeric' });
+  const hourLabel = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
   const full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   const banded = events.filter(isMultiDay);
@@ -99,7 +103,11 @@ export function TimeGrid({
   const hours = lastHour - firstHour;
   const first = firstHour * 60;
   const height = `calc(var(--hour) * ${hours})`;
-  const time = new Intl.DateTimeFormat(locale, { hour: 'numeric', minute: '2-digit' });
+  const time = new Intl.DateTimeFormat(locale, {
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
   const opening = React.useRef(openAt);
 
   React.useLayoutEffect(() => {

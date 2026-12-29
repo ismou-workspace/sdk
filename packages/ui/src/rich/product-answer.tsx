@@ -22,7 +22,12 @@ export function ProductAnswer({
   className?: string;
 }) {
   return (
-    <ul className={cn('flex w-full min-w-0 gap-2 overflow-x-auto p-1 scrollbar-none', className)}>
+    <ul
+      className={cn(
+        'words-fade flex w-full min-w-0 gap-2 overflow-x-auto p-1 scrollbar-none',
+        className,
+      )}
+    >
       {products.map((product) => (
         <li
           key={product.id}

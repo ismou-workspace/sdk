@@ -1,11 +1,11 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
+import { ShuffleIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '../act/button.tsx';
 import { dropZoneStyles } from '../act/drop.tsx';
 import { cn } from '../lib/cn.ts';
 import { Avatar } from '../show/avatar.tsx';
-import { Surface } from '../show/surface.tsx';
 
 export const PHOTO_TYPES = ['image/png', 'image/jpeg', 'image/webp'];
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
@@ -49,48 +49,47 @@ export function PhotoPicker({
     },
   });
   return (
-    <Surface
-      padding="rows"
+    <div
       className={cn(
-        'grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 phone:grid-cols-[minmax(0,1fr)] phone:justify-items-center',
+        'grid grid-cols-[160px_minmax(0,1fr)] items-center gap-4 phone:grid-cols-1 phone:justify-items-center',
         className,
       )}
     >
-      <div className="grid justify-items-center gap-2 p-5">
-        <Avatar name={name} {...(photo && { photo })} {...(seed && { seed })} size={160} labelled />
-      </div>
-      <div
-        {...getRootProps()}
-        className={cn(
-          dropZoneStyles,
-          'min-h-40 gap-3 self-stretch rounded-inner p-5 phone:w-full',
-          isDragActive && 'bg-tint-soft outline-ink',
-        )}
-      >
-        <input {...getInputProps()} />
-        <p>{t.drop}</p>
-        <div className="flex flex-wrap justify-center gap-2">
+      <Avatar name={name} {...(photo && { photo })} {...(seed && { seed })} size={160} labelled />
+      <div className="grid gap-3 phone:w-full">
+        <div
+          {...getRootProps()}
+          className={cn(
+            dropZoneStyles,
+            'min-h-40 gap-3 p-5 phone:w-full',
+            isDragActive && 'bg-tint-soft outline-ink',
+          )}
+        >
+          <input {...getInputProps()} />
+          <p>{t.drop}</p>
           <Button variant="white" onClick={open}>
             {t.choose}
           </Button>
-          {onFace && (
-            <Button variant="white" onClick={onFace}>
-              {t.face}
-            </Button>
-          )}
-          {photo && onRemove && (
-            <Button variant="white" onClick={onRemove}>
-              {t.remove}
-            </Button>
-          )}
+          <p className="text-small">{t.limits}</p>
         </div>
-        <p className="text-small">{t.limits}</p>
         {refused && (
           <p role="alert" className="text-coral-ink text-small">
             {refused}
           </p>
         )}
+        <div className="flex flex-wrap gap-2">
+          {onFace && (
+            <Button variant="mist" icon={ShuffleIcon} onClick={onFace}>
+              {t.face}
+            </Button>
+          )}
+          {photo && onRemove && (
+            <Button variant="bare" onClick={onRemove}>
+              {t.remove}
+            </Button>
+          )}
+        </div>
       </div>
-    </Surface>
+    </div>
   );
 }

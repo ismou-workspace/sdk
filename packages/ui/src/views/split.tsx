@@ -10,11 +10,13 @@ export interface SplitProps {
   reading?: React.ReactNode;
   /** A phone shows one then the other: back to the list. */
   onBack: () => void;
+  /** The page's head carries the way back: no button of the reading's own. */
+  backInPage?: boolean;
   className?: string;
 }
 
 /** A list at the left, what is open at the right; one after the other on a phone. */
-export function Split({ list, reading, onBack, className }: SplitProps) {
+export function Split({ list, reading, onBack, backInPage = false, className }: SplitProps) {
   const t = useSharedMessages().common;
   return (
     <div
@@ -27,14 +29,16 @@ export function Split({ list, reading, onBack, className }: SplitProps) {
       <div className={cn('-ml-2 min-w-0', Boolean(reading) && 'phone:hidden')}>{list}</div>
       {reading && (
         <div className="grid min-w-0 gap-2 desk:sticky desk:top-7">
-          <IconButton
-            icon={ArrowLeftIcon}
-            label={t.back}
-            weight="bold"
-            variant="mist"
-            onClick={onBack}
-            className="desk:hidden"
-          />
+          {!backInPage && (
+            <IconButton
+              icon={ArrowLeftIcon}
+              label={t.back}
+              weight="bold"
+              variant="mist"
+              onClick={onBack}
+              className="desk:hidden"
+            />
+          )}
           {reading}
         </div>
       )}
@@ -48,13 +52,19 @@ export function Split({ list, reading, onBack, className }: SplitProps) {
  */
 export function Reader({
   head,
+  notices,
   title,
+  titleInPage = false,
   className,
   children,
 }: {
   /** Who, when, and the actions. */
   head?: React.ReactNode;
+  /** Situations about the thing: full width, above the title. */
+  notices?: React.ReactNode;
   title: string;
+  /** The page's head carries the title on a phone: it is said to readers only there. */
+  titleInPage?: boolean;
   className?: string;
   children: React.ReactNode;
 }) {
@@ -71,8 +81,11 @@ export function Reader({
           {head}
         </header>
       )}
+      {notices && <div className="mb-4 grid gap-2">{notices}</div>}
       <div className="grid max-w-[600px] gap-4 pb-4">
-        <h2 className="text-title text-balance wrap-anywhere">{title}</h2>
+        <h2 className={cn('text-title text-balance wrap-anywhere', titleInPage && 'phone:sr-only')}>
+          {title}
+        </h2>
         {children}
       </div>
     </article>

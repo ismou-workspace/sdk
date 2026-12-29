@@ -7,7 +7,6 @@ import { Dialog } from '../feedback/dialog.tsx';
 import { cn } from '../lib/cn.ts';
 import type { MenuItem } from '../lib/types.ts';
 import { Dot } from '../show/dot.tsx';
-import { Media } from '../show/media.tsx';
 import { Artemis } from './artemis.tsx';
 
 export interface Conversation {
@@ -78,13 +77,15 @@ export function ConversationList({
             key={conversation.id}
             className={cn(
               'relative flex min-h-14 items-center gap-3 rounded-inner p-2 transition-[background-color] duration-quick hoverable:bg-veil',
-              conversation.id === current && 'bg-mist hoverable:bg-mist',
+              conversation.id === current && 'bg-pink-soft hoverable:bg-pink-soft',
             )}
           >
             {conversation.main ? (
               <Artemis size={44} follows={false} />
             ) : (
-              <Media icon={ChatCircleIcon} />
+              <span className="grid size-10 shrink-0 place-items-center rounded-inner bg-mist">
+                <ChatCircleIcon aria-hidden className="size-5" />
+              </span>
             )}
             <button
               type="button"

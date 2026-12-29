@@ -12,12 +12,16 @@ const TONES: Record<StatusTone, { ground: string; icon: Icon }> = {
   danger: { ground: 'bg-coral-soft', icon: WarningIcon },
 };
 
+export type NoticeAction = { label: string } & ({ href: string } | { onAct: () => void });
+
 export interface NoticeProps {
   tone?: StatusTone;
   icon?: Icon;
   title?: string;
   /** The one thing to do, drawn as a link. */
-  action?: { label: string } & ({ href: string } | { onAct: () => void });
+  action?: NoticeAction;
+  /** More things to do, each a link, after `action`. */
+  actions?: readonly NoticeAction[];
   /** Inside a box, at 8 from its edge. */
   small?: boolean;
   className?: string;
@@ -30,6 +34,7 @@ export function Notice({
   icon,
   title,
   action,
+  actions = [],
   small = false,
   className,
   children,
@@ -39,6 +44,7 @@ export function Notice({
     linkStyles,
     'inline-flex min-h-11 shrink-0 items-center px-2 phone:-my-2 phone:ml-6',
   );
+  const all = action ? [action, ...actions] : [...actions];
   return (
     <div
       role={tone === 'danger' ? 'alert' : 'status'}
@@ -58,16 +64,21 @@ export function Notice({
         {title && <b className="block font-medium">{title}</b>}
         {children}
       </div>
-      {action &&
-        ('href' in action ? (
-          <a href={action.href} className={actionClass}>
-            {action.label}
-          </a>
-        ) : (
-          <button type="button" onClick={action.onAct} className={actionClass}>
-            {action.label}
-          </button>
-        ))}
+      {all.length > 0 && (
+        <div className="flex shrink-0 flex-wrap items-center justify-end phone:ml-6">
+          {all.map((one) =>
+            'href' in one ? (
+              <a key={one.label} href={one.href} className={actionClass}>
+                {one.label}
+              </a>
+            ) : (
+              <button key={one.label} type="button" onClick={one.onAct} className={actionClass}>
+                {one.label}
+              </button>
+            ),
+          )}
+        </div>
+      )}
     </div>
   );
 }

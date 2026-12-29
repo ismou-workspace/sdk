@@ -1,5 +1,6 @@
 // Acting.
 export { Button, type ButtonProps, buttonStyles } from './act/button.tsx';
+export { ButtonGroup } from './act/button-group.tsx';
 export {
   Display,
   type DisplayProps,
@@ -85,7 +86,7 @@ export {
 export { Empty, type EmptyProps } from './feedback/empty.tsx';
 export { FailureBanner, type FailureBannerProps } from './feedback/failure-banner.tsx';
 export { type ImportedFile, ImportTracker } from './feedback/import-tracker.tsx';
-export { Notice, type NoticeProps } from './feedback/notice.tsx';
+export { Notice, type NoticeAction, type NoticeProps } from './feedback/notice.tsx';
 export { PageState, type PageStateKind, type PageStateProps } from './feedback/page-state.tsx';
 export { PartialFailure, type PartialFailureProps } from './feedback/partial-failure.tsx';
 export { Progress, type ProgressProps } from './feedback/progress.tsx';
@@ -144,6 +145,11 @@ export {
   PhotoPicker,
   type PhotoPickerProps,
 } from './input/photo-picker.tsx';
+export {
+  type Recipient,
+  RecipientField,
+  type RecipientFieldProps,
+} from './input/recipient-field.tsx';
 export { keyGroups, RescueKey } from './input/rescue-key.tsx';
 export { Segments, type SegmentsProps } from './input/segments.tsx';
 export { Select, type SelectProps } from './input/select.tsx';
@@ -202,6 +208,7 @@ export { KindIcon, type KindIconProps } from './show/kind-icon.tsx';
 export { GroupTitle, List, PickCircle, Row, type RowProps } from './show/list.tsx';
 export { Media, type MediaProps, type MediaSize } from './show/media.tsx';
 export { OriginRows, type OriginRowsProps } from './show/origin-rows.tsx';
+export { Piece } from './show/piece.tsx';
 export { ReadOnlyNotice, type ReadOnlyNoticeProps } from './show/read-only-notice.tsx';
 export { RowThumbnail, type RowThumbnailProps } from './show/row-thumbnail.tsx';
 export {
@@ -212,7 +219,14 @@ export {
   SettingRow,
   type SettingRowProps,
 } from './show/setting-row.tsx';
-export { Source, type SourceProps } from './show/source.tsx';
+export {
+  PROVIDER_ICONS,
+  type Provider,
+  ProviderSource,
+  type ProviderSourceProps,
+  Source,
+  type SourceProps,
+} from './show/source.tsx';
 export { Surface, type SurfaceProps } from './show/surface.tsx';
 export { Table, type TableProps } from './show/table.tsx';
 export { Tooltip, type TooltipProps } from './show/tooltip.tsx';
@@ -234,7 +248,12 @@ export { AnswerMark, GuestChip, type GuestChipProps } from './views/guest-chip.t
 export { InlineReply, type InlineReplyProps } from './views/inline-reply.tsx';
 export { MonthGrid, type MonthGridProps, type MonthMoment } from './views/month-grid.tsx';
 export { NoteCard, type NoteCardProps, NoteGrid, type NoteItem } from './views/note-card.tsx';
-export { type PersonLine, PersonPage, type PersonPageProps } from './views/person-page.tsx';
+export {
+  type PersonLine,
+  PersonPage,
+  type PersonPageProps,
+  PersonTiles,
+} from './views/person-page.tsx';
 export { Player, type PlayerProps } from './views/player.tsx';
 export { type Facet, SearchFacets, type SearchFacetsProps } from './views/search-facets.tsx';
 export { Reader, Split, type SplitProps } from './views/split.tsx';

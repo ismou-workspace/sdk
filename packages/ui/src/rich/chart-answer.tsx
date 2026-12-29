@@ -20,6 +20,8 @@ export interface ChartAnswerProps {
   points: readonly ChartPoint[];
   /** Bars, or a curve. */
   shape?: 'bars' | 'line';
+  /** Inside a bubble: no card of its own. */
+  flat?: boolean;
   className?: string;
 }
 
@@ -30,6 +32,7 @@ export function ChartAnswer({
   trend,
   points,
   shape = 'bars',
+  flat = false,
   className,
 }: ChartAnswerProps) {
   const [picked, setPicked] = React.useState<number>();
@@ -40,8 +43,12 @@ export function ChartAnswer({
   const line = points.map((point, index) => `${x(index)},${y(point)}`).join(' ');
   return (
     <figure
-      data-surface
-      className={cn('w-full max-w-115 rounded-box bg-white p-5 shadow-rest', className)}
+      {...(!flat && { 'data-surface': '' })}
+      className={cn(
+        'w-full max-w-115',
+        flat ? 'p-0' : 'rounded-box bg-white p-5 shadow-rest',
+        className,
+      )}
     >
       <figcaption>
         <span className="block text-grey text-small">{label}</span>

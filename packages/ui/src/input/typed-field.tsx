@@ -8,7 +8,7 @@ import { inFieldButton } from './field.tsx';
 import { describedBy, fieldBox, Labelled, type LabelledProps } from './labelled.tsx';
 import { Select } from './select.tsx';
 
-const line = '-my-[1.5px] h-11 min-w-0 flex-1 bg-transparent outline-none';
+const line = '-my-[1.5px] h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-grey';
 const box = cn(fieldBox, 'flex h-11 items-center gap-2 rounded-control px-[18px]');
 /** The pill stands at 6 from the field's edge. */
 const kindPill = '-ml-[12.5px]';
@@ -19,17 +19,24 @@ export interface TypedFieldProps<V extends string>
   kinds: Choice<V>[];
   kind: V;
   onKindChange: (kind: V) => void;
+  /** At the field's end, after the value: a cross, a button. `inFieldButton` sizes it. */
+  end?: React.ReactNode;
 }
 
-/** A value and what it is (mobile or home): a small pill inside the field, before the value. */
+/**
+ * A value and what it is (mobile or home): a small pill inside the field, before the value. Its
+ * name may be hidden, with the placeholder saying it.
+ */
 export function TypedField<V extends string>({
   label,
   help,
   error,
+  hideLabel,
   className,
   kinds,
   kind,
   onKindChange,
+  end,
   id,
   ...props
 }: TypedFieldProps<V>) {
@@ -37,7 +44,14 @@ export function TypedField<V extends string>({
   const own = React.useId();
   const inputId = id ?? own;
   return (
-    <Labelled id={inputId} label={label} help={help} error={error} className={className}>
+    <Labelled
+      id={inputId}
+      label={label}
+      help={help}
+      error={error}
+      hideLabel={hideLabel}
+      className={className}
+    >
       <div className={box}>
         <Select
           shape="small"
@@ -54,6 +68,7 @@ export function TypedField<V extends string>({
           aria-describedby={describedBy(inputId, { help, error })}
           className={line}
         />
+        {end}
       </div>
     </Labelled>
   );

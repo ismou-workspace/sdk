@@ -12,11 +12,13 @@ export interface EditInPlaceProps {
   label: string;
   /** Shown while there is none. */
   empty?: string;
+  /** Under the field while it is written in: what it takes. Indented with the text. */
+  help?: React.ReactNode;
   className?: string;
 }
 
 /** A value that becomes its field where it is: Enter or leaving keeps, Escape leaves it. */
-export function EditInPlace({ value, onKeep, label, empty, className }: EditInPlaceProps) {
+export function EditInPlace({ value, onKeep, label, empty, help, className }: EditInPlaceProps) {
   const t = useSharedMessages().ui.editInPlace;
   const [draft, setDraft] = React.useState<string>();
   const [error, setError] = React.useState<string>();
@@ -24,6 +26,7 @@ export function EditInPlace({ value, onKeep, label, empty, className }: EditInPl
   const button = React.useRef<HTMLButtonElement>(null);
   const back = React.useRef(false);
   const errorId = React.useId();
+  const helpId = React.useId();
 
   React.useEffect(() => {
     if (draft === undefined && back.current) {
@@ -77,7 +80,7 @@ export function EditInPlace({ value, onKeep, label, empty, className }: EditInPl
           autoFocus
           aria-label={label}
           aria-invalid={error ? true : undefined}
-          aria-describedby={error ? errorId : undefined}
+          aria-describedby={error ? errorId : help ? helpId : undefined}
           value={draft}
           enterKeyHint="done"
           onChange={(event) => setDraft(event.target.value)}
@@ -96,8 +99,13 @@ export function EditInPlace({ value, onKeep, label, empty, className }: EditInPl
         />
         {saving && <Spinner />}
       </span>
+      {help && !error && (
+        <small id={helpId} className="block px-[18px] pt-1 text-grey text-small">
+          {help}
+        </small>
+      )}
       {error && (
-        <small id={errorId} role="alert" className="text-coral-ink text-small">
+        <small id={errorId} role="alert" className="block px-[18px] pt-1 text-coral-ink text-small">
           {error}
         </small>
       )}

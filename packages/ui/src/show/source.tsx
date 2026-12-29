@@ -1,4 +1,10 @@
-import type { Icon } from '@phosphor-icons/react';
+import {
+  AppleLogoIcon,
+  CloudIcon,
+  GoogleLogoIcon,
+  HouseSimpleIcon,
+  type Icon,
+} from '@phosphor-icons/react';
 import { cn } from '../lib/cn.ts';
 import { platformIcon } from '../lib/platform-icons.ts';
 
@@ -29,4 +35,24 @@ export function Source({ icon, label, className }: SourceProps) {
       <Drawing aria-hidden weight="bold" className="size-4" />
     </span>
   );
+}
+
+/** Where a thing is kept: the house, or the account's provider. */
+export type Provider = 'ismou' | 'google' | 'nextcloud' | 'icloud';
+
+/** The mark of each provider, as the preview draws it. */
+export const PROVIDER_ICONS: Readonly<Record<Provider, Icon>> = {
+  ismou: HouseSimpleIcon,
+  google: GoogleLogoIcon,
+  nextcloud: CloudIcon,
+  icloud: AppleLogoIcon,
+};
+
+export interface ProviderSourceProps extends Omit<SourceProps, 'icon'> {
+  provider: Provider;
+}
+
+/** The mark of a provider beside what it keeps: Google's logo, the Nextcloud cloud, Apple's for iCloud. */
+export function ProviderSource({ provider, label, className }: ProviderSourceProps) {
+  return <Source icon={PROVIDER_ICONS[provider]} label={label} {...(className && { className })} />;
 }

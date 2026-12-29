@@ -211,7 +211,7 @@ export function ShareDialog<L extends string>({
           </div>
         )}
         <div className="grid grid-cols-1 gap-1">
-          <h3 id={headingId} className="text-small">
+          <h3 id={headingId} className="font-medium">
             {t.peopleWithAccess}
           </h3>
           {entries ? (

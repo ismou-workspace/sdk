@@ -72,6 +72,19 @@ function Value({ line }: { line: PersonLine }) {
   return <span className="wrap-anywhere whitespace-pre-line">{line.value}</span>;
 }
 
+/** The events, emails and files of a person: tiles at 180 wide at least, two a row on a phone. */
+export function PersonTiles({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn(
+        'grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-2 phone:grid-cols-2',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 /** A person: the photo large at the left, the lines at the right; above on a phone. */
 export function PersonPage({
   name,

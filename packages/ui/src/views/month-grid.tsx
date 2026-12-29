@@ -37,6 +37,7 @@ export function MonthGrid({
   const { monthGrid: t, event: states } = useSharedMessages().ui;
   const locale = useFormatLocale();
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
+  const initial = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
   const full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   return (
     <div
@@ -52,7 +53,9 @@ export function MonthGrid({
           aria-hidden
           className="text-center text-grey text-small leading-8"
         >
-          {weekday.format(day).replace('.', '')}
+          {/* A phone has no room for three letters: one, as the preview has. */}
+          <span className="phone:hidden">{weekday.format(day).replace('.', '')}</span>
+          <span className="hidden phone:inline">{initial.format(day)}</span>
         </span>
       ))}
       {days.map((day) => {

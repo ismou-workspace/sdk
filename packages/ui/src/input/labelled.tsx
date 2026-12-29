@@ -8,6 +8,8 @@ export interface LabelledProps {
   help?: React.ReactNode;
   /** What to do about it; give it once the field is left. */
   error?: string | undefined;
+  /** Said to readers only: the field's name is its placeholder, or the page says it already. */
+  hideLabel?: boolean;
   className?: string;
 }
 
@@ -27,6 +29,7 @@ export function Labelled({
   label,
   help,
   error,
+  hideLabel = false,
   group = false,
   className,
   children,
@@ -42,7 +45,11 @@ export function Labelled({
       className={cn('grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-2', className)}
       {...(group && { role: 'group', 'aria-labelledby': `${id}-label` })}
     >
-      <Name id={`${id}-label`} {...(!group && { htmlFor: id })} className="font-medium">
+      <Name
+        id={`${id}-label`}
+        {...(!group && { htmlFor: id })}
+        className={cn('font-medium', hideLabel && 'sr-only')}
+      >
         {label}
       </Name>
       {children}

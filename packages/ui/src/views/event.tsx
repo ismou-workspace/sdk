@@ -73,7 +73,7 @@ export function Event({
       )}
       <b
         className={cn(
-          'relative block max-w-full font-medium text-body',
+          'relative block max-w-full font-medium',
           short && 'truncate text-small',
           struck,
         )}

@@ -52,12 +52,15 @@ function loadMermaid(): Promise<Mermaid> {
 export function DiagramAnswer({
   source,
   pending = false,
+  flat = false,
   className,
 }: {
   /** In Mermaid's language. */
   source: string;
   /** Still arriving. */
   pending?: boolean;
+  /** Inside a bubble: no card of its own. */
+  flat?: boolean;
   className?: string;
 }) {
   const t = useSharedMessages().ui.richBlock;
@@ -88,10 +91,10 @@ export function DiagramAnswer({
       {...(className !== undefined && { className })}
     >
       <div
-        data-surface
+        {...(!flat && { 'data-surface': '' })}
         role="img"
         aria-label={t.diagram}
-        className={cn('overflow-x-auto rounded-box bg-white p-5 shadow-rest *:mx-auto')}
+        className={cn('overflow-x-auto *:mx-auto', !flat && 'rounded-box bg-white p-5 shadow-rest')}
         // Mermaid's own drawing, in strict security: nothing from the source runs.
         dangerouslySetInnerHTML={{ __html: done?.svg ?? '' }}
       />

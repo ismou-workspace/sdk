@@ -23,11 +23,12 @@ export interface FieldProps
 /** The buttons inside a field stand at 4 from its edge. */
 export const inFieldButton = 'hit -mr-[15px] size-9';
 
-/** A name above, one line to write. A password shows itself by its eye. */
+/** A name above, one line to write. A password shows itself by its eye. `hideLabel` keeps the name for readers only. */
 export function Field({
   label,
   help,
   error,
+  hideLabel,
   className,
   suffix,
   end,
@@ -44,7 +45,14 @@ export function Field({
   const [shown, setShown] = React.useState(defaultShown);
   const password = type === 'password';
   return (
-    <Labelled id={inputId} label={label} help={help} error={error} className={className}>
+    <Labelled
+      id={inputId}
+      label={label}
+      help={help}
+      error={error}
+      hideLabel={hideLabel}
+      className={className}
+    >
       <div className={cn(fieldBox, 'flex h-11 items-center gap-2 rounded-control px-[18px]')}>
         {search && <MagnifyingGlassIcon aria-hidden className="size-5 shrink-0" />}
         <input
