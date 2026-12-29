@@ -36,7 +36,12 @@ export interface EditorProps {
   selection?: SelectionBox | null | undefined;
   formats?: readonly TextFormat[] | undefined;
   /** The bubble's row of tints: what the selection is highlighted in. */
-  highlight?: { current?: Tint | undefined; onPick: (tint: Tint | undefined) => void };
+  highlight?: {
+    current?: Tint | undefined;
+    onPick: (tint: Tint | undefined) => void;
+    /** The format its button follows in the bubble; last without it, or when none has that id. */
+    after?: string | undefined;
+  };
   /** A phone has no handle in the margin: a plus above the keyboard opens the blocks. */
   onInsert?: (() => void) | undefined;
   /** What floats over the text: `BlockHandle`, `SlashMenu`, `NamedCursors.Caret`. */
@@ -57,7 +62,7 @@ export function Editor({
   const t = useSharedMessages().ui.editor;
   return (
     <div className={cn('relative min-h-60 max-w-[65ch] text-reading', className)}>
-      <div className="prose">{children}</div>
+      <div className="prose checklist">{children}</div>
       {selection && formats.length > 0 && (
         <Bubble at={selection} formats={formats} highlight={highlight} />
       )}
@@ -105,11 +110,24 @@ function Bubble({
     setLeft(Math.max(0, Math.min(at.left, room - box.offsetWidth)));
   });
 
-  const above = at.top >= BUBBLE + GAP;
+  // Always above the words, on a desk and a phone alike.
   const place = {
     '--bubble-x': `${left}px`,
-    '--bubble-y': `${above ? at.top - BUBBLE - GAP : at.bottom + GAP}px`,
+    '--bubble-y': `${at.top - BUBBLE - GAP}px`,
   } as React.CSSProperties;
+
+  const format = (item: TextFormat) => (
+    <IconButton
+      key={item.id}
+      icon={item.icon}
+      label={item.label}
+      shortcut={item.shortcut}
+      {...(item.pressed !== undefined && { 'aria-pressed': item.pressed })}
+      onClick={item.onSelect}
+    />
+  );
+  const found = formats.findIndex((item) => item.id === highlight?.after);
+  const split = found < 0 ? formats.length : found + 1;
 
   const move = (event: React.KeyboardEvent) => {
     const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
@@ -130,7 +148,7 @@ function Bubble({
       // The words stay selected while a button is pressed.
       onPointerDown={(event) => event.preventDefault()}
       onKeyDown={move}
-      className="scrollbar-none absolute top-[var(--bubble-y)] left-[var(--bubble-x)] z-local-9 flex max-w-full overflow-x-auto rounded-control bg-white shadow-float phone:fixed phone:top-auto phone:right-2 phone:bottom-2 phone:left-2 phone:z-menu phone:max-w-none"
+      className="scrollbar-none absolute top-[var(--bubble-y)] left-[var(--bubble-x)] z-local-9 flex max-w-full overflow-x-auto rounded-control bg-white shadow-float"
     >
       {tints && highlight ? (
         <>
@@ -171,16 +189,7 @@ function Bubble({
         </>
       ) : (
         <>
-          {formats.map((format) => (
-            <IconButton
-              key={format.id}
-              icon={format.icon}
-              label={format.label}
-              shortcut={format.shortcut}
-              {...(format.pressed !== undefined && { 'aria-pressed': format.pressed })}
-              onClick={format.onSelect}
-            />
-          ))}
+          {formats.slice(0, split).map(format)}
           {highlight && (
             <IconButton
               icon={HighlighterIcon}
@@ -189,6 +198,7 @@ function Bubble({
               onClick={() => setTints(true)}
             />
           )}
+          {formats.slice(split).map(format)}
         </>
       )}
     </div>

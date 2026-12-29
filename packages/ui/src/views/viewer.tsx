@@ -236,9 +236,6 @@ export function Viewer({ items, index, onIndexChange, onClose, from }: ViewerPro
     'transition-opacity duration-move',
     quiet && 'opacity-0 focus-within:opacity-100',
   );
-  const detail = [item.detail, many ? t.ui.viewer.position(index + 1, items.length) : undefined]
-    .filter(Boolean)
-    .join(', ');
   return (
     <dialog
       ref={setElement}
@@ -270,7 +267,7 @@ export function Viewer({ items, index, onIndexChange, onClose, from }: ViewerPro
         if (many && event.key === 'ArrowRight') go(1);
       }}
       className={cn(
-        'fixed inset-0 m-0 grid size-full max-h-none max-w-none grid-rows-[76px_minmax(0,1fr)_28px] overflow-hidden text-ink',
+        'fixed inset-0 m-0 grid size-full max-h-none max-w-none grid-cols-[minmax(0,1fr)] grid-rows-[76px_minmax(0,1fr)_28px] overflow-hidden text-ink',
         picture ? 'bg-white' : 'bg-mist',
       )}
     >
@@ -287,7 +284,7 @@ export function Viewer({ items, index, onIndexChange, onClose, from }: ViewerPro
           </div>
           <div className="min-w-0 flex-1 text-center">
             <b className="block truncate font-medium">{item.name}</b>
-            <span className="block truncate text-small">{detail}</span>
+            <span className="block truncate text-small">{item.detail}</span>
           </div>
           <div className="flex min-w-35 justify-end gap-1 phone:min-w-11">
             {item.tools}

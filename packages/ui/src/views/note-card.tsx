@@ -82,20 +82,8 @@ export function NoteCard({
       selection.onPick({ range: event.shiftKey });
     }
   };
-  const name = '-my-2.5 min-h-11 text-left after:absolute after:inset-0 after:rounded-box';
-  const words = (
-    <>
-      {title}
-      {pinned && (
-        <PushPinIcon
-          weight="fill"
-          role="img"
-          aria-label={pinned}
-          className="ml-1.5 inline size-4 align-[-1px]"
-        />
-      )}
-    </>
-  );
+  // The whole card is the link's hit area (the pseudo-element), so the words stay on their line.
+  const name = 'min-w-0 text-left after:absolute after:inset-0 after:rounded-box';
 
   return (
     <article
@@ -129,18 +117,30 @@ export function NoteCard({
         />
       )}
       <div className="p-3 phone:p-2">
-        <h3 className="text-subtitle text-balance wrap-anywhere phone:text-reading">
+        <h3 className="flex items-start justify-between gap-2 text-subtitle text-balance wrap-anywhere phone:text-reading">
           {href ? (
             <a href={href} onClick={open} onKeyDown={onKeyDown} className={cn('block', name)}>
-              {words}
+              {title}
             </a>
           ) : (
             <button type="button" onClick={open} onKeyDown={onKeyDown} className={name}>
-              {words}
+              {title}
             </button>
           )}
+          {pinned && (
+            <PushPinIcon
+              weight="fill"
+              role="img"
+              aria-label={pinned}
+              className="mt-0.75 size-4.5 shrink-0"
+            />
+          )}
         </h3>
-        {children && <div className="mt-2 line-clamp-7 phone:text-small">{children}</div>}
+        {children && (
+          <div className="checklist mt-2 line-clamp-7 phone:text-small [&_:is(td,th)]:border-0 [&_:is(td,th)]:py-0.5 [&_:is(td,th)]:pr-4">
+            {children}
+          </div>
+        )}
         {items && items.length > 0 && (
           <ul className="relative z-local-1 mt-2">
             {items.map((item) => (
@@ -149,8 +149,12 @@ export function NoteCard({
                   checked={item.done}
                   onChange={(event) => onToggle?.(item.id, event.target.checked)}
                   disabled={!onToggle}
+                  // A compact line: its hit area is the pseudo-element, which reaches past the row.
                   // On a pastel, the empty circle and what is ticked off take a darker grey.
-                  {...(tint && { className: '[&_input:not(:checked)]:border-grey' })}
+                  className={cn(
+                    'relative min-h-9 gap-3 phone:min-h-9 phone:gap-2 after:absolute after:inset-x-0 after:-inset-y-1',
+                    tint && '[&_input:not(:checked)]:border-grey',
+                  )}
                 >
                   <span
                     className={cn(

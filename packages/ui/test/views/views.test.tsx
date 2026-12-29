@@ -152,4 +152,11 @@ describe('Viewer', () => {
     render(<Viewer items={items} index={null} onIndexChange={() => {}} onClose={() => {}} />);
     expect(screen.queryByRole('dialog')).toBeNull();
   });
+
+  it('says under the name the date only, not where it is among the others', () => {
+    const dated = items.map((item) => ({ ...item, detail: '16 August' }));
+    render(<Viewer items={dated} index={0} onIndexChange={() => {}} onClose={() => {}} />);
+    expect(screen.getByText('16 August')).toBeTruthy();
+    expect(screen.queryByText('1 of 2')).toBeNull();
+  });
 });

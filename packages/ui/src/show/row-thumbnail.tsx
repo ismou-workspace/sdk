@@ -35,8 +35,8 @@ export function RowThumbnail({ kind, src, page, className }: RowThumbnailProps) 
   if (page) {
     return (
       <span data-free-corners aria-hidden className={cn(frame, 'bg-tint-soft', className)}>
-        {/* A page of 104, drawn at a third of its size. */}
-        <span className="absolute top-3.5 left-1 block h-[132px] w-[108px] origin-top-left scale-[0.333] overflow-hidden bg-white p-3 text-small shadow-paper">
+        {/* A page of 104 by 132, drawn at a third of its size, from 14 in the tile's corner. */}
+        <span className="absolute top-3.5 left-3.5 block h-[132px] w-[104px] origin-top-left scale-[0.333] overflow-hidden bg-white p-3 text-small">
           {page}
         </span>
       </span>

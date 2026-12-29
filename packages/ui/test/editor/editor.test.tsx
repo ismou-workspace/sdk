@@ -55,6 +55,45 @@ describe('Editor', () => {
   });
 });
 
+describe('Editor bubble', () => {
+  it('stands above the words, even at the top of the editor', () => {
+    const formats = [{ id: 'bold', label: 'Bold', icon: TextBIcon, onSelect: vi.fn() }];
+    render(
+      <Editor formats={formats} selection={{ top: 0, bottom: 28, left: 20 }}>
+        Text
+      </Editor>,
+    );
+    const bubble = screen.getByRole('toolbar');
+    expect(bubble.style.getPropertyValue('--bubble-y')).toBe('-52px');
+  });
+
+  it('puts highlight after the format it is named for, last without a name', () => {
+    const formats = [
+      { id: 'bold', label: 'Bold', icon: TextBIcon, onSelect: vi.fn() },
+      { id: 'italic', label: 'Italic', icon: TextBIcon, onSelect: vi.fn() },
+    ];
+    const { unmount } = render(
+      <Editor selection={at} formats={formats} highlight={{ onPick: vi.fn(), after: 'bold' }}>
+        Text
+      </Editor>,
+    );
+    const named = [...screen.getByRole('toolbar').querySelectorAll('button')].map((button) =>
+      button.getAttribute('aria-label'),
+    );
+    expect(named).toEqual(['Bold', 'Highlight', 'Italic']);
+    unmount();
+    render(
+      <Editor selection={at} formats={formats} highlight={{ onPick: vi.fn() }}>
+        Text
+      </Editor>,
+    );
+    const last = [...screen.getByRole('toolbar').querySelectorAll('button')].map((button) =>
+      button.getAttribute('aria-label'),
+    );
+    expect(last).toEqual(['Bold', 'Italic', 'Highlight']);
+  });
+});
+
 describe('SlashMenu', () => {
   const blocks: Block[] = [
     { id: 'title', label: 'Title', icon: TextBIcon, family: 'text', typed: '#' },

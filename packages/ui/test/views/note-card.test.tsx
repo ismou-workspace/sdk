@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { NoteCard } from '../../src/index.ts';
 
@@ -23,6 +23,15 @@ describe('a note card', () => {
     expect(screen.getByText('From Tom')).toBeTruthy();
     fireEvent.click(link);
     expect(open).toHaveBeenCalled();
+  });
+
+  it('shows its pin after the title’s line, outside the link', () => {
+    const { container } = render(
+      <NoteCard title="Plans" href="/notes/o/n" onOpen={vi.fn()} pinned="Pinned" />,
+    );
+    const pin = within(container).getByRole('img', { name: 'Pinned' });
+    expect(within(container).getByRole('link', { name: 'Plans' }).contains(pin)).toBe(false);
+    expect(pin.closest('h3')).not.toBeNull();
   });
 
   it('is chosen instead of opened while choosing', () => {

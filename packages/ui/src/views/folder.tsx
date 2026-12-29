@@ -98,7 +98,7 @@ export function Folder({
                   <span
                     key={preview.id}
                     data-tint={preview.tint}
-                    className="flex flex-col overflow-hidden bg-tint-soft [&>*]:px-2 [&>*]:pt-2"
+                    className="flex flex-col overflow-hidden bg-tint-soft"
                   >
                     {preview.paper}
                   </span>
