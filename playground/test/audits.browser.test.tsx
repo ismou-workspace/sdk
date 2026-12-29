@@ -93,6 +93,18 @@ describe('targets', () => {
     expect(faults).toMatchObject([{ rule: 'target', found: '32 × 32' }]);
     expect(faults).toHaveLength(1);
   });
+
+  it('counts what a stretched name covers: its card is its hit area', () => {
+    const card =
+      '<article class="relative" style="width:300px;height:160px"><h3><button class="min-w-0 text-left after:absolute after:inset-0">Name</button></h3></article>';
+    expect(auditTargets(plant(card))).toEqual([]);
+    // Nothing positioned holds it: what its ::after covers is not known, so the line is measured.
+    const loose =
+      '<div style="width:300px;height:160px"><button class="min-w-0 text-left after:absolute after:inset-0">Name</button></div>';
+    expect(auditTargets(plant(loose))).toMatchObject([{ rule: 'target', expected: '44 × 44' }]);
+    const line = '<div style="width:300px;height:24px"><button class="min-w-0">Name</button></div>';
+    expect(auditTargets(plant(line))).toMatchObject([{ rule: 'target', expected: '44 × 44' }]);
+  });
 });
 
 describe('ink', () => {

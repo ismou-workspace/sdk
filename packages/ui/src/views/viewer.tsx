@@ -60,6 +60,23 @@ function useAddress(source: string | Blob) {
   return address;
 }
 
+/**
+ * A document on one white sheet, the whole height of the viewer at least: text, markdown, code or
+ * an archive's listing. Its name, when it has one, is a `b` at its head: the title of the sheet.
+ */
+export function Sheet({ className, ...props }: React.ComponentProps<'div'>) {
+  return (
+    <div
+      data-surface
+      className={cn(
+        'min-h-[70%] w-full max-w-170 self-start rounded-box bg-white p-14 mb-10 text-reading wrap-anywhere shadow-paper phone:px-6 phone:py-7 [&>b]:mb-7 [&>b]:block [&>b]:text-display-phone [&>b]:text-balance phone:[&>b]:text-title [&>pre]:font-mono [&>pre]:text-code [&>pre]:whitespace-pre-wrap',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 function Text({ source }: { source: string | Blob }) {
   const [text, setText] = React.useState<string>();
   React.useEffect(() => {
@@ -71,14 +88,7 @@ function Text({ source }: { source: string | Blob }) {
     read.then(setText, () => setText(undefined));
     return () => abort.abort();
   }, [source]);
-  return (
-    <div
-      data-surface
-      className="min-h-[70%] w-full max-w-170 self-start whitespace-pre-wrap rounded-box bg-white p-14 text-reading wrap-anywhere phone:px-6 phone:py-7"
-    >
-      {text}
-    </div>
-  );
+  return <Sheet className="whitespace-pre-wrap">{text}</Sheet>;
 }
 
 function Picture({

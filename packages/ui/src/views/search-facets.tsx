@@ -44,10 +44,7 @@ export function SearchFacets({
         <XIcon aria-hidden weight="bold" className="size-4" />
       </Button>
       {/* A fieldset has a smallest width of its own, which would keep the row from sliding. */}
-      <fieldset
-        aria-label={t.families}
-        className="-m-2 flex min-w-0 gap-2 overflow-x-auto p-2 scrollbar-none phone:flex-nowrap"
-      >
+      <fieldset aria-label={t.families} className="-m-2 flex min-w-0 flex-wrap gap-2 p-2">
         {families.map((family) => {
           const lit = family.id === selected;
           return (

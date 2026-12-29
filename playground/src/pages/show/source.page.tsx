@@ -1,4 +1,12 @@
-import { List, OriginRows, ReadOnlyNotice, Row, Source, Surface } from '@ismou-workspace/ui';
+import {
+  List,
+  OriginRows,
+  ProviderSource,
+  ReadOnlyNotice,
+  Row,
+  Source,
+  Surface,
+} from '@ismou-workspace/ui';
 import { defineEntry } from '../../catalogue/entry.ts';
 
 export default defineEntry({
@@ -31,13 +39,41 @@ export default defineEntry({
       id: 'rows',
       name: 'Origin',
       render: () => (
-        <Surface padding="rows" className="mx-auto w-[min(520px,100%)]">
+        <div className="mx-auto w-[min(520px,100%)]">
           <OriginRows
             where="Nextcloud, added 5 months ago"
             place="Nextcloud"
             onOpen={() => undefined}
             access="You may change and share it"
           />
+        </div>
+      ),
+    },
+    {
+      id: 'provider',
+      name: 'Provider marks',
+      render: () => (
+        <Surface padding="rows" className="mx-auto w-[min(520px,100%)]">
+          <List>
+            <Row
+              media={{ kind: 'document' }}
+              title="Quote"
+              detail="Yesterday"
+              end={<ProviderSource provider="google" label="At Google" />}
+            />
+            <Row
+              media={{ kind: 'document' }}
+              title="Plans"
+              detail="Monday"
+              end={<ProviderSource provider="nextcloud" label="On Nextcloud" />}
+            />
+            <Row
+              media={{ kind: 'document' }}
+              title="Notes"
+              detail="Friday"
+              end={<ProviderSource provider="icloud" label="On iCloud" />}
+            />
+          </List>
         </Surface>
       ),
     },

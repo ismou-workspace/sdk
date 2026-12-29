@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ExpiringCode } from '../../src/pass/expiring-code.tsx';
 import { ExtensionIcon } from '../../src/pass/extension-icon.tsx';
 import { InlineAutofill } from '../../src/pass/inline-autofill.tsx';
+import { PassLine } from '../../src/pass/line.tsx';
 import { PROMPT_STAYS_MS, SavePrompt } from '../../src/pass/save-prompt.tsx';
 import { SecretRow } from '../../src/pass/secret-row.tsx';
 
@@ -88,5 +89,14 @@ describe('ExtensionIcon', () => {
     expect(screen.getByRole('img', { name: 'Ismou Pass: 2 logins here' })).toBeTruthy();
     rerender(<ExtensionIcon locked />);
     expect(screen.getByRole('img', { name: 'Ismou Pass: locked' })).toBeTruthy();
+  });
+});
+
+describe('PassLine', () => {
+  it('has its rule above, the first line under a head too', () => {
+    const { container } = render(<PassLine label="Username" value="sacha.m" />);
+    const line = container.firstElementChild as HTMLElement;
+    expect(line.className).toContain('border-t');
+    expect(line.className).not.toContain('not-first:');
   });
 });

@@ -1,11 +1,12 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Check, Radio } from '../../src/input/check.tsx';
+import { Check, Radio, Tick } from '../../src/input/check.tsx';
 import { CodeField } from '../../src/input/code-field.tsx';
 import { EditInPlace } from '../../src/input/edit-in-place.tsx';
 import { Field } from '../../src/input/field.tsx';
 import { Segments } from '../../src/input/segments.tsx';
 import { Stepper } from '../../src/input/stepper.tsx';
+import { Strength } from '../../src/input/strength.tsx';
 import { Switch } from '../../src/input/switch.tsx';
 
 afterEach(cleanup);
@@ -122,5 +123,30 @@ describe('EditInPlace', () => {
     await act(async () => fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' }));
     expect(screen.getByRole('alert').textContent).toBe('Taken.');
     expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('New');
+  });
+});
+
+describe('Strength', () => {
+  it('shows an empty meter and the word “Strength” before anything is typed', () => {
+    const { container } = render(<Strength />);
+    expect(container.querySelectorAll('.bg-ink')).toHaveLength(0);
+    expect(container.querySelectorAll('.bg-track')).toHaveLength(5);
+    expect(screen.getByRole('status').textContent).toBe('Strength');
+  });
+
+  it('fills its pills up to its level, and says the level', () => {
+    const { container } = render(<Strength level={2} />);
+    expect(container.querySelectorAll('.bg-ink')).toHaveLength(3);
+    expect(screen.getByRole('status').textContent).toBe('Fair');
+  });
+});
+
+describe('Tick', () => {
+  it('is the 24 circle of a row, a radio that is ticked on its own', () => {
+    render(<Tick type="radio" name="sender" aria-label="Lou" defaultChecked />);
+    const input = screen.getByLabelText('Lou') as HTMLInputElement;
+    expect(input.type).toBe('radio');
+    expect(input.checked).toBe(true);
+    expect(input.className).toContain('size-6');
   });
 });

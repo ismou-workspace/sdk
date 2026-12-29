@@ -5,7 +5,7 @@ import { InlineReply } from '../../src/views/inline-reply.tsx';
 import { MonthGrid } from '../../src/views/month-grid.tsx';
 import { SearchFacets } from '../../src/views/search-facets.tsx';
 import { TrashHead } from '../../src/views/trash-head.tsx';
-import { Viewer } from '../../src/views/viewer.tsx';
+import { Sheet, Viewer } from '../../src/views/viewer.tsx';
 import { Wall } from '../../src/views/wall.tsx';
 
 // jsdom knows the dialog element, not its methods, and measures nothing.
@@ -41,6 +41,11 @@ describe('Wall', () => {
 });
 
 describe('TrashHead', () => {
+  it('says how long things are kept, in the preview’s words', () => {
+    render(<TrashHead onEmpty={() => {}} />);
+    expect(screen.getByText('Items are deleted permanently after 30 days.')).toBeTruthy();
+  });
+
   it('asks before emptying', () => {
     const onEmpty = vi.fn();
     render(<TrashHead onEmpty={onEmpty} />);
@@ -53,6 +58,21 @@ describe('TrashHead', () => {
 });
 
 describe('SearchFacets', () => {
+  it('wraps its chips rather than cutting the last one', () => {
+    const { container } = render(
+      <SearchFacets
+        query="holidays"
+        onClear={() => {}}
+        families={[{ id: 'notes', label: 'Notes', count: 2 }]}
+        selected="notes"
+        onSelect={() => {}}
+      />,
+    );
+    const chips = container.querySelector('fieldset') as HTMLElement;
+    expect(chips.className).toContain('flex-wrap');
+    expect(chips.className).not.toContain('overflow-x-auto');
+  });
+
   it('lights one family, and an empty one answers nothing', () => {
     const onSelect = vi.fn();
     render(
@@ -158,5 +178,16 @@ describe('Viewer', () => {
     render(<Viewer items={dated} index={0} onIndexChange={() => {}} onClose={() => {}} />);
     expect(screen.getByText('16 August')).toBeTruthy();
     expect(screen.queryByText('1 of 2')).toBeNull();
+  });
+});
+
+describe('Sheet', () => {
+  it('is the viewer’s one white sheet, on which an app puts its document', () => {
+    const { container } = render(<Sheet>Mulberry tart</Sheet>);
+    const sheet = container.firstElementChild as HTMLElement;
+    expect(sheet.hasAttribute('data-surface')).toBe(true);
+    expect(sheet.className).toContain('shadow-paper');
+    expect(sheet.className).toContain('max-w-170');
+    expect(screen.getByText('Mulberry tart')).toBeTruthy();
   });
 });

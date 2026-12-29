@@ -40,12 +40,12 @@ export interface WallItem extends TileExtras {
   aimed?: boolean;
 }
 
-/** The first page of a document, on a sheet of paper. */
+/** The first page of a document, on a sheet of paper. A name in a `b` is its first line. */
 export function Paper({ className, ...props }: React.ComponentProps<'span'>) {
   return (
     <span
       className={cn(
-        'pointer-events-none mx-2 mt-2 block min-h-0 flex-1 overflow-hidden rounded-t-image bg-white px-4 pt-4 text-grey text-small shadow-paper phone:px-3 phone:pt-3',
+        'pointer-events-none mx-2 mt-2 block min-h-0 flex-1 overflow-hidden rounded-t-image bg-white px-4 pt-4 text-grey text-small shadow-paper phone:px-3 phone:pt-3 [&>b]:mb-2 [&>b]:block [&>b]:text-subtitle [&>b]:text-ink',
         className,
       )}
       data-surface

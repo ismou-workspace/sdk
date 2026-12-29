@@ -16,9 +16,7 @@ export interface PassLineProps {
 export function PassLine({ label, value, long, onPress, className, children }: PassLineProps) {
   const Words = onPress ? 'button' : 'div';
   return (
-    <div
-      className={cn('flex min-h-18 items-center gap-1 border-line not-first:border-t', className)}
-    >
+    <div className={cn('flex min-h-18 items-center gap-1 border-t border-line', className)}>
       <Words
         {...(onPress && { type: 'button' as const, onClick: onPress })}
         className="mr-2 min-w-0 flex-1 py-2 text-left"

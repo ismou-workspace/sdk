@@ -45,14 +45,45 @@ export function auditTargets(root: Element = document.body): Fault[] {
     });
 }
 
-/** The element's box, and how far its `::after` carries it. */
+/**
+ * The element's box, and what its `::after` covers with it: placed by its insets in the box that
+ * holds it (the element itself when it is positioned, else the nearest positioned ancestor). A row's
+ * stretched name is the whole row this way.
+ */
 function reach(element: Element): { width: number; height: number } {
   const box = element.getBoundingClientRect();
   const after = getComputedStyle(element, '::after');
   if (after.content === 'none' || after.position !== 'absolute') return box;
-  const beyond = (side: string) => Math.max(0, -Number.parseFloat(side) || 0);
-  return {
-    width: box.width + beyond(after.left) + beyond(after.right),
-    height: box.height + beyond(after.top) + beyond(after.bottom),
+  const holder = positioned(element);
+  const top = Number.parseFloat(after.top);
+  const right = Number.parseFloat(after.right);
+  const bottom = Number.parseFloat(after.bottom);
+  const left = Number.parseFloat(after.left);
+  if (!holder || [top, right, bottom, left].some(Number.isNaN)) {
+    const beyond = (side: string) => Math.max(0, -Number.parseFloat(side) || 0);
+    return {
+      width: box.width + beyond(after.left) + beyond(after.right),
+      height: box.height + beyond(after.top) + beyond(after.bottom),
+    };
+  }
+  const frame = holder.getBoundingClientRect();
+  const area = {
+    left: frame.left + left,
+    right: frame.right - right,
+    top: frame.top + top,
+    bottom: frame.bottom - bottom,
   };
+  return {
+    width: Math.max(box.right, area.right) - Math.min(box.left, area.left),
+    height: Math.max(box.bottom, area.bottom) - Math.min(box.top, area.top),
+  };
+}
+
+/** The element when it is placed, else the nearest ancestor that is. */
+function positioned(element: Element): Element | null {
+  for (let holder: Element | null = element; holder; holder = holder.parentElement) {
+    if (holder.tagName === 'HTML') return null;
+    if (getComputedStyle(holder).position !== 'static') return holder;
+  }
+  return null;
 }

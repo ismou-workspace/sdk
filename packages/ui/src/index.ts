@@ -124,7 +124,7 @@ export { type Place, Words, type WordsProps } from './frame/words.tsx';
 // Front.
 export { SettingsCard, type SettingsCardProps } from './front/settings-card.tsx';
 // Input
-export { Check, type CheckProps, Radio } from './input/check.tsx';
+export { Check, type CheckProps, Radio, Tick, type TickProps } from './input/check.tsx';
 export { CodeField, type CodeFieldProps } from './input/code-field.tsx';
 export { CopyLine } from './input/copy-line.tsx';
 export {
@@ -261,6 +261,6 @@ export { Summary, type SummaryProps } from './views/summary.tsx';
 export type { TileExtras } from './views/tile.tsx';
 export { TimeGrid, type TimeGridProps } from './views/time-grid.tsx';
 export { TRASH_DAYS, TrashHead } from './views/trash-head.tsx';
-export { Viewer, type ViewerItem, type ViewerProps } from './views/viewer.tsx';
+export { Sheet, Viewer, type ViewerItem, type ViewerProps } from './views/viewer.tsx';
 export { Faces, Paper, Wall, type WallItem, type WallProps } from './views/wall.tsx';
 export { Waveform } from './views/waveform.tsx';

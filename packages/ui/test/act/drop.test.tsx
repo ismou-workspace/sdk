@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { toPickedFile, useFilePicker } from '../../src/act/drop.tsx';
+import { Drop, toPickedFile, useFilePicker } from '../../src/act/drop.tsx';
 
 afterEach(cleanup);
 
@@ -21,5 +21,12 @@ describe('useFilePicker', () => {
     fireEvent.change(input, { target: { files: [new File([], 'a.txt')] } });
     expect(onPick.mock.calls[0]?.[0]).toHaveLength(1);
     expect(input.value).toBe('');
+  });
+});
+
+describe('Drop', () => {
+  it('says its title alone when there is no place to write', () => {
+    const { container } = render(<Drop />);
+    expect(container.textContent).toBe('Drop here');
   });
 });

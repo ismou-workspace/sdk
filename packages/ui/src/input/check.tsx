@@ -18,16 +18,15 @@ const circle =
 const mark =
   'pointer-events-none col-start-1 row-start-1 scale-0 text-white transition-[scale] duration-quick peer-checked:scale-100';
 
-/** The circle alone, ticked or not: for a line whose words are something else than its label. */
-export function Tick({
-  type = 'checkbox',
-  mixed = false,
-  className,
-  ...props
-}: Omit<React.ComponentProps<'input'>, 'children'> & {
+export type TickProps = Omit<React.ComponentProps<'input'>, 'children'> & {
+  /** A radio is the dot: one only, of those that share a `name`. */
   type?: 'checkbox' | 'radio';
+  /** Some of what it stands for are ticked: a dash, until it is pressed. */
   mixed?: boolean;
-}) {
+};
+
+/** The circle alone, 24 across, ticked or not: for a line whose words are something else than its label. */
+export function Tick({ type = 'checkbox', mixed = false, className, ...props }: TickProps) {
   const input = React.useRef<HTMLInputElement>(null);
   React.useLayoutEffect(() => {
     if (input.current) input.current.indeterminate = mixed;

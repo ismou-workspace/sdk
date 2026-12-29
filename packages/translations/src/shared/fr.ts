@@ -141,6 +141,7 @@ export const sharedFr: Translation<SharedMessages> = {
       fair: 'Moyen',
       strong: 'Solide',
       veryStrong: 'Très solide',
+      empty: 'Solidité',
     },
     stepper: { less: 'Moins', more: 'Plus' },
     codeField: { digit: (place: number, length: number) => `Chiffre ${place} sur ${length}` },
@@ -297,7 +298,7 @@ export const sharedFr: Translation<SharedMessages> = {
       failedTitle: 'Ce mail n’est pas arrivé',
     },
     trashHead: {
-      kept: (days: number) => `Gardé ${days} jours, puis supprimé pour de bon.`,
+      deleted: (days: number) => `Les éléments sont supprimés définitivement après ${days} jours.`,
       empty: 'Vider la corbeille',
       question: 'Vider la corbeille ?',
       consequence: 'Tout ce qu’elle contient est supprimé pour de bon. C’est définitif.',
@@ -484,7 +485,6 @@ export const sharedFr: Translation<SharedMessages> = {
     },
     viewer: {
       preview: 'Aperçu',
-      position: (index: number, count: number) => `${index} sur ${count}`,
     },
   },
   platform: {

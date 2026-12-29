@@ -60,7 +60,7 @@ export function RecipientField({
       <div
         className={cn(
           fieldBox,
-          'flex min-h-11 flex-wrap items-center gap-1.5 rounded-control px-[18px] py-1.5',
+          'flex min-h-11 flex-wrap items-center gap-1.5 rounded-control px-[18px]',
         )}
       >
         {recipients.map((recipient) => (
@@ -91,7 +91,7 @@ export function RecipientField({
               onCommit(value.trim());
             }
           }}
-          className="-my-[1.5px] h-8 min-w-24 flex-1 bg-transparent outline-none placeholder:text-grey"
+          className="-my-[1.5px] h-11 min-w-24 flex-1 bg-transparent outline-none placeholder:text-grey"
         />
         {end}
       </div>

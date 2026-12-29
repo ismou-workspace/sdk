@@ -21,12 +21,9 @@ export function TrashHead({
   const [asking, setAsking] = React.useState(false);
   return (
     <div
-      className={cn(
-        'flex flex-wrap items-center justify-between gap-x-4 gap-y-2 phone:flex-col phone:items-start',
-        className,
-      )}
+      className={cn('mb-4 flex flex-wrap items-center justify-between gap-x-4 gap-y-2', className)}
     >
-      <p>{t.ui.trashHead.kept(TRASH_DAYS)}</p>
+      <p>{t.ui.trashHead.deleted(TRASH_DAYS)}</p>
       <Button variant="danger" busy={busy} onClick={() => setAsking(true)}>
         {t.ui.trashHead.empty}
       </Button>

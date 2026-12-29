@@ -20,6 +20,13 @@ export async function measure(page: ReactNode): Promise<Fault[]> {
   flushSync(() => root.render(page));
   await document.fonts.ready;
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+  // What still moves is measured where it rests: every animation that ends is waited for.
+  await Promise.allSettled(
+    document
+      .getAnimations()
+      .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+      .map((animation) => animation.finished),
+  );
   // What opens in a portal lands beside the host: the whole body is measured.
   const faults = AUDITS.flatMap((audit) => audit(document.body));
   flushSync(() => root.unmount());

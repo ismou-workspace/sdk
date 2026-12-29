@@ -21,8 +21,8 @@ export const dropZoneStyles =
   'grid min-h-45 content-center justify-items-center gap-1 rounded-box bg-mist p-7 text-center outline-2 outline-edge outline-dashed -outline-offset-10 transition-[background-color] duration-quick';
 
 export interface DropProps {
-  /** Where the files go: "In “August”". */
-  where: string;
+  /** Where the files go: "In “August”". Nothing when the title says all there is to say. */
+  where?: string;
   /** A file is over it. */
   aimed?: boolean;
   className?: string;
@@ -35,7 +35,7 @@ export function Drop({ where, aimed = false, className, children }: DropProps) {
   return (
     <div className={cn(dropZoneStyles, aimed && 'bg-tint-soft outline-ink', className)}>
       <b className="font-medium text-subtitle">{t.title}</b>
-      <span className="text-small">{where}</span>
+      {where && <span className="text-small">{where}</span>}
       {children}
     </div>
   );

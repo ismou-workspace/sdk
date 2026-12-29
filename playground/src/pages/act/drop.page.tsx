@@ -8,6 +8,7 @@ export default defineEntry({
   text: 'The whole window takes a file. The zone, radius 28, dashed 10 from the edge, shows only when one comes near, and says where it goes.\nOn a phone, there is none, the plus does it.',
   states: [
     { id: 'zone', name: 'The zone', render: () => <Drop where="In “August in Pornic”" /> },
+    { id: 'title', name: 'Its title alone', render: () => <Drop /> },
     { id: 'aimed', name: 'Aimed at', render: () => <Drop where="In “August in Pornic”" aimed /> },
     {
       id: 'window',

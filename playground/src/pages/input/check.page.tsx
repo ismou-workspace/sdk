@@ -1,4 +1,4 @@
-import { Check, Radio, Surface } from '@ismou-workspace/ui';
+import { Check, Radio, Surface, Tick } from '@ismou-workspace/ui';
 import { defineEntry } from '../../catalogue/entry.ts';
 
 export default defineEntry({
@@ -24,6 +24,21 @@ export default defineEntry({
             </Radio>
             <Radio name="warn">Never</Radio>
           </div>
+        </Surface>
+      ),
+    },
+    {
+      id: 'tick',
+      name: 'The circle in a list',
+      render: () => (
+        <Surface className="mx-auto grid w-[min(440px,100%)] gap-1" padding="rows">
+          {['Mum', 'Lou', 'Tom'].map((name) => (
+            // biome-ignore lint/a11y/noLabelWithoutControl: `Tick` holds the input.
+            <label key={name} className="flex min-h-11 items-center gap-3 px-2">
+              <Tick type="radio" name="sender" defaultChecked={name === 'Lou'} />
+              <span>{name}</span>
+            </label>
+          ))}
         </Surface>
       ),
     },

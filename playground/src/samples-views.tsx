@@ -5,7 +5,7 @@ export const nothing = () => {};
 
 export const recipe = (
   <Paper>
-    <b className="mb-2 block text-body text-ink">Mulberry tart</b>
+    <b>Mulberry tart</b>
     <span className="block">A pastry, 600 g of mulberries, two eggs, 100 g of sugar.</span>
     <span className="mt-1.5 block">Crush a handful at the bottom: they drink the paste.</span>
   </Paper>
@@ -13,7 +13,7 @@ export const recipe = (
 
 export const budget = (
   <Paper>
-    <b className="mb-2 block text-body text-ink">Budget</b>
+    <b>Budget</b>
     {[
       ['Rent', '870'],
       ['Canteen', '112'],

@@ -135,6 +135,7 @@ export const sharedEn = {
       fair: 'Fair',
       strong: 'Strong',
       veryStrong: 'Very strong',
+      empty: 'Strength',
     },
     stepper: { less: 'Less', more: 'More' },
     codeField: { digit: (place: number, length: number) => `Digit ${place} of ${length}` },
@@ -287,7 +288,7 @@ export const sharedEn = {
       failedTitle: 'This mail didn’t arrive',
     },
     trashHead: {
-      kept: (days: number) => `Kept ${days} days, then deleted for good.`,
+      deleted: (days: number) => `Items are deleted permanently after ${days} days.`,
       empty: 'Empty trash',
       question: 'Empty the trash?',
       consequence: 'Everything in it is deleted for good. This cannot be undone.',
@@ -474,7 +475,6 @@ export const sharedEn = {
     },
     viewer: {
       preview: 'Preview',
-      position: (index: number, count: number) => `${index} of ${count}`,
     },
   },
   platform: {
