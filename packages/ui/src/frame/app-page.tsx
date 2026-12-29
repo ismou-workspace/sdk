@@ -1,5 +1,5 @@
 import type { Tint } from '@ismou-workspace/contracts';
-import type * as React from 'react';
+import * as React from 'react';
 import { cn } from '../lib/cn.ts';
 
 export interface AppPageProps {
@@ -21,6 +21,9 @@ export interface AppPageProps {
   className?: string;
 }
 
+/** Set once a page has been shown in this document. */
+let shown = false;
+
 /**
  * The one page frame: the tint's light falling from the top, the places or the thing's name, the
  * account's photo, one's things, and the bar at the bottom.
@@ -36,12 +39,21 @@ export function AppPage({
   children,
   className,
 }: AppPageProps) {
+  // An app is entered by loading its page: that page arrives. Its places are switched, not entered.
+  const [arriving] = React.useState(() => !shown);
+  React.useEffect(() => {
+    shown = true;
+  }, []);
   return (
     <div data-screen className={cn('relative h-dvh overflow-hidden bg-white', className)}>
       <main
         data-page
         data-tint={tint}
-        className={cn('h-full overflow-auto px-7 pb-37 phone:px-4', !plain && 'light-page')}
+        className={cn(
+          'h-full overflow-auto px-7 pb-37 phone:px-4',
+          !plain && 'light-page',
+          arriving && 'animate-arrive',
+        )}
       >
         {head ??
           ((words || tools || account) && (

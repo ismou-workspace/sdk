@@ -25,27 +25,59 @@ const still = () =>
   document.documentElement.dataset.motion === 'reduced' ||
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+interface Measure {
+  /** The places' ids: the same words, the same layout. */
+  key: string;
+  current: string;
+  scroll: number;
+  words: { x: number; size: number }[];
+}
+
+/**
+ * The last measure in this document. A page remounts for each place, so the words it measured are
+ * kept here, not in the page.
+ */
+let last: Measure | undefined;
+/** The newest growth: an older one that ends later does not release the words. */
+let growth = 0;
+
 /**
  * Each word starts from its old place and size and moves to its new one: the layout changes once,
- * and only transforms move.
+ * and only transforms move. The row keeps its scroll; the current word is brought into view when it
+ * changes; the words hold their size while they grow.
  */
-function useGrowth(nav: React.RefObject<HTMLElement | null>, current: string) {
-  const before = React.useRef<{ current: string; words: { x: number; size: number }[] }>(undefined);
+function useGrowth(
+  nav: React.RefObject<HTMLElement | null>,
+  places: readonly Place[],
+  current: string,
+) {
+  const key = places.map((place) => place.id).join('\n');
   React.useLayoutEffect(() => {
-    if (!nav.current) return;
-    const words = [...nav.current.querySelectorAll<HTMLElement>('[data-word]')];
+    const row = nav.current;
+    if (!row) return;
+    const before = last?.key === key ? last : undefined;
+    if (before) row.scrollLeft = before.scroll;
+    if (before?.current !== current) {
+      row.querySelector<HTMLElement>('[aria-current]')?.scrollIntoView?.({
+        block: 'nearest',
+        inline: 'nearest',
+      });
+    }
+    const words = [...row.querySelectorAll<HTMLElement>('[data-word]')];
     const now = words.map((one) => ({
-      x: one.offsetLeft - (nav.current?.scrollLeft ?? 0),
+      x: one.offsetLeft - row.scrollLeft,
       size: Number.parseFloat(getComputedStyle(one).fontSize),
     }));
-    const last = before.current;
-    before.current = { current, words: now };
-    if (!last || last.current === current || last.words.length !== now.length || still()) return;
-    words.forEach((one, index) => {
+    last = { key, current, scroll: row.scrollLeft, words: now };
+    if (!before || before.current === current || before.words.length !== now.length || still()) {
+      return;
+    }
+    const run = ++growth;
+    const origin = '0 72%';
+    const animations = words.flatMap((one, index) => {
       const to = now[index] as { x: number; size: number };
-      const from = last.words[index] as { x: number; size: number };
-      const origin = '0 72%';
-      one.animate?.(
+      const from = before.words[index] as { x: number; size: number };
+      const animation = one.animate?.(
         [
           {
             transform: `translateX(${from.x - to.x}px) scale(${from.size / to.size})`,
@@ -55,7 +87,14 @@ function useGrowth(nav: React.RefObject<HTMLElement | null>, current: string) {
         ],
         { duration: 260, easing: 'cubic-bezier(.2,.8,.2,1)' },
       );
+      return animation ? [animation.finished] : [];
     });
+    row.dataset.growing = '';
+    Promise.all(animations)
+      .catch(() => undefined)
+      .then(() => {
+        if (run === growth) delete row.dataset.growing;
+      });
   });
 }
 
@@ -66,7 +105,7 @@ function useGrowth(nav: React.RefObject<HTMLElement | null>, current: string) {
 export function Words({ places, current, onSelect, className }: WordsProps) {
   const t = useSharedMessages().ui.words;
   const nav = React.useRef<HTMLElement>(null);
-  useGrowth(nav, current);
+  useGrowth(nav, places, current);
   return (
     <nav
       ref={nav}

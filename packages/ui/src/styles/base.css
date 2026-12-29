@@ -58,6 +58,17 @@
     --veil-deep: #fff;
   }
 
+  /* A page's scrollbar is thin, its handle the system's. */
+  main[data-page] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-handle) transparent;
+  }
+  /* While the words grow, they hold their size: the hover scale waits until they have settled. */
+  [data-growing] > [data-word] {
+    /* biome-ignore lint/complexity/noImportantStyles: the words hold still whatever the pointer does */
+    scale: 1 !important;
+  }
+
   /* The only query container: what React portals into it obeys the phone's width too. */
   body {
     container: app / inline-size;
