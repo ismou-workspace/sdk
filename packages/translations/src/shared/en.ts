@@ -84,7 +84,7 @@ export const sharedEn = {
       asleep: 'Artemis is asleep. She will wake when her service answers.',
     },
     originRows: {
-      from: 'Comes from',
+      from: 'Where it comes from',
       access: 'Your access',
       open: (place: string) => `Open in ${place}`,
     },
@@ -234,21 +234,30 @@ export const sharedEn = {
         text: 'It was deleted, or is no longer shared with you.',
         action: 'Go back',
       },
+      pageNotFound: {
+        title: 'Page not found',
+        text: 'The link may be out of date or incomplete.',
+        action: 'Go back',
+      },
       forbidden: {
-        title: 'This is not for you',
-        text: 'Ask someone who looks after the house.',
+        title: 'You don’t have access',
+        text: 'Ask an administrator to give you access.',
         action: 'Go back',
       },
       broken: {
-        title: 'This page cannot be shown',
-        text: 'Nothing is lost. Try again in a moment.',
-        action: 'Try again',
+        title: 'Something went wrong',
+        text: 'Your work is safe. Reload the page to continue.',
+        action: 'Reload',
       },
       sessionOver: {
-        title: 'You need to sign in again',
-        text: 'You will come back right here.',
+        title: 'You’re signed out',
+        text: 'Sign in again to pick up where you left off.',
         action: 'Sign in',
       },
+    },
+    signIn: {
+      /** The three steps of setting up: the bars under the form, the one in ink done. */
+      step: (step: number, total: number) => `Step ${step} of ${total}`,
     },
     upload: {
       files: (count: number) => (count === 1 ? '1 file' : `${count} files`),

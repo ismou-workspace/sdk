@@ -40,5 +40,21 @@ export default defineEntry({
         </SignIn>
       ),
     },
+    {
+      id: 'step',
+      name: 'Setting up, step 2',
+      overlay: true,
+      render: () => (
+        <SignIn
+          title="Set up Artemis"
+          sentence="Artemis needs an API key from an AI provider."
+          action="Continue"
+          step={2}
+          onSubmit={nothing}
+        >
+          <Field label="API key" defaultValue="" />
+        </SignIn>
+      ),
+    },
   ],
 });

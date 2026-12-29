@@ -1,5 +1,5 @@
 import type { Tint } from '@ismou-workspace/contracts';
-import { useLocale, useSharedMessages } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useSharedMessages } from '@ismou-workspace/translations/react';
 import { cn } from '../lib/cn.ts';
 import { type EventState, sameDay } from './day-events.ts';
 
@@ -35,7 +35,7 @@ export function MonthGrid({
   className,
 }: MonthGridProps) {
   const { monthGrid: t, event: states } = useSharedMessages().ui;
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' });
   const full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   return (

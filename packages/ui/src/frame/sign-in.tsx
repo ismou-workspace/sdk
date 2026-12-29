@@ -1,3 +1,4 @@
+import { useSharedMessages } from '@ismou-workspace/translations/react';
 import type * as React from 'react';
 import { Button } from '../act/button.tsx';
 import { Artemis } from '../artemis/artemis.tsx';
@@ -16,6 +17,8 @@ export interface SignInProps {
   onSubmit: () => void;
   /** Under the button: another way in. */
   footer?: React.ReactNode;
+  /** Of the three steps of setting up, this one: three bars under, those up to here in ink. */
+  step?: 1 | 2 | 3;
   className?: string;
 }
 
@@ -28,8 +31,10 @@ export function SignIn({
   busy = false,
   onSubmit,
   footer,
+  step,
   className,
 }: SignInProps) {
+  const t = useSharedMessages().ui.signIn;
   return (
     <main
       data-screen
@@ -56,6 +61,16 @@ export function SignIn({
           </Button>
         </form>
         {footer && <div className="mt-4">{footer}</div>}
+        {step !== undefined && (
+          <div role="img" aria-label={t.step(step, 3)} className="mt-5 flex gap-2">
+            {[1, 2, 3].map((n) => (
+              <i
+                key={n}
+                className={cn('h-1 w-7 rounded-word', n <= step ? 'bg-ink' : 'bg-mist-deep')}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </main>
   );

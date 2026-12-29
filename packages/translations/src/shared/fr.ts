@@ -84,7 +84,7 @@ export const sharedFr: Translation<SharedMessages> = {
       asleep: 'Artemis dort. Elle se réveillera quand son service répondra.',
     },
     originRows: {
-      from: 'Vient de',
+      from: 'D’où ça vient',
       access: 'Votre accès',
       open: (place: string) => `Ouvrir dans ${place}`,
     },
@@ -244,21 +244,29 @@ export const sharedFr: Translation<SharedMessages> = {
         text: 'C’est supprimé, ou on ne le partage plus avec vous.',
         action: 'Revenir',
       },
+      pageNotFound: {
+        title: 'Page introuvable',
+        text: 'Le lien est peut-être périmé ou incomplet.',
+        action: 'Revenir',
+      },
       forbidden: {
-        title: 'Ce n’est pas pour vous',
-        text: 'Demandez à une personne qui tient la maison.',
+        title: 'Vous n’avez pas accès',
+        text: 'Demandez à un administrateur de vous donner accès.',
         action: 'Revenir',
       },
       broken: {
-        title: 'Cette page ne s’affiche pas',
-        text: 'Rien n’est perdu. Réessayez dans un instant.',
-        action: 'Réessayer',
+        title: 'Un problème est survenu',
+        text: 'Rien n’est perdu. Rechargez la page pour continuer.',
+        action: 'Recharger',
       },
       sessionOver: {
-        title: 'Il faut vous reconnecter',
-        text: 'Vous reviendrez juste ici.',
+        title: 'Vous êtes déconnecté',
+        text: 'Reconnectez-vous pour reprendre là où vous en étiez.',
         action: 'Se connecter',
       },
+    },
+    signIn: {
+      step: (step: number, total: number) => `Étape ${step} sur ${total}`,
     },
     upload: {
       files: (count: number) => (count === 1 ? '1 fichier' : `${count} fichiers`),

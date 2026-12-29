@@ -110,6 +110,18 @@ describe('SignIn', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Enter' }));
     expect(onSubmit).toHaveBeenCalledOnce();
   });
+
+  it('shows the three steps of setting up, those up to this one in ink', () => {
+    render(<SignIn title="Set up" action="Continue" step={2} onSubmit={vi.fn()} />);
+    const steps = screen.getByRole('img', { name: 'Step 2 of 3' });
+    const bars = [...steps.querySelectorAll('i')];
+    expect(bars.map((bar) => bar.className.includes('bg-ink'))).toEqual([true, true, false]);
+  });
+
+  it('shows no steps when it is not a step', () => {
+    render(<SignIn title="Welcome" action="Enter" onSubmit={vi.fn()} />);
+    expect(screen.queryByRole('img', { name: /Step/ })).toBeNull();
+  });
 });
 
 describe('Artemis', () => {

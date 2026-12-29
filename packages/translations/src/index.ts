@@ -24,4 +24,10 @@ export {
 } from './messages.ts';
 export { type SharedMessages, sharedEn } from './shared/en.ts';
 export { sharedFr } from './shared/fr.ts';
-export { createTranslator, detectLocale, isLocale, type Translator } from './translator.ts';
+export {
+  createTranslator,
+  detectLocale,
+  formatLocale,
+  isLocale,
+  type Translator,
+} from './translator.ts';

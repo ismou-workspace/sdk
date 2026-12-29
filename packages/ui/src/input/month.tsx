@@ -1,5 +1,5 @@
 import { capitalize, type Locale } from '@ismou-workspace/translations';
-import { useLocale, useSharedMessages } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useLocale, useSharedMessages } from '@ismou-workspace/translations/react';
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react';
 import {
   addDays,
@@ -42,6 +42,7 @@ export interface MonthProps {
 export function Month({ value, onSelect, today = new Date(), autoFocus = false }: MonthProps) {
   const t = useSharedMessages().ui.datePicker;
   const locale = useLocale();
+  const dates = useFormatLocale();
   const [at, setAt] = React.useState(value ?? today);
   const grid = React.useRef<HTMLDivElement>(null);
   const move = React.useRef(autoFocus);
@@ -54,11 +55,11 @@ export function Month({ value, onSelect, today = new Date(), autoFocus = false }
 
   const formats = React.useMemo(
     () => ({
-      month: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
-      weekday: new Intl.DateTimeFormat(locale, { weekday: 'narrow' }),
-      day: new Intl.DateTimeFormat(locale, { dateStyle: 'full' }),
+      month: new Intl.DateTimeFormat(dates, { month: 'long', year: 'numeric' }),
+      weekday: new Intl.DateTimeFormat(dates, { weekday: 'narrow' }),
+      day: new Intl.DateTimeFormat(dates, { dateStyle: 'full' }),
     }),
-    [locale],
+    [dates],
   );
   const start = { weekStartsOn: weekStartsOn(locale) };
   const first = startOfWeek(startOfMonth(at), start);

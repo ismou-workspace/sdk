@@ -3,6 +3,7 @@ import * as React from 'react';
 import { type LocaleMessages, type MessageTree, resolveMessages } from './messages.ts';
 import { type SharedMessages, sharedEn } from './shared/en.ts';
 import { sharedFr } from './shared/fr.ts';
+import { formatLocale } from './translator.ts';
 
 /*
  * Texts in React: the language comes from a `LocaleProvider` (the account's preference), and
@@ -29,6 +30,14 @@ export function LocaleProvider({
 /** The language spoken here: English outside any `LocaleProvider`. */
 export function useLocale(): Locale {
   return React.useContext(LocaleContext) ?? DEFAULT_LOCALE;
+}
+
+/**
+ * The locale to give `Intl` for dates and times: English reads day first, on 24 hours. Every date
+ * in the platform and the apps goes through it, so the texts' `en` stays what it is.
+ */
+export function useFormatLocale(): string {
+  return formatLocale(useLocale());
 }
 
 const shared = resolveMessages<SharedMessages>({ en: sharedEn, fr: sharedFr });

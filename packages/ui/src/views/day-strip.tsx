@@ -1,5 +1,5 @@
 import type { Tint } from '@ismou-workspace/contracts';
-import { useLocale } from '@ismou-workspace/translations/react';
+import { useFormatLocale } from '@ismou-workspace/translations/react';
 import { cn } from '../lib/cn.ts';
 import { sameDay } from './day-events.ts';
 
@@ -17,7 +17,7 @@ export interface DayStripProps {
 
 /** The week in one row over a single day: a phone's, where columns don't fit. */
 export function DayStrip({ days, selected, onSelect, busy, tint, className }: DayStripProps) {
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'narrow' });
   const full = new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' });
   return (

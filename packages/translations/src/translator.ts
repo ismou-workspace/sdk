@@ -20,6 +20,16 @@ const DICTIONARIES: Record<Locale, Dictionary> = { en, fr };
 
 export { isLocale };
 
+/**
+ * The locale dates and times are written with: English day first and on 24 hours, as the preview
+ * writes them ("Mon 24 Feb, 17:00"). Other languages keep their own. Texts keep `Locale`.
+ */
+const FORMAT_LOCALES: Readonly<Record<Locale, string>> = { en: 'en-GB', fr: 'fr' };
+
+export function formatLocale(locale: Locale): string {
+  return FORMAT_LOCALES[locale];
+}
+
 /** Picks the first supported locale from a preference list such as `navigator.languages`. */
 export function detectLocale(preferredLanguages: readonly string[]): Locale {
   for (const language of preferredLanguages) {

@@ -39,10 +39,10 @@ describe('DatePicker', () => {
     );
     const field = screen.getByRole('button', { name: /Day Thu/ });
     fireEvent.click(field);
-    const day = screen.getByRole('button', { name: 'Thursday, August 27, 2026' });
+    const day = screen.getByRole('button', { name: 'Thursday, 27 August 2026' });
     expect(document.activeElement).toBe(day);
     fireEvent.keyDown(day, { key: 'ArrowDown' });
-    const next = screen.getByRole('button', { name: 'Thursday, September 3, 2026' });
+    const next = screen.getByRole('button', { name: 'Thursday, 3 September 2026' });
     expect(document.activeElement).toBe(next);
     fireEvent.click(next);
     expect(onChange).toHaveBeenCalledWith(new Date(2026, 8, 3));

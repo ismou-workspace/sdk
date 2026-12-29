@@ -1,5 +1,5 @@
 import { capitalize } from '@ismou-workspace/translations';
-import { useLocale, useSharedMessages } from '@ismou-workspace/translations/react';
+import { useFormatLocale, useSharedMessages } from '@ismou-workspace/translations/react';
 import { CalendarBlankIcon } from '@phosphor-icons/react';
 import * as React from 'react';
 import { cn } from '../lib/cn.ts';
@@ -31,7 +31,7 @@ export function DatePicker({
   id,
 }: DatePickerProps) {
   const t = useSharedMessages().ui.datePicker;
-  const locale = useLocale();
+  const locale = useFormatLocale();
   const own = React.useId();
   const buttonId = id ?? own;
   const [open, setOpen] = React.useState(defaultOpen);

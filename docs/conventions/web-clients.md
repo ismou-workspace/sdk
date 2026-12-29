@@ -55,6 +55,6 @@ web/test/translations.test.ts   expect(untranslated(en, fr)).toEqual([]): French
 - `const t = useMessages();` then `t.drive.trash.empty`, `t.common.cancel`. Messages are grouped by feature, like `features/`.
 - A text with values is a function: `itemCount: (count: number) => (count === 1 ? '1 item' : `${count} items`)`. Never build sentences by concatenating messages: word order differs between languages.
 - Where a text is used decides where it lives: an app's own texts in the app (`web/src/translations`); texts several apps share in `@ismou-workspace/translations` (`common` for everyday words, `ui` for the design system's, plus the platform's vocabulary: entities, permissions, access levels, activity). Packages read theirs with `useSharedMessages()`.
-- Dates, numbers and sizes format in the language spoken (`useLocale()` with `Intl`), never in a fixed one.
+- Numbers and sizes format in the language spoken (`useLocale()` with `Intl`), never in a fixed one. Dates and times format with `useFormatLocale()`: English reads day first on 24 hours, as the preview does.
 - Constants of texts become hooks or take `t`: module-level arrays of labels can't follow the language.
 - Tests find elements by their English texts: tests render in English unless they say otherwise.

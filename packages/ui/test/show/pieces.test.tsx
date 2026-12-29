@@ -71,4 +71,9 @@ describe('Table and OriginRows', () => {
     render(<OriginRows where="At home" access="Yours" />);
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('titles where it comes from, in the preview’s words', () => {
+    render(<OriginRows where="Google" access="Yours" />);
+    expect(screen.getByText('Where it comes from')).toBeTruthy();
+  });
 });

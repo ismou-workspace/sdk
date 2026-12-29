@@ -106,7 +106,7 @@ describe('MonthGrid', () => {
         }
       />,
     );
-    const day = screen.getByRole('button', { name: 'Monday, August 24: Vet, Pool, Eggs' });
+    const day = screen.getByRole('button', { name: 'Monday 24 August: Vet, Pool, Eggs' });
     expect(day.textContent).toBe('24VetPool1 more');
     fireEvent.click(day);
     expect(onOpen).toHaveBeenCalledWith(days[0], false);

@@ -6,7 +6,7 @@ import {
 } from '@ismou-workspace/contracts';
 import { describe, expect, it } from 'vitest';
 import { LOCALES } from '../src/dictionary.ts';
-import { createTranslator, detectLocale } from '../src/translator.ts';
+import { createTranslator, detectLocale, formatLocale } from '../src/translator.ts';
 
 describe.each(LOCALES)('%s dictionary', (locale) => {
   const translator = createTranslator(locale);
@@ -70,5 +70,21 @@ describe('detectLocale', () => {
   it('falls back to english', () => {
     expect(detectLocale(['de', 'ja'])).toBe('en');
     expect(detectLocale([])).toBe('en');
+  });
+});
+
+describe('formatLocale', () => {
+  it('writes English dates day first and on 24 hours, other languages as they are', () => {
+    expect(formatLocale('en')).toBe('en-GB');
+    expect(formatLocale('fr')).toBe('fr');
+    const at = new Date(2026, 1, 24, 17, 0);
+    const text = new Intl.DateTimeFormat(formatLocale('en'), {
+      weekday: 'short',
+      day: 'numeric',
+      month: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+    }).format(at);
+    expect(text).toBe('Tue 24 Feb, 17:00');
   });
 });
