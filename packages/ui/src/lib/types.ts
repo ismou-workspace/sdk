@@ -1,4 +1,5 @@
 import type { Icon } from '@phosphor-icons/react';
+import type { DotTint } from '../show/dot.tsx';
 import type { MediaProps } from '../show/media.tsx';
 
 /** One of the values a person picks from (a select, a radio, segments). */
@@ -21,6 +22,8 @@ export type MenuItem =
       label: string;
       icon?: Icon;
       media?: MediaProps;
+      /** A colour dot in place of the icon: a calendar's, a label's. */
+      dot?: DotTint;
       hint?: string;
       shortcut?: string;
       /** A choice among others: ticked, and its icon filled. */

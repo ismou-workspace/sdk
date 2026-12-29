@@ -56,7 +56,9 @@ export function byLetter(entries: readonly DirectoryEntry[], locale: string) {
   return groups.sort((a, b) => Number(a.letter === '#') - Number(b.letter === '#'));
 }
 
-const beside = 'relative z-local-1 min-h-11 truncate text-left text-grey text-small phone:hidden';
+/** On a tinted page the second line is ink, as the page's own rows: grey only on a white one. */
+const beside =
+  'relative z-local-1 min-h-11 truncate text-left text-grey text-small on-light:text-ink phone:hidden';
 
 /** A finger held this long picks a row. */
 const LONG_PRESS_MS = 500;
@@ -163,7 +165,7 @@ function Line({ entry, photos }: { entry: DirectoryEntry; photos: boolean }) {
         {small && (
           <small
             className={cn(
-              'block w-full truncate text-grey text-small',
+              'block w-full truncate text-grey text-small on-light:text-ink',
               !entry.detail && 'hidden phone:block',
             )}
           >
@@ -205,18 +207,21 @@ function Lines({ entries, photos }: { entries: readonly DirectoryEntry[]; photos
 }
 
 /**
- * People by letter, or in the groups given: the number and the mail read in the row; a number
- * copies, a mail writes.
+ * People by letter, or in the groups given, or one flat list: the number and the mail read in the
+ * row; a number copies, a mail writes.
  */
 export function Directory({
   entries,
   groups,
+  flat = false,
   photos = true,
   className,
 }: {
   entries: readonly DirectoryEntry[];
   /** Instead of the letters: titled parts, already in their order. */
   groups?: readonly DirectoryGroup[];
+  /** Instead of the letters: one list, in the order given. */
+  flat?: boolean;
   /** Without them, a row is its words alone. */
   photos?: boolean;
   className?: string;
@@ -224,7 +229,7 @@ export function Directory({
   const locale = useLocale();
   if (groups) {
     return (
-      <div className={cn('grid grid-cols-1 gap-4', className)}>
+      <div className={cn('grid grid-cols-1 gap-5', className)}>
         {groups.map((group) => (
           <section key={group.id}>
             <GroupTitle level={2}>
@@ -237,11 +242,18 @@ export function Directory({
       </div>
     );
   }
+  if (flat) {
+    return (
+      <div className={cn('grid grid-cols-1', className)}>
+        <Lines entries={entries} photos={photos} />
+      </div>
+    );
+  }
   return (
-    <div className={cn('grid grid-cols-1 gap-1', className)}>
+    <div className={cn('grid grid-cols-1', className)}>
       {byLetter(entries, locale).map((group) => (
         <section key={group.letter} className="grid grid-cols-[44px_minmax(0,1fr)] items-start">
-          <h3 className="flex h-15 items-center justify-center text-subtitle">{group.letter}</h3>
+          <h3 className="pt-4.5 text-left text-subtitle">{group.letter}</h3>
           <Lines entries={group.entries} photos={photos} />
         </section>
       ))}

@@ -131,6 +131,8 @@
   --color-tint: var(--tint);
   --color-tint-soft: var(--tint-soft);
   --color-tint-ink: var(--tint-ink);
+  /* The open row of a list: the soft tint, a little deeper. */
+  --color-tint-open: color-mix(in srgb, var(--tint-soft) 86%, var(--tint));
   --color-veil: var(--veil);
   --color-veil-deep: var(--veil-deep);
 }

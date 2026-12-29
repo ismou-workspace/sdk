@@ -1,6 +1,7 @@
 import { useSharedMessages } from '@ismou-workspace/translations/react';
 import { type Icon, XIcon } from '@phosphor-icons/react';
 import { cn } from '../lib/cn.ts';
+import { Dot, type DotTint } from '../show/dot.tsx';
 import { Button } from './button.tsx';
 
 /** A row of pills that slides on a phone, never two rows. Its margin keeps the reach of each. */
@@ -11,7 +12,8 @@ export const pill =
   'hit inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-mist px-[13px] font-medium text-small transition-[background-color,opacity] duration-quick aria-pressed:bg-ink aria-pressed:text-white disabled:cursor-default disabled:opacity-[0.38]';
 
 export interface FilterProps<V extends string> {
-  options: { value: V; label: string; icon?: Icon }[];
+  /** A colour dot in place of the icon: a calendar's. */
+  options: { value: V; label: string; icon?: Icon; dot?: DotTint }[];
   /** Those lit. */
   value: readonly V[];
   onToggle: (value: V) => void;
@@ -38,12 +40,16 @@ export function Filter<V extends string>({
           onClick={() => onToggle(option.value)}
           className={pill}
         >
-          {option.icon && (
-            <option.icon
-              aria-hidden
-              weight={value.includes(option.value) ? 'fill' : 'regular'}
-              className="size-4"
-            />
+          {option.dot ? (
+            <Dot tint={option.dot} />
+          ) : (
+            option.icon && (
+              <option.icon
+                aria-hidden
+                weight={value.includes(option.value) ? 'fill' : 'regular'}
+                className="size-4"
+              />
+            )
           )}
           {option.label}
         </button>

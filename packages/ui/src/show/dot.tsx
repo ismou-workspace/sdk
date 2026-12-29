@@ -1,9 +1,12 @@
 import type { Tint } from '@ismou-workspace/contracts';
 import { cn } from '../lib/cn.ts';
 
+/** The colours a dot takes: a tint, or the pink of the platform's marks. */
+export type DotTint = Tint | 'pink';
+
 export interface DotProps {
   /** The tint it takes; the page's by default. */
-  tint?: Tint | 'pink';
+  tint?: DotTint;
   /** 12, or 8 where it only says an answer waits. */
   size?: 8 | 12;
   /** What it says; nothing when it is said in words beside it. */

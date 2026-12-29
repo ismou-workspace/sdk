@@ -5,12 +5,13 @@ import * as React from 'react';
 import { cn } from '../lib/cn.ts';
 import { usePortalContainer } from '../lib/portal.ts';
 import type { MenuItem } from '../lib/types.ts';
-import { Media } from '../show/media.tsx';
+import { Dot } from '../show/dot.tsx';
+import { Media, type MediaProps } from '../show/media.tsx';
 
 type Entry = Exclude<MenuItem, 'line' | { heading: string }>;
 
 const surface =
-  'z-menu max-h-[min(412px,var(--radix-popper-available-height))] min-w-60 max-w-80 animate-rise overflow-y-auto rounded-box bg-white p-2 shadow-float [scrollbar-width:thin] phone:max-h-[calc(100dvh-16px)] phone:w-full phone:max-w-none phone:[box-shadow:var(--shadow-front),0_0_0_100vmax_var(--color-backdrop)]';
+  'z-menu max-h-[var(--radix-popper-available-height)] min-w-60 max-w-80 animate-rise overflow-y-auto rounded-box bg-white p-2 shadow-float [scrollbar-width:thin] phone:max-h-[calc(100dvh-16px)] phone:w-full phone:max-w-none phone:[box-shadow:var(--shadow-front),0_0_0_100vmax_var(--color-backdrop)]';
 
 const row =
   'flex min-h-11 w-full cursor-pointer select-none items-center gap-3 rounded-inner pr-4 pl-3 outline-none data-highlighted:bg-veil data-disabled:cursor-default data-disabled:opacity-[0.38] phone:min-h-14';
@@ -23,7 +24,11 @@ function RowContent({ item }: { item: Entry }) {
   const Drawing = item.icon;
   return (
     <>
-      {item.media ? (
+      {item.dot ? (
+        <span className="grid size-5 shrink-0 place-items-center">
+          <Dot tint={item.dot} />
+        </span>
+      ) : item.media ? (
         <Media {...item.media} size={24} className="-mx-0.5" />
       ) : (
         Drawing && (
@@ -59,6 +64,27 @@ export interface MenuContentProps {
   header?: React.ReactNode;
   /** Which of Radix's menus draws the lines. */
   menu: typeof Dropdown | typeof Context;
+}
+
+export interface MenuHeadProps {
+  /** Whose menu it is: a face, a picture or an icon. */
+  media: MediaProps;
+  title: string;
+  /** A line under the title: an address. */
+  detail?: string;
+}
+
+/** The head of a menu, as its `header`: the face and the name of what it acts on, and its address. */
+export function MenuHead({ media, title, detail }: MenuHeadProps) {
+  return (
+    <div className="flex min-w-0 items-center gap-3 px-2 pt-2 pb-3">
+      <Media {...media} size={40} className="shrink-0" />
+      <div className="min-w-0 flex-1">
+        <b className="block truncate font-medium">{title}</b>
+        {detail && <small className="block truncate text-grey text-small">{detail}</small>}
+      </div>
+    </div>
+  );
 }
 
 /**

@@ -94,7 +94,7 @@ export function FileList({
               >
                 <b className="block truncate font-medium">{name}</b>
                 <small className="hidden truncate text-grey text-small phone:block">
-                  {place}, {size}
+                  {[place, size].filter(Boolean).join(', ')}
                 </small>
               </TileOpen>
               <span className="flex items-center gap-1 truncate text-grey text-small phone:hidden">

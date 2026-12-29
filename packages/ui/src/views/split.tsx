@@ -23,7 +23,8 @@ export function Split({ list, reading, onBack, className }: SplitProps) {
         className,
       )}
     >
-      <div className={cn('min-w-0', Boolean(reading) && 'phone:hidden')}>{list}</div>
+      {/* The rows' own 8 px of padding bring their faces level with the page's title. */}
+      <div className={cn('-ml-2 min-w-0', Boolean(reading) && 'phone:hidden')}>{list}</div>
       {reading && (
         <div className="grid min-w-0 gap-2 desk:sticky desk:top-7">
           <IconButton

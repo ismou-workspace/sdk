@@ -29,7 +29,7 @@ export { IconButton, type IconButtonProps } from './act/icon-button.tsx';
 export { IconButtonGroup } from './act/icon-button-group.tsx';
 export { Link, linkStyles } from './act/link.tsx';
 export { Marquee, type MarqueeOptions, SELECTABLE_ATTRIBUTE, useMarquee } from './act/marquee.tsx';
-export { ContextMenu, Menu, type MenuProps } from './act/menu.tsx';
+export { ContextMenu, Menu, MenuHead, type MenuHeadProps, type MenuProps } from './act/menu.tsx';
 export { More, type MoreProps } from './act/more.tsx';
 export { Reorder, type ReorderItem, type ReorderProps } from './act/reorder.tsx';
 export { type RowPick, type RowSelection, useRowSelection } from './act/row-selection.ts';
@@ -83,13 +83,14 @@ export {
   DialogViewContext,
 } from './feedback/dialog.tsx';
 export { Empty, type EmptyProps } from './feedback/empty.tsx';
+export { FailureBanner, type FailureBannerProps } from './feedback/failure-banner.tsx';
 export { type ImportedFile, ImportTracker } from './feedback/import-tracker.tsx';
 export { Notice, type NoticeProps } from './feedback/notice.tsx';
 export { PageState, type PageStateKind, type PageStateProps } from './feedback/page-state.tsx';
 export { PartialFailure, type PartialFailureProps } from './feedback/partial-failure.tsx';
 export { Progress, type ProgressProps } from './feedback/progress.tsx';
 export { Ring, type RingProps } from './feedback/ring.tsx';
-export { Skeleton } from './feedback/skeleton.tsx';
+export { Skeleton, TileSkeleton } from './feedback/skeleton.tsx';
 export { Spinner, type SpinnerProps } from './feedback/spinner.tsx';
 export { type Step, Steps } from './feedback/steps.tsx';
 export { type Toast, Toasts } from './feedback/toasts.tsx';

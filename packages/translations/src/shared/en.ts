@@ -200,6 +200,7 @@ export const sharedEn = {
       label: 'Selection',
       selected: (count: number) => (count === 1 ? '1 selected' : `${count} selected`),
       askArtemis: 'Ask Artemis',
+      selectAll: 'Select all',
     },
     dropBar: {
       label: 'Drop into',

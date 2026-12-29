@@ -26,6 +26,20 @@ describe('Filter', () => {
   });
 });
 
+describe('Filter with a colour', () => {
+  it('draws a dot in place of an icon', () => {
+    const { container } = render(
+      <Filter
+        label="Calendars"
+        value={[]}
+        onToggle={vi.fn()}
+        options={[{ value: 'work', label: 'Work', dot: 'mint' }]}
+      />,
+    );
+    expect(container.querySelector('[data-tint="mint"]')).not.toBeNull();
+  });
+});
+
 describe('FilterTags', () => {
   it('removes a filter by its cross, and is nothing without one', () => {
     const onRemove = vi.fn();

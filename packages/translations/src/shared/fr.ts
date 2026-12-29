@@ -206,6 +206,7 @@ export const sharedFr: Translation<SharedMessages> = {
       label: 'Sélection',
       selected: (count: number) => (count === 1 ? '1 choisie' : `${count} choisies`),
       askArtemis: 'Demander à Artemis',
+      selectAll: 'Tout sélectionner',
     },
     dropBar: {
       label: 'Déposer dans',

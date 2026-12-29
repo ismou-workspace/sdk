@@ -16,6 +16,20 @@ const open = (props: { search?: boolean } = {}) =>
   render(<Menu open items={items} trigger={<button type="button">More</button>} {...props} />);
 
 describe('Menu', () => {
+  it('draws a colour dot in place of the icon of a line', () => {
+    const { container } = open();
+    expect(container.querySelector('[data-tint]')).toBeNull();
+    cleanup();
+    render(
+      <Menu
+        open
+        items={[{ id: 'work', label: 'Work', checked: true, dot: 'lilac' }]}
+        trigger={<button type="button">More</button>}
+      />,
+    );
+    expect(document.querySelector('[data-tint="lilac"]')).not.toBeNull();
+  });
+
   it('lists its actions and says why one cannot be done', () => {
     open();
     const kept = screen.getByRole('menuitem', { name: /Delete/ });

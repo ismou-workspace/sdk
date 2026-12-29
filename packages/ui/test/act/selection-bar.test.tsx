@@ -15,10 +15,49 @@ const actions = ['Share', 'Move', 'Trash', 'Archive', 'Download'].map((label) =>
 describe('SelectionBar', () => {
   it('shows four actions and keeps the rest behind three dots', () => {
     render(<SelectionBar count={2} actions={actions} onDone={vi.fn()} />);
-    expect(screen.getByRole('status').textContent).toBe('2 selected');
+    expect(screen.getByText('2 selected')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Archive' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Download' })).toBeNull();
     expect(screen.getByRole('button', { name: 'More actions' })).toBeTruthy();
+  });
+
+  it('says the words on a desk, and only the number on a phone', () => {
+    render(<SelectionBar count={2} actions={[]} onDone={vi.fn()} />);
+    expect(screen.getByText('2 selected').className).toContain('phone:hidden');
+    expect(screen.getByText('2', { selector: 'span' }).className).toContain('phone:inline');
+  });
+
+  it('selects everything with its first action', () => {
+    const onSelectAll = vi.fn();
+    render(
+      <SelectionBar
+        count={1}
+        actions={actions.slice(0, 1)}
+        onSelectAll={onSelectAll}
+        onDone={vi.fn()}
+      />,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Select all' }));
+    expect(onSelectAll).toHaveBeenCalledOnce();
+  });
+
+  it('keeps Ask Artemis behind the three dots, never beside them', () => {
+    const onAskArtemis = vi.fn();
+    render(
+      <SelectionBar
+        count={1}
+        actions={actions.slice(0, 2)}
+        onAskArtemis={onAskArtemis}
+        onDone={vi.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Ask Artemis' })).toBeNull();
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'More actions' }), {
+      button: 0,
+      ctrlKey: false,
+    });
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Ask Artemis' }));
+    expect(onAskArtemis).toHaveBeenCalledOnce();
   });
 
   it('runs an action, and closes on Done or Escape', () => {

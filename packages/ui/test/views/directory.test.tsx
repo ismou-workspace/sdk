@@ -37,6 +37,31 @@ describe('Directory', () => {
   });
 });
 
+describe('Directory shapes', () => {
+  it('draws one flat list, in the order given, with no letters', () => {
+    const { container } = render(
+      <Directory
+        flat
+        entries={[
+          { id: 'b', name: 'Bea', onOpen() {} },
+          { id: 'a', name: 'Ada', onOpen() {} },
+        ]}
+      />,
+    );
+    expect(container.querySelectorAll('h3')).toHaveLength(0);
+    const names = screen.getAllByRole('button').map((button) => button.textContent);
+    expect(names).toEqual(['Bea', 'Ada']);
+  });
+
+  it('keeps the second line ink on a tinted page, and the letters at the left', () => {
+    const { container } = render(
+      <Directory entries={[{ id: 'a', name: 'Ada', phone: '01 02', onOpen() {} }]} />,
+    );
+    expect(container.querySelector('small')?.className).toContain('on-light:text-ink');
+    expect(container.querySelector('h3')?.className).toContain('pt-4.5');
+  });
+});
+
 describe('PersonPage', () => {
   it('has a pencil on lines that can be edited, and says when there is none', () => {
     const onEdit = vi.fn();

@@ -1,13 +1,41 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { List, Row } from '../../src/show/list.tsx';
+import { GroupTitle, List, Row } from '../../src/show/list.tsx';
 import { SettingColumns, SettingGroup, SettingRow } from '../../src/show/setting-row.tsx';
 
 afterEach(cleanup);
 
 const pick = { picked: false, choosing: false, onPick: vi.fn() };
 
+describe('GroupTitle', () => {
+  it('is a small day heading in a mail list, and drops its space only at the top of the list', () => {
+    render(<GroupTitle list>Yesterday</GroupTitle>);
+    const title = screen.getByRole('heading', { name: 'Yesterday' });
+    expect(title.className).toContain('pt-5');
+    expect(title.className).toContain('text-body');
+    expect(title.className).toContain('[:first-child>&:first-child]:pt-0');
+    expect(title.className).not.toContain('first:pt-0');
+  });
+});
+
 describe('Row', () => {
+  it('draws a colour dot in place of its tile, and the open row without a shadow', () => {
+    const { container, rerender } = render(
+      <List>
+        <Row title="Work" dot="coral" onOpen={vi.fn()} />
+      </List>,
+    );
+    expect(container.querySelector('[data-tint="coral"]')).not.toBeNull();
+    rerender(
+      <List>
+        <Row title="Work" onOpen={vi.fn()} current />
+      </List>,
+    );
+    const open = container.querySelector('li');
+    expect(open?.className).toContain('bg-tint-open');
+    expect(open?.className).not.toContain('shadow-lift');
+  });
+
   it('opens by its name, and picks with X or once choosing', () => {
     const onOpen = vi.fn();
     const onPick = vi.fn();

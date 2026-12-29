@@ -6,6 +6,7 @@ import { ContextMenu } from '../act/menu.tsx';
 import type { RowPick } from '../act/row-selection.ts';
 import { cn } from '../lib/cn.ts';
 import type { MenuItem } from '../lib/types.ts';
+import { Dot, type DotTint } from './dot.tsx';
 import { Media, type MediaProps } from './media.tsx';
 
 /** Rows one under the other, 4 apart, without rules. */
@@ -13,16 +14,24 @@ export function List({ className, ...props }: React.ComponentProps<'ul'>) {
   return <ul className={cn('grid gap-1 *:min-w-0', className)} {...props} />;
 }
 
-/** The title of a part of a list. */
+/**
+ * The title of a part of a list. It drops its space above only when it opens the whole list, not
+ * when it is first in a part that follows another. `list` is a day's heading in a mail list: small.
+ */
 export function GroupTitle({
   level = 2,
+  list = false,
   className,
   ...props
-}: React.ComponentProps<'h2'> & { level?: 2 | 3 | 4 }) {
+}: React.ComponentProps<'h2'> & { level?: 2 | 3 | 4; list?: boolean }) {
   const Heading = `h${level}` as const;
   return (
     <Heading
-      className={cn('pt-7 pb-3 font-medium text-subtitle first:pt-0', className)}
+      className={cn(
+        'font-medium [:first-child>&:first-child]:pt-0',
+        list ? 'pt-5 pb-2 text-body' : 'pt-7 pb-3 text-subtitle',
+        className,
+      )}
       {...props}
     />
   );
@@ -30,6 +39,8 @@ export function GroupTitle({
 
 export interface RowProps {
   media?: MediaProps;
+  /** A colour dot in place of the tile: a calendar's, a label's. It wins over `media`. */
+  dot?: DotTint;
   title: React.ReactNode;
   /** A second line. */
   detail?: React.ReactNode;
@@ -65,6 +76,7 @@ const LONG_PRESS_MS = 500;
 /** A thing in a list: a picture, a name, a detail, something at the right. */
 export function Row({
   media,
+  dot,
   title,
   detail,
   end,
@@ -144,18 +156,32 @@ export function Row({
       className={cn(
         'group/row relative flex min-h-14 w-full items-center gap-3 rounded-inner p-2 transition-[background-color,box-shadow] duration-quick compact:min-h-11 compact:py-1.5',
         (onOpen || href || selection) &&
+          !current &&
+          !selection?.picked &&
           'hoverable:bg-veil on-light:hoverable:bg-white on-light:hoverable:shadow-lift',
-        (current || selection?.picked) &&
-          'bg-tint-soft hoverable:bg-tint-soft on-light:hoverable:bg-tint-soft',
+        // The open row is the soft tint, a little deeper; a chosen one is the soft tint.
+        current && 'bg-tint-open',
+        !current && selection?.picked && 'bg-tint-soft',
         aimed && 'ring-3 ring-ink',
         held && drag.held && 'opacity-30',
         className,
       )}
     >
-      {media && (
-        <span className="peer/media relative flex shrink-0">
-          <Media {...media} size={size} className="compact:size-8!" />
+      {dot ? (
+        <span
+          className={cn(
+            'peer/media relative flex shrink-0 items-center justify-center compact:size-8',
+            size === 44 ? 'size-11' : 'size-10',
+          )}
+        >
+          <Dot tint={dot} />
         </span>
+      ) : (
+        media && (
+          <span className="peer/media relative flex shrink-0">
+            <Media {...media} size={size} className="compact:size-8!" />
+          </span>
+        )
       )}
       {selection && (
         <PickCircle
@@ -164,9 +190,9 @@ export function Row({
           onClick={(event) => selection.onPick({ range: event.shiftKey })}
           className={cn(
             'absolute top-1/2 left-2 z-local-2 -translate-y-1/2 compact:size-8',
-            !media && 'static translate-y-0',
+            !media && !dot && 'static translate-y-0',
             !selection.choosing &&
-              media &&
+              (media || dot) &&
               'opacity-0 focus-visible:opacity-100 peer-hover/media:opacity-100 hover:opacity-100 [@media(hover:none)]:pointer-events-none',
           )}
         />
