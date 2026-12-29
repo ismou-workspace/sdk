@@ -204,6 +204,8 @@ export { OriginRows, type OriginRowsProps } from './show/origin-rows.tsx';
 export { ReadOnlyNotice, type ReadOnlyNoticeProps } from './show/read-only-notice.tsx';
 export { RowThumbnail, type RowThumbnailProps } from './show/row-thumbnail.tsx';
 export {
+  SettingColumns,
+  type SettingColumnsProps,
   SettingGroup,
   type SettingGroupProps,
   SettingRow,

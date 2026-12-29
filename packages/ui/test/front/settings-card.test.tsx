@@ -36,6 +36,23 @@ describe('SettingsCard', () => {
     expect(container.querySelector('img')).toBeNull();
   });
 
+  it('shows its own scene in place of the picture', () => {
+    const { container } = render(
+      <ul>
+        <SettingsCard
+          tint="pink"
+          name="People"
+          state="4 accounts"
+          scene={<span>Four faces</span>}
+          href="/people"
+        />
+      </ul>,
+    );
+    expect(screen.getByText('Four faces')).toBeTruthy();
+    expect(container.querySelector('svg')).toBeNull();
+    expect(container.querySelector('img')).toBeNull();
+  });
+
   it('is a link when it has an address', () => {
     render(
       <ul>

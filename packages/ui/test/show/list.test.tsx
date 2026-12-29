@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { List, Row } from '../../src/show/list.tsx';
-import { SettingGroup, SettingRow } from '../../src/show/setting-row.tsx';
+import { SettingColumns, SettingGroup, SettingRow } from '../../src/show/setting-row.tsx';
 
 afterEach(cleanup);
 
@@ -40,6 +40,51 @@ describe('Row', () => {
     );
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     expect(onOpen).not.toHaveBeenCalled();
+  });
+});
+
+describe('SettingGroup and SettingColumns', () => {
+  it('is a flat card with no rule between its rows', () => {
+    const { container } = render(
+      <SettingGroup label="Account">
+        <SettingRow title="Devices" href="/devices" />
+        <SettingRow title="Plan" end="Home" />
+      </SettingGroup>,
+    );
+    const card = container.querySelector('[data-surface]');
+    expect(card?.className).toContain('shadow-rest');
+    expect(card?.className).not.toContain('shadow-float');
+    for (const item of container.querySelectorAll('li')) {
+      expect(item.className).not.toContain('border-t');
+    }
+  });
+
+  it('lays two or more groups in two columns, one group in one centred column', () => {
+    const { container, rerender } = render(
+      <SettingColumns>
+        <SettingGroup label="Mail">
+          <SettingRow title="Open a mail" end="Full" />
+        </SettingGroup>
+        <SettingGroup label="Calendar">
+          <SettingRow title="Week starts on" end="Monday" />
+        </SettingGroup>
+      </SettingColumns>,
+    );
+    const columns = container.querySelector('.mx-auto');
+    expect(columns?.className).toContain('@min-[1101px]:columns-2');
+    expect(columns?.className).toContain('max-w-170');
+    expect(columns?.children).toHaveLength(2);
+
+    rerender(
+      <SettingColumns>
+        <SettingGroup label="Mail">
+          <SettingRow title="Open a mail" end="Full" />
+        </SettingGroup>
+      </SettingColumns>,
+    );
+    const single = container.querySelector('.mx-auto');
+    expect(single?.className).toContain('max-w-170');
+    expect(single?.className).not.toContain('columns-2');
   });
 });
 

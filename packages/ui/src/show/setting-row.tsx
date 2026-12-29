@@ -83,28 +83,52 @@ export interface SettingGroupProps {
   className?: string;
 }
 
-/** A card of settings, a rule between two rows: label left, value right, nothing to save. */
+/** A card of settings, flat on the page, no rule between rows: label left, value right, nothing to save. */
 export function SettingGroup({ label, children, className }: SettingGroupProps) {
   const id = React.useId();
   return (
-    <section aria-labelledby={label ? id : undefined} className={cn('grid gap-2', className)}>
+    <section aria-labelledby={label ? id : undefined} className={cn('grid', className)}>
       {label && (
-        <h3 id={id} className="px-7 font-medium">
+        <h3 id={id} className="text-subtitle pb-3">
           {label}
         </h3>
       )}
-      <Surface padding="rows">
+      <Surface elevation="rest" padding="rows">
         <ul className="grid grid-cols-1">
           {React.Children.toArray(children).map((child) => (
-            <li
-              key={(child as React.ReactElement).key}
-              className="min-w-0 border-line not-first:border-t"
-            >
+            <li key={(child as React.ReactElement).key} className="min-w-0">
               {child}
             </li>
           ))}
         </ul>
       </Surface>
     </section>
+  );
+}
+
+export interface SettingColumnsProps {
+  /** The page's `SettingGroup`s, in reading order. */
+  children: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * The groups of a page: two columns from 1101 px of the page, with 28 between them; one group, or a
+ * narrower page, one column of 680, centred. Each group keeps 28 below it.
+ */
+export function SettingColumns({ children, className }: SettingColumnsProps) {
+  const groups = React.Children.toArray(children).length;
+  return (
+    <div className="@container min-w-0">
+      <div
+        className={cn(
+          'mx-auto max-w-170 *:pb-7 *:break-inside-avoid',
+          groups > 1 && '@min-[1101px]:max-w-none @min-[1101px]:columns-2 @min-[1101px]:gap-x-7',
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </div>
   );
 }

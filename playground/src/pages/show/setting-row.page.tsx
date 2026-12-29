@@ -3,6 +3,7 @@ import {
   Button,
   Segments,
   Select,
+  SettingColumns,
   SettingGroup,
   SettingRow,
   Switch,
@@ -56,6 +57,24 @@ export default defineEntry({
   text: 'The same line sets, writes, opens a page or acts: 56 at least, a rule between two, a picture on all rows of a group or on none. A chevron opens, none acts, a state is a badge, the serious one is last, in red. Label left, value right, nothing to save.\nOn a phone, the list, then the page.',
   states: [
     { id: 'sets', name: 'Sets', render: () => <Sets /> },
+    {
+      id: 'columns',
+      name: 'Groups in columns',
+      render: () => (
+        <SettingColumns>
+          <SettingGroup label="Mail">
+            <SettingRow title="Open a mail" end={<Badge tone="success">Full</Badge>} />
+            <SettingRow title="Undo a send" detail="8 seconds" onOpen={() => undefined} />
+          </SettingGroup>
+          <SettingGroup label="Calendar">
+            <SettingRow title="Week starts on" end="Monday" onOpen={() => undefined} />
+          </SettingGroup>
+          <SettingGroup label="Contacts">
+            <SettingRow title="Sort by" end="Surname" onOpen={() => undefined} />
+          </SettingGroup>
+        </SettingColumns>
+      ),
+    },
     {
       id: 'opens',
       name: 'Opens and acts',

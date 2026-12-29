@@ -36,6 +36,13 @@ export default defineEntry({
             onOpen={nothing}
           />
           <SettingsCard
+            tint="mint"
+            name="People"
+            state="4 accounts"
+            scene={<span className="font-medium text-title">4</span>}
+            onOpen={nothing}
+          />
+          <SettingsCard
             app="pass"
             tint="lilac"
             name="Pass"

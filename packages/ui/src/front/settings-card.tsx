@@ -1,5 +1,6 @@
 import type { StatusTone, Tint } from '@ismou-workspace/contracts';
 import type { Icon } from '@phosphor-icons/react';
+import type * as React from 'react';
 import type { AppIconId } from '../brand/app-icons.ts';
 import { cn } from '../lib/cn.ts';
 import { AppIcon } from '../show/app-icon.tsx';
@@ -14,10 +15,12 @@ export type SettingsCardProps = {
   /** What needs a look, said in a word. */
   badge?: { label: string; tone: Extract<StatusTone, 'success' | 'warning' | 'danger'> };
 } & (
-  | { app: AppIconId; src?: never; icon?: never }
-  | { src: string; app?: never; icon?: never }
+  | { app: AppIconId; src?: never; icon?: never; scene?: never }
+  | { src: string; app?: never; icon?: never; scene?: never }
   /** For what is no app: a drawing on the light. */
-  | { icon: Icon; app?: never; src?: never }
+  | { icon: Icon; app?: never; src?: never; scene?: never }
+  /** Its own drawing in the 136 px light instead of one picture: a stack of avatars, a figure. */
+  | { scene: React.ReactNode; app?: never; src?: never; icon?: never }
 ) &
   ({ href: string; onOpen?: () => void } | { href?: never; onOpen: () => void });
 
@@ -37,6 +40,7 @@ export function SettingsCard({
   icon: Glyph,
   href,
   onOpen,
+  scene,
 }: SettingsCardProps) {
   const content = (
     <>
@@ -44,7 +48,9 @@ export function SettingsCard({
         data-tint={tint}
         className="light-scene grid h-34 place-items-center overflow-hidden rounded-inner phone:h-26"
       >
-        {Glyph ? (
+        {scene !== undefined ? (
+          scene
+        ) : Glyph ? (
           <Glyph aria-hidden className={cn('size-11', RISE)} />
         ) : (
           <AppIcon {...(app ? { app } : { src: src as string })} size={72} className={RISE} />
@@ -52,7 +58,7 @@ export function SettingsCard({
       </span>
       <span className="flex items-center gap-3 px-3 pt-3 pb-2 phone:px-2 phone:pt-2.5 phone:pb-1.5">
         <span className="min-w-0 flex-1">
-          <b className="block truncate font-medium text-reading leading-6 phone:text-body">
+          <b className="block truncate font-medium text-reading leading-6 tracking-snug phone:text-body">
             {name}
           </b>
           <small className="block truncate text-grey text-small">{state}</small>
